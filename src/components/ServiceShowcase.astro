@@ -45,11 +45,6 @@ const steps = energy
 ---
 
 <div class="showcase mt-8">
-  <p class="flex flex-col gap-3 sm:flex-row">
-    <a href="#cena" class:list={["showcase__cta showcase__cta--main", energy && "showcase__cta--energy"]}>Spočítať cenu</a>
-    <a href="#ukazky" class="showcase__cta">Pozrieť, ako to vyzerá</a>
-  </p>
-
   <section id="ukazky" data-section="Ako to vyzerá" class="mt-10" aria-labelledby="samples-title">
     <h2 id="samples-title" class="text-2xl text-foreground sm:text-3xl">Ako to vyzerá</h2>
     <ul class:list={["mt-4 grid list-none gap-4 p-0", energy ? "max-w-xl" : "sm:grid-cols-3"]}>
@@ -111,35 +106,11 @@ const steps = energy
   </a>
 
   <div id="cena" data-section="Cena" class="mt-12">
-    <h2 class="text-2xl text-foreground sm:text-3xl">{energy ? "Cena certifikátu" : "Cena projektu"}</h2>
+    <h2 class="text-2xl text-foreground sm:text-3xl">{energy ? "Cenová ponuka – certifikát" : "Cenová ponuka – projekt domu"}</h2>
   </div>
 </div>
 
 <style>
-  .showcase__cta {
-    display: inline-flex;
-    min-height: 3.25rem;
-    align-items: center;
-    justify-content: center;
-    padding: 0 1.75rem;
-    border: 2px solid var(--color-border-strong);
-    border-radius: 999px;
-    color: var(--color-foreground);
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .showcase__cta--main {
-    border-color: var(--color-primary);
-    background: var(--color-primary);
-    color: var(--color-background);
-  }
-
-  .showcase__cta--energy {
-    border-color: var(--color-energy);
-    background: var(--color-energy);
-  }
-
   .showcase__step {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);

@@ -1,0 +1,107 @@
+---
+/**
+ * "Cenová ponuka online" – the highlighted entry to the calculator, right
+ * under the heading of the Projekcia and Energetika pages.
+ */
+import Icon from "@/components/ui/Icon.astro";
+
+export interface Props {
+  kind: "projekcia" | "energetika";
+}
+
+const energy = Astro.props.kind === "energetika";
+---
+
+<div class:list={["quote", energy && "quote--energy"]}>
+  <p class="quote__eyebrow">
+    <Icon name="calculator" class="h-5 w-5" />
+    Cenová ponuka online
+  </p>
+  <p class="quote__title">{energy ? "Cena energetického certifikátu hneď" : "Cena projektu vášho domu hneď"}</p>
+  <p class="quote__text">Na tejto stránke si ju spočítate sami – bez registrácie a bez zadávania kontaktu.</p>
+  <a href="#cena" class="quote__button">
+    Spočítať cenovú ponuku
+    <Icon name="arrow-down" variant="mini" class="h-5 w-5" />
+  </a>
+  <a href="#ukazky" class="quote__more">Najprv pozrieť, ako to vyzerá</a>
+</div>
+
+<style>
+  .quote {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+    max-width: 36rem;
+    margin-top: 1.5rem;
+    padding: 1.25rem;
+    border: 2px solid var(--color-primary);
+    border-radius: 1.5rem;
+    background: color-mix(in oklab, var(--color-primary) 12%, var(--color-surface));
+    box-shadow: var(--shadow-lifted);
+  }
+
+  .quote--energy {
+    border-color: var(--color-energy);
+    background: color-mix(in oklab, var(--color-energy) 12%, var(--color-surface));
+  }
+
+  .quote__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-primary);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .quote--energy .quote__eyebrow,
+  .quote--energy .quote__more {
+    color: var(--color-energy);
+  }
+
+  .quote__title {
+    color: var(--color-foreground);
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .quote__text {
+    color: var(--color-muted);
+    line-height: 1.6;
+  }
+
+  .quote__button {
+    display: inline-flex;
+    width: 100%;
+    min-height: 3.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding: 0 1.5rem;
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: var(--color-background);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .quote--energy .quote__button {
+    background: var(--color-energy);
+  }
+
+  .quote__more {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-self: center;
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>

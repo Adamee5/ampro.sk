@@ -40,8 +40,12 @@ const moreActive = activePath !== "/" && !tabs.some((tab) => tab.href === active
             class:list={["tabbar__item", tab.tone === "energy" && "tabbar__item--energy"]}
             aria-current={activePath === tab.href ? "page" : undefined}
           >
-            <Icon name={tab.icon} class="h-6 w-6" />
+            <span class="relative">
+              <Icon name={tab.icon} class="h-6 w-6" />
+              {tab.href !== "/kontakt/" && <span class="tabbar__price" aria-hidden="true">€</span>}
+            </span>
             {tab.label}
+            {tab.href !== "/kontakt/" && <span class="sr-only"> – cenová ponuka</span>}
           </a>
         </li>
       ))
@@ -80,7 +84,12 @@ const moreActive = activePath !== "/" && !tabs.some((tab) => tab.href === active
               aria-current={isActive ? "page" : undefined}
               autofocus={isActive}
             >
-              <span>{item.label}</span>
+              <span>
+                {item.label}
+                {(item.href === "/konfigurator/" || item.href === "/energeticky-certifikat/") && (
+                  <span class="block text-xs font-normal text-muted">cenová ponuka online</span>
+                )}
+              </span>
               {isActive && <span class="sheet__here" aria-hidden="true">Ste tu</span>}
             </a>
           </li>
@@ -135,6 +144,23 @@ const moreActive = activePath !== "/" && !tabs.some((tab) => tab.href === active
     line-height: 1.2;
     text-decoration: none;
     cursor: pointer;
+  }
+
+  .tabbar__price {
+    position: absolute;
+    top: -0.3rem;
+    right: -0.65rem;
+    display: inline-flex;
+    width: 1rem;
+    height: 1rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--color-foreground);
+    color: var(--color-background);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1;
   }
 
   .tabbar__item:focus-visible {
@@ -215,7 +241,7 @@ const moreActive = activePath !== "/" && !tabs.some((tab) => tab.href === active
 
   .sheet__link {
     display: flex;
-    min-height: 3.25rem;
+    min-height: 2.875rem;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;

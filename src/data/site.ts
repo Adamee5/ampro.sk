@@ -83,6 +83,7 @@ export const site = {
     { href: "/pre-firmy/", label: "Pre firmy" },
     { href: "/referencie/", label: "Referencie" },
     { href: "/vzdelavanie/", label: "Vzdelávanie" },
+    { href: "/zahraj-sa/", label: "Zahraj sa" },
     { href: "/kontakt/", label: "Kontakt" },
   ],
   social: settings.social,

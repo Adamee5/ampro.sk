@@ -7,6 +7,7 @@ import InquiryForm from "@/components/InquiryForm.astro";
 import Icon from "@/components/ui/Icon.astro";
 import PriceDock from "@/components/PriceDock.astro";
 import ServiceShowcase from "@/components/ServiceShowcase.astro";
+import QuoteCard from "@/components/QuoteCard.astro";
 import { site, formatEuro } from "@/data/site";
 
 const { project, accuracy, note } = site.pricing;
@@ -27,6 +28,8 @@ const defaultItems = ["elektro", "zti", "uk", "peh"];
   <SiteHeader pathname={Astro.url.pathname} />
   <main id="main" class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
     <SectionIntro level={1} eyebrow="Projekcia" title={project.title} text={project.text} />
+
+    <QuoteCard kind="projekcia" />
 
     <ServiceShowcase kind="projekcia" />
 
