@@ -1,0 +1,173 @@
+---
+/**
+ * Privacy notice (GDPR art. 13). Describes what the site really does – update
+ * it when a form field, a service provider or tracking changes. Company data
+ * come from settings.
+ */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import SiteFooter from "@/components/SiteFooter.astro";
+import SectionIntro from "@/components/SectionIntro.astro";
+import { site, telHref } from "@/data/site";
+
+const { company } = site;
+const contact = company.contacts[0];
+const updated = "29. 11. 2026";
+---
+
+<BaseLayout
+  title="Ochrana osobných údajov"
+  description={`Ako ${company.legalName} spracúva osobné údaje z webu ampro.sk: dopytový formulár, prílohy, cookies a vaše práva.`}
+  keywords={[]}
+  pathname="/ochrana-osobnych-udajov/"
+  breadcrumbs={[
+    { name: "Úvod", href: "/" },
+    { name: "Ochrana osobných údajov", href: "/ochrana-osobnych-udajov/" },
+  ]}
+>
+  <SiteHeader pathname={Astro.url.pathname} />
+  <main id="main" class="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16 lg:py-24">
+    <SectionIntro level={1} eyebrow="GDPR" title="Ochrana osobných údajov" text="Stručne a zrozumiteľne: aké údaje od vás získame, na čo ich použijeme a aké máte práva." />
+
+    <div class="privacy mt-10">
+      <section data-section="Kto údaje spracúva">
+        <h2>1. Kto údaje spracúva</h2>
+        <p>
+          Prevádzkovateľom je <strong>{company.legalName}</strong>, {company.address}, IČO {company.ico}, DIČ {company.dic}.
+        </p>
+        <p>
+          Kontakt vo veciach osobných údajov: {contact.name},{" "}
+          <a href={`mailto:${contact.email}`}>{contact.email}</a>, <a href={telHref(contact.phone)}>{contact.phone}</a>.
+        </p>
+      </section>
+
+      <section data-section="Aké údaje a prečo">
+        <h2>2. Aké údaje spracúvame a prečo</h2>
+        <h3>Dopyt cez formulár, e-mail alebo telefón</h3>
+        <p>
+          Meno a priezvisko, e-mail, telefón (nepovinný), téma a text správy, výber z cenovej kalkulačky a súbory,
+          ktoré priložíte (napríklad výkresy, fotky, geometrický plán).
+        </p>
+        <p>
+          Účel: odpovedať vám, pripraviť cenovú ponuku a prípadne uzavrieť a splniť zmluvu.
+          Právny základ: opatrenia pred uzavretím zmluvy na vašu žiadosť a plnenie zmluvy (čl. 6 ods. 1 písm. b GDPR).
+          Údaje označené vo formulári ako povinné potrebujeme, aby sme vám vedeli odpovedať.
+        </p>
+        <h3>Zákazky a účtovníctvo</h3>
+        <p>
+          Ak spolu uzavrieme zmluvu, spracúvame údaje potrebné na jej splnenie, fakturáciu a zákonné povinnosti
+          (čl. 6 ods. 1 písm. b a c GDPR).
+        </p>
+        <h3>Recenzie</h3>
+        <p>Meno, obec a text recenzie zverejníme len s vaším súhlasom (čl. 6 ods. 1 písm. a GDPR). Súhlas môžete kedykoľvek odvolať.</p>
+        <h3>Bezpečnosť webu</h3>
+        <p>
+          Pri návšteve webu spracúva poskytovateľ hostingu technické údaje, napríklad IP adresu. Formulár chránime pred
+          robotmi. Právny základ: náš oprávnený záujem na bezpečnej prevádzke webu (čl. 6 ods. 1 písm. f GDPR).
+        </p>
+      </section>
+
+      <section data-section="Komu údaje odovzdávame">
+        <h2>3. Komu údaje odovzdávame</h2>
+        <p>Údaje nepredávame. Spracúvajú ich len služby, ktoré potrebujeme na prevádzku:</p>
+        <ul>
+          <li><strong>Cloudflare</strong> – prevádzka (hosting) a ochrana webu,</li>
+          <li><strong>Resend</strong> – odoslanie dopytu a potvrdzovacieho e-mailu,</li>
+          <li><strong>Google</strong> – e-mailová schránka, do ktorej dopyty prichádzajú, a meranie návštevnosti (iba po súhlase),</li>
+          <li>účtovník a orgány verejnej moci, ak to vyžaduje zákon alebo zákazka.</li>
+        </ul>
+        <p>
+          Niektorí z týchto poskytovateľov môžu spracúvať údaje aj mimo Európskej únie, najmä v USA. Prenos sa vtedy
+          uskutočňuje na základe záruk podľa GDPR (napríklad štandardných zmluvných doložiek alebo rámca EU – USA pre
+          ochranu údajov).
+        </p>
+      </section>
+
+      <section data-section="Ako dlho">
+        <h2>4. Ako dlho údaje uchovávame</h2>
+        <ul>
+          <li>Dopyty, z ktorých nevznikne zákazka: najviac 12 mesiacov od poslednej komunikácie.</li>
+          <li>Údaje k zákazkám a účtovné doklady: počas trvania zmluvy a potom podľa zákonných lehôt (účtovné doklady spravidla 10 rokov).</li>
+          <li>Recenzie: kým súhlas neodvoláte.</li>
+        </ul>
+        <p>Web samotný dopyty ani prílohy neukladá, odosiela ich e-mailom.</p>
+      </section>
+
+      <section data-section="Cookies">
+        <h2>5. Cookies a údaje v prehliadači</h2>
+        <p>
+          V pamäti vášho prehliadača si web ukladá len vašu voľbu vzhľadu (svetlý alebo tmavý) a voľbu v lište o cookies.
+          Meranie návštevnosti (Google Tag Manager a Google Analytics) zapneme iba vtedy, keď kliknete na „Prijať“.
+          Voľbu môžete kedykoľvek zmeniť v päte stránky cez „Nastavenia cookies“.
+        </p>
+      </section>
+
+      <section data-section="Vaše práva">
+        <h2>6. Vaše práva</h2>
+        <ul>
+          <li>získať prístup k svojim údajom a ich kópiu,</li>
+          <li>žiadať opravu alebo vymazanie,</li>
+          <li>žiadať obmedzenie spracúvania a prenos údajov,</li>
+          <li>namietať proti spracúvaniu na základe oprávneného záujmu,</li>
+          <li>kedykoľvek odvolať súhlas (nemá to vplyv na spracúvanie pred odvolaním),</li>
+          <li>
+            podať sťažnosť na Úrad na ochranu osobných údajov Slovenskej republiky{" "}
+            (<a href="https://dataprotection.gov.sk/" target="_blank" rel="noopener">dataprotection.gov.sk</a>).
+          </li>
+        </ul>
+        <p>Napíšte nám na <a href={`mailto:${contact.email}`}>{contact.email}</a>. Odpovieme najneskôr do jedného mesiaca.</p>
+        <p>Osobné údaje nepoužívame na automatizované rozhodovanie ani profilovanie.</p>
+        <p class="privacy__date">Platné od {updated}.</p>
+      </section>
+    </div>
+  </main>
+  <SiteFooter />
+</BaseLayout>
+
+<style>
+  .privacy {
+    display: grid;
+    gap: 2.5rem;
+    color: var(--color-muted);
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+  }
+
+  .privacy section {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .privacy h2 {
+    color: var(--color-foreground);
+    font-size: 1.375rem;
+    line-height: 1.3;
+  }
+
+  .privacy h3 {
+    margin-top: 0.5rem;
+    color: var(--color-foreground);
+    font-weight: 600;
+  }
+
+  .privacy strong {
+    color: var(--color-foreground);
+  }
+
+  .privacy ul {
+    display: grid;
+    gap: 0.35rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  .privacy a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .privacy__date {
+    font-size: 0.875rem;
+  }
+</style>

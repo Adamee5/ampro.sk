@@ -126,6 +126,10 @@ const turnstileKey = site.turnstileSiteKey;
         Formulár potrebuje zapnutý JavaScript. Napíšte nám, prosím, na <a href={`mailto:${inquiryTo[0]}`}>{inquiryTo[0]}</a>.
       </p>
     </noscript>
+    <p class="text-sm leading-6 text-muted">
+      Údaje a prílohy použijeme len na vybavenie dopytu. Viac:{" "}
+      <a href={withBase("/ochrana-osobnych-udajov/")} class="text-primary underline underline-offset-4">ochrana osobných údajov</a>.
+    </p>
     <div class="flex flex-wrap items-center gap-4">
       <Button as="button" type="submit" variant="primary" size="lg">{submitLabel}</Button>
       <p class="text-sm text-muted" role="status" aria-live="polite" data-inquiry-status></p>

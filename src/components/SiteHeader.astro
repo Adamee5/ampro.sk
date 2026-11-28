@@ -16,7 +16,9 @@ const category =
     ? "Čo potrebujete?"
     : activePath === "/sprievodca/"
       ? "Sprievodca"
-      : (site.nav.find((item) => item.href === activePath)?.label ?? site.headerName);
+      : activePath === "/ochrana-osobnych-udajov/"
+        ? "Ochrana údajov"
+        : (site.nav.find((item) => item.href === activePath)?.label ?? site.headerName);
 const energy = activePath === "/energeticky-certifikat/";
 const service = energy || activePath === "/konfigurator/";
 ---
