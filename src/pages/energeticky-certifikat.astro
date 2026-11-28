@@ -6,6 +6,7 @@ import SectionIntro from "@/components/SectionIntro.astro";
 import InquiryForm from "@/components/InquiryForm.astro";
 import Icon from "@/components/ui/Icon.astro";
 import PriceDock from "@/components/PriceDock.astro";
+import ConsumptionEstimator from "@/components/ConsumptionEstimator.astro";
 import ServiceShowcase from "@/components/ServiceShowcase.astro";
 import QuoteCard from "@/components/QuoteCard.astro";
 import ResponsiveImage from "@/components/ui/ResponsiveImage.astro";
@@ -176,6 +177,8 @@ const service = {
         messagePlaceholder="Adresa budovy, rok výstavby, termín kolaudácie alebo predaja, kedy je možná obhliadka…"
       />
     </div>
+    <ConsumptionEstimator />
+
     <PriceDock label="Cena certifikátu" tone="energy" />
   </main>
   <SiteFooter />

@@ -1,0 +1,466 @@
+---
+/**
+ * "Koľko spáli váš dom?" – orange, indicative estimate on the Energetika page:
+ * yearly fuel and cost, approximate heating energy class and heat pump output.
+ * It always shows a result (sample house prefilled) and recalculates on input.
+ *
+ * Sources
+ * - Climate (degree days, design temperature) of 11 reference localities:
+ *   SIEA "Referenčné budovy pre regionálne energetické plánovanie", Tab. 2
+ *   (per STN EN ISO 13790/NA).
+ * - Heating class bounds for family houses: decree 364/2012 Z. z., annex
+ *   "Škály energetických tried", table A.
+ * - 2026 default prices: electricity 0,196 €/kWh with VAT (ÚRSO forecast),
+ *   gas about 0,06 €/kWh (capped household price; ÚRSO without subsidy is
+ *   higher), wood and pellets from autumn 2026 price lists.
+ * - Heat demand per m², calorific values and efficiencies are rounded
+ *   estimates – the owner (OSO) should confirm them.
+ */
+import { withBase } from "@/lib/navigation";
+
+const REFERENCE = 3422; // normalised degree days, STN 73 0540-3
+const SAMPLE = { area: 150, demand: 70, place: "Žilina" };
+
+const places = [
+  { name: "Komárno", dd: 3325, te: -11 },
+  { name: "Bratislava", dd: 3380, te: -11 },
+  { name: "Trnava", dd: 3552, te: -11 },
+  { name: "Košice", dd: 3677, te: -13 },
+  { name: "Zvolen", dd: 3864, te: -15 },
+  { name: "Žilina", dd: 3968, te: -15 },
+  { name: "Spišská Nová Ves", dd: 4218, te: -16 },
+  { name: "Liptovský Mikuláš", dd: 4446, te: -16 },
+  { name: "Poprad", dd: 4654, te: -16 },
+  { name: "Svit", dd: 4842, te: -17 },
+  { name: "Oravská Lesná", dd: 5034, te: -18 },
+];
+const houses = [
+  { value: 180, label: "Starší nezateplený" },
+  { value: 120, label: "Čiastočne zateplený" },
+  { value: 70, label: "Zateplený / novší" },
+  { value: 40, label: "Nízkoenergetický / A0" },
+];
+/** content = kWh per fuel unit, eff = efficiency (or seasonal factor), priceFactor converts fuel units to price units. */
+const sources = [
+  { id: "gas", label: "Plyn", unit: "m³ plynu", content: 10.5, eff: 0.9, price: 0.06, priceUnit: "€ za kWh", priceFactor: 10.5 },
+  { id: "pump", label: "Tepelné čerpadlo", unit: "kWh elektriny", content: 1, eff: 3, price: 0.196, priceUnit: "€ za kWh", priceFactor: 1 },
+  { id: "wood", label: "Drevo", unit: "priest. m dreva", content: 1700, eff: 0.75, price: 80, priceUnit: "€ za priestorový meter", priceFactor: 1 },
+  { id: "pellet", label: "Pelety", unit: "kg peliet", content: 4.8, eff: 0.85, price: 0.5, priceUnit: "€ za kg", priceFactor: 1 },
+  { id: "electric", label: "Elektrokotol", unit: "kWh elektriny", content: 1, eff: 0.98, price: 0.196, priceUnit: "€ za kWh", priceFactor: 1 },
+];
+const classes = [
+  { name: "A", max: 43, color: "#00843d" },
+  { name: "B", max: 86, color: "#4cab2f" },
+  { name: "C", max: 129, color: "#b8cc1e" },
+  { name: "D", max: 172, color: "#ffd500" },
+  { name: "E", max: 215, color: "#f7a600" },
+  { name: "F", max: 258, color: "#ec6608" },
+  { name: "G", max: Infinity, color: "#d9151e" },
+];
+
+// Sample house table for the help section, computed the same way as the form.
+const sampleDays = places.find((place) => place.name === SAMPLE.place)!.dd;
+const sampleHeat = (SAMPLE.demand * SAMPLE.area * sampleDays) / REFERENCE;
+const euro = (value: number) => `${(Math.round(value / 10) * 10).toLocaleString("sk-SK")} €`;
+const samples = sources.map((source) => ({
+  label: source.label,
+  cost: euro((sampleHeat / (source.content * source.eff)) * source.priceFactor * source.price),
+}));
+---
+
+<section class="burn" data-section="Spotreba a cena" aria-labelledby="burn-title">
+  <p class="burn__eyebrow">Orientačný prepočet · ceny 2026</p>
+  <h2 id="burn-title" class="text-2xl text-foreground sm:text-3xl">Koľko spáli váš dom?</h2>
+  <p class="mt-2 leading-7 text-muted">Predvyplnený je vzorový dom. Prepíšte údaje a všetko sa hneď prepočíta.</p>
+
+  <form class="mt-5 grid gap-5" data-burn data-reference={REFERENCE} data-classes={JSON.stringify(classes.map((c) => ({ ...c, max: Number.isFinite(c.max) ? c.max : 100000 })))}>
+    <label class="burn__field">
+      <span>Odkiaľ ste (najbližšia referenčná obec)</span>
+      <select name="place">
+        {places.map((place) => <option value={place.dd} data-te={place.te} selected={place.name === SAMPLE.place}>{place.name}</option>)}
+      </select>
+    </label>
+    <label class="burn__field">
+      <span>1. Energeticky vzťažná plocha (m²)</span>
+      <input name="area" type="number" inputmode="numeric" min="20" max="1000" step="5" value={SAMPLE.area} />
+    </label>
+    <fieldset class="burn__group">
+      <legend>2. Aký je dom</legend>
+      {houses.map((house) => (
+        <label><input type="radio" name="house" value={house.value} checked={house.value === SAMPLE.demand} />{house.label}</label>
+      ))}
+    </fieldset>
+    <fieldset class="burn__group">
+      <legend>3. Čím kúrite</legend>
+      {sources.map((source, index) => (
+        <label>
+          <input type="radio" name="source" value={source.id} checked={index === 0} data-unit={source.unit} data-content={source.content} data-eff={source.eff} data-price={source.price} data-price-unit={source.priceUnit} data-price-factor={source.priceFactor} />
+          {source.label}
+        </label>
+      ))}
+    </fieldset>
+    <label class="burn__field">
+      <span>Cena energie (<span data-price-unit>{sources[0].priceUnit}</span>) – prepíšte podľa faktúry</span>
+      <input name="price" type="number" inputmode="decimal" min="0" step="0.001" value={sources[0].price} />
+    </label>
+  </form>
+  <noscript><p class="mt-3 text-sm text-muted">Prepočet potrebuje zapnutý JavaScript. Vzorový dom nájdete nižšie v otázkach.</p></noscript>
+
+  <div class="burn__result" aria-live="polite">
+    <p class="text-sm text-muted">Vykurovanie za rok približne</p>
+    <p class="burn__big" data-cost>—</p>
+    <p class="text-foreground"><strong data-fuel>—</strong> <span class="text-muted">· potreba tepla <span data-heat>—</span></span></p>
+    <div class="burn__facts">
+      <p><span class="burn__class" data-class>–</span><span>približná trieda vykurovania<br /><small data-per-m2></small></span></p>
+      <p><span class="burn__kw" data-power>–</span><span>orientačný výkon tepelného čerpadla<br /><small data-note></small></span></p>
+    </div>
+    <p class="mt-2 text-foreground" data-compare></p>
+  </div>
+
+  <h3 class="mt-6 font-semibold text-foreground">Ten istý dom v rôznych lokalitách (€ za rok)</h3>
+  <ul class="burn__bars" data-bars>
+    {places.map((place) => (
+      <li data-dd={place.dd}>
+        <span>{place.name}</span>
+        <span class="burn__track"><i /></span>
+        <span class="burn__value" />
+      </li>
+    ))}
+  </ul>
+
+  <h3 class="mt-8 text-xl font-semibold text-foreground">Pomoc a najčastejšie otázky</h3>
+  <div class="burn__faq">
+    <details name="burn-faq">
+      <summary>Koľko stojí rok kúrenia vo vzorovom dome?</summary>
+      <p>Vzorový dom: {SAMPLE.area} m², zateplený, {SAMPLE.place}, len vykurovanie, ceny 2026.</p>
+      <ul>
+        {samples.map((sample) => <li><span>{sample.label}</span><strong>{sample.cost}</strong></li>)}
+      </ul>
+    </details>
+    <details name="burn-faq">
+      <summary>Ako navrhnúť výkon tepelného čerpadla?</summary>
+      <p>1. Základom je výpočet tepelných strát domu (STN EN 12831) pri výpočtovej teplote vašej lokality, nie odhad podľa plochy.</p>
+      <p>2. K stratám sa pripočíta potreba na teplú vodu podľa počtu osôb.</p>
+      <p>3. Určí sa bod bivalencie: pri akej vonkajšej teplote začne pomáhať druhý zdroj.</p>
+      <p>4. Čím nižšia teplota vykurovacej vody (podlahové kúrenie okolo 35 °C), tým úspornejšia prevádzka.</p>
+      <p>5. Čerpadlo netreba predimenzovať; akumulačná nádoba pomáha, aby sa často nezapínalo a nevypínalo.</p>
+      <p><a href={withBase("/ako-funguje-tepelne-cerpadlo/")}>Pozrite si animáciu, ako čerpadlo funguje →</a></p>
+    </details>
+    <details name="burn-faq">
+      <summary>Prečo sa v chladnejšej obci spáli viac?</summary>
+      <p>Rozhoduje počet dennostupňov: koľko dní a o koľko je vonku chladnejšie než doma. V Komárne je to 3 325, v Oravskej Lesnej 5 034, takže rovnaký dom potrebuje v Oravskej Lesnej približne o polovicu viac tepla.</p>
+    </details>
+    <details name="burn-faq">
+      <summary>Z akých cien a údajov počítate?</summary>
+      <p>Elektrina 0,196 €/kWh s DPH (predpoklad ÚRSO na rok 2026). Plyn približne 0,06 €/kWh (zastropovaná cena pre domácnosti; bez dotácie je vyššia). Drevo 80 € za priestorový meter a pelety 0,50 € za kg (cenníky z jesene 2026). Fixné mesačné poplatky ani dopravu nepočítame.</p>
+      <p>Merná potreba tepla podľa domu: 180, 120, 70 a 40 kWh/m²·rok. Účinnosť: plyn 90 %, drevo 75 %, pelety 85 %, elektrokotol 98 %, tepelné čerpadlo sezónny faktor 3. Klíma podľa správy SIEA, triedy podľa vyhlášky 364/2012 Z. z.</p>
+    </details>
+    <details name="burn-faq">
+      <summary>Je to energetický certifikát?</summary>
+      <p>Nie. Je to hrubý odhad na porovnanie. Triedu budovy určí až energetický certifikát vypracovaný podľa projektu a skutočného stavu.</p>
+    </details>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-burn]");
+  const root = form?.closest<HTMLElement>(".burn");
+  if (form && root) {
+    const reference = Number(form.dataset.reference);
+    const classes = JSON.parse(form.dataset.classes!) as { name: string; max: number; color: string }[];
+    const bars = [...root.querySelectorAll<HTMLElement>("[data-bars] li")];
+    const days = bars.map((bar) => Number(bar.dataset.dd));
+    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+    const radios = [...form.querySelectorAll<HTMLInputElement>("input[name=source]")];
+    const prices = new Map(radios.map((radio) => [radio.value, radio.dataset.price!]));
+    const text = (selector: string, value: string) => (root.querySelector(selector)!.textContent = value);
+    const number = (value: number) => value.toLocaleString("sk-SK");
+    // Two significant figures are honest for an estimate like this.
+    const round = (value: number) => {
+      const step = 10 ** Math.max(0, Math.floor(Math.log10(value || 1)) - 1);
+      return Math.round(value / step) * step;
+    };
+    let current = radios.find((radio) => radio.checked)!;
+
+    const update = () => {
+      const source = radios.find((radio) => radio.checked)!;
+      if (source !== current) {
+        current = source;
+        field("price").value = prices.get(source.value)!;
+        text("[data-price-unit]", source.dataset.priceUnit!);
+      } else {
+        prices.set(source.value, field("price").value);
+      }
+      const area = Math.min(1000, Math.max(20, Number(field("area").value) || 0));
+      const demand = Number(form.querySelector<HTMLInputElement>("input[name=house]:checked")!.value);
+      const select = form.querySelector<HTMLSelectElement>("select")!;
+      const option = select.selectedOptions[0]!;
+      const dd = Number(select.value);
+      const designTemp = Number(option.dataset.te);
+      const content = Number(source.dataset.content);
+      const eff = Number(source.dataset.eff);
+      const price = Math.max(0, Number(field("price").value) || 0);
+      const heatAt = (d: number) => (demand * area * d) / reference;
+      const fuelAt = (d: number) => heatAt(d) / (content * eff);
+      const costAt = (d: number) => fuelAt(d) * Number(source.dataset.priceFactor) * price;
+
+      text("[data-cost]", `${number(round(costAt(dd)))} €`);
+      text("[data-fuel]", `${number(round(fuelAt(dd)))} ${source.dataset.unit}`);
+      text("[data-heat]", `${number(round(heatAt(dd)))} kWh`);
+
+      // Class: delivered energy per m² in the normalised climate, family house scale.
+      const perM2 = demand / eff;
+      const grade = classes.find((c) => perM2 <= c.max + 0.5)!;
+      const badge = root.querySelector<HTMLElement>("[data-class]")!;
+      badge.textContent = grade.name;
+      badge.style.background = grade.color;
+      badge.style.color = "BCD".includes(grade.name) || grade.name === "E" ? "#1b1b1b" : "#fff";
+      text("[data-per-m2]", `asi ${Math.round(perM2)} kWh/m²·rok`);
+
+      // Heat loss from degree days, then output at the design outdoor temperature.
+      const lossPerKelvin = (heatAt(dd) * 1000) / (dd * 24);
+      const power = (lossPerKelvin * (20 - designTemp)) / 1000;
+      text("[data-power]", `${power.toLocaleString("sk-SK", { maximumFractionDigits: power < 10 ? 1 : 0 })} kW`);
+      text("[data-note]", `pri ${designTemp} °C vonku, bez teplej vody`);
+
+      const warmest = Math.min(...days);
+      const versus = dd === warmest ? Math.max(...days) : warmest;
+      const other = bars.find((bar) => Number(bar.dataset.dd) === versus)!.firstElementChild!.textContent;
+      text("[data-compare]", `${option.textContent}: o ${Math.round(Math.abs(dd / versus - 1) * 100)} % ${dd > versus ? "viac" : "menej"} ako ${other} pri rovnakom dome.`);
+
+      const top = costAt(Math.max(...days)) || 1;
+      for (const bar of bars) {
+        const d = Number(bar.dataset.dd);
+        bar.toggleAttribute("data-me", d === dd);
+        bar.querySelector<HTMLElement>("i")!.style.inlineSize = `${(costAt(d) / top) * 100}%`;
+        bar.querySelector(".burn__value")!.textContent = `${number(round(costAt(d)))} €`;
+      }
+    };
+
+    form.addEventListener("input", update);
+    form.addEventListener("change", update);
+    form.addEventListener("submit", (event) => event.preventDefault());
+    update();
+  }
+</script>
+
+<style>
+  .burn {
+    --burn: oklch(0.72 0.17 55);
+    margin-top: 3rem;
+    padding: 1.25rem;
+    border: 2px solid var(--burn);
+    border-radius: 1.5rem;
+    background: color-mix(in oklab, var(--burn) 10%, var(--color-surface));
+  }
+
+  .burn__eyebrow {
+    color: var(--burn);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  :global([data-theme="light"]) .burn__eyebrow {
+    color: oklch(0.52 0.14 50);
+  }
+
+  .burn__field {
+    display: grid;
+    gap: 0.4rem;
+    color: var(--color-foreground);
+    font-weight: 600;
+  }
+
+  .burn__field :is(select, input) {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+  .burn__group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .burn__group legend {
+    margin-bottom: 0.4rem;
+    color: var(--color-foreground);
+    font-weight: 600;
+  }
+
+  .burn__group label {
+    display: inline-flex;
+    min-height: 2.75rem;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 999px;
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-size: 0.9375rem;
+  }
+
+  .burn__group label:has(:checked) {
+    border-color: var(--burn);
+    box-shadow: 0 0 0 1px var(--burn);
+    font-weight: 600;
+  }
+
+  .burn__group input {
+    accent-color: var(--burn);
+  }
+
+  .burn__result {
+    margin-top: 1.25rem;
+    padding: 1rem;
+    border-radius: var(--radius-xl);
+    background: var(--color-background);
+  }
+
+  .burn__big {
+    color: var(--color-foreground);
+    font-size: 2.25rem;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .burn__facts {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .burn__facts p {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
+  .burn__class,
+  .burn__kw {
+    display: inline-flex;
+    min-width: 4.5rem;
+    height: 2.75rem;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.5rem;
+    border-radius: var(--radius-md);
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .burn__kw {
+    border: 2px solid var(--burn);
+    color: var(--color-foreground);
+  }
+
+  .burn__bars {
+    display: grid;
+    gap: 0.35rem;
+    margin-top: 0.75rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .burn__bars li {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr 4.25rem;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+  }
+
+  .burn__bars li[data-me] {
+    color: var(--color-foreground);
+    font-weight: 700;
+  }
+
+  .burn__track {
+    height: 0.6rem;
+    overflow: hidden;
+    border-radius: 99px;
+    background: var(--color-background);
+  }
+
+  .burn__track i {
+    display: block;
+    height: 100%;
+    border-radius: 99px;
+    background: color-mix(in oklab, var(--burn) 55%, var(--color-border));
+  }
+
+  li[data-me] .burn__track i {
+    background: var(--burn);
+  }
+
+  .burn__value {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .burn__faq {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .burn__faq details {
+    padding: 0 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-background);
+    color: var(--color-muted);
+    line-height: 1.6;
+  }
+
+  .burn__faq summary {
+    display: flex;
+    min-height: 3.25rem;
+    cursor: pointer;
+    align-items: center;
+    color: var(--color-foreground);
+    font-weight: 600;
+  }
+
+  .burn__faq p {
+    padding-bottom: 0.75rem;
+  }
+
+  .burn__faq ul {
+    padding: 0 0 0.75rem;
+    list-style: none;
+  }
+
+  .burn__faq li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.35rem 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .burn__faq a {
+    color: var(--color-energy);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>
