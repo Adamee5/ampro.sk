@@ -52,8 +52,8 @@
   },
   "credentials": {
     "oso": "OSO č. 418",
-    "osoText": "Odborne spôsobilá osoba na energetickú certifikáciu budov",
-    "registerUrl": "https://verejnyportal.sksi.sk/search",
+    "osoText": "Odborne spôsobilá osoba pre energetickú hospodárnosť budov v rozsahu EHB-1: tepelná ochrana stavebných konštrukcií a budov",
+    "registerUrl": "https://verejnyportal.sksi.sk/search/profile/30271",
     "responseTime": "Odpovieme do 24 hodín v pracovné dni."
   },
   "analytics": {

@@ -31,7 +31,7 @@ const included = energy
       { title: "Na čo certifikát slúži", text: ecb.purposes.map((purpose) => purpose.label).join(" · ") },
       { title: "Typy budov", text: ecb.buildings.map((building) => building.label).join(" · ") },
       { title: "Podklady", text: "Projektová dokumentácia, ak ju máte. Ak nie, dom zameriame." },
-      { title: "Kto ho vystaví", text: `${site.credentials.oso}` },
+      { title: "Odborná spôsobilosť", text: `${site.credentials.osoText}, ${site.credentials.oso}` },
     ]
   : project.stages.map((stage) => ({ title: stage.label, text: stage.text }));
 

@@ -52,10 +52,11 @@ const service = {
         {ecb.image && <ResponsiveImage src={ecb.image} alt={ecb.imageAlt} width={800} height={560} max={1200} sizes="(min-width: 1024px) 40vw, 100vw" class="w-full rounded-2xl object-cover" />}
       </div>
       <a href={site.credentials.registerUrl} target="_blank" rel="noopener" class="oso">
-        <Icon name="shield-check" class="h-6 w-6" />
+        <Icon name="shield-check" class="h-6 w-6 shrink-0" />
         <span>
           <strong>{site.credentials.oso}</strong>
-          <span class="block text-sm">Overiť v registri SKSI<span class="sr-only"> (otvorí sa v novom okne)</span></span>
+          <span class="block text-sm">{site.credentials.osoText}</span>
+          <span class="mt-1 block text-sm font-semibold underline underline-offset-4">Overiť v registri SKSI<span class="sr-only"> (otvorí sa v novom okne)</span></span>
         </span>
       </a>
     </div>
