@@ -15,12 +15,12 @@
     "image": "/gallery/web/hero",
     "imageAlt": "Moderný rodinný dom so sedlovou strechou a drevenými posuvnými žalúziami",
     "primaryCta": {
-      "href": "/konfigurator/",
-      "label": "Zistiť orientačnú cenu"
+      "label": "Projekcia",
+      "href": "/konfigurator/"
     },
     "secondaryCta": {
-      "href": "/sprievodca/",
-      "label": "Neviem, kde začať"
+      "label": "Energetika",
+      "href": "/energeticky-certifikat/"
     }
   },
   "doors": {

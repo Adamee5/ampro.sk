@@ -1,7 +1,7 @@
 ---
 import { site } from "@/data/site";
 import { withBase } from "@/lib/navigation";
-import MobileMenu from "./MobileMenu.astro";
+import TabBar from "./TabBar.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 
 export interface Props {
@@ -13,14 +13,16 @@ const activePath =
   pathname === "/" ? "/" : pathname.endsWith("/") ? pathname : `${pathname}/`;
 const category =
   activePath === "/"
-    ? "Úvodná stránka"
+    ? "Čo potrebujete?"
     : activePath === "/sprievodca/"
       ? "Sprievodca"
-      : (site.nav.find((item) => item.href === activePath)?.label ?? "");
+      : (site.nav.find((item) => item.href === activePath)?.label ?? site.headerName);
+const energy = activePath === "/energeticky-certifikat/";
+const service = energy || activePath === "/konfigurator/";
 ---
 
 <!-- Logo art is white (for the dark hero); the light theme inverts it. -->
-<header data-site-header class="glass sticky top-0 z-[var(--z-header)] h-(--header-height) border-b border-border">
+<header data-site-header data-tone={energy ? "energy" : "primary"} class="glass sticky top-0 z-[var(--z-header)] h-(--header-height) border-b border-border">
   <div class="mx-auto flex h-full max-w-7xl items-center gap-2 px-4 min-[360px]:gap-4 sm:px-6 lg:gap-8 lg:px-8">
     <a
       href={withBase("/")}
@@ -32,22 +34,17 @@ const category =
         style={`--logo-url: url("${withBase("/images/logo.svg")}")`}
         aria-hidden="true"
       ></span>
-      <span class="flex min-w-0 flex-col">
-        <span class="text-[0.7rem] font-semibold uppercase leading-tight tracking-wide text-primary min-[400px]:tracking-eyebrow sm:text-[0.8rem]">
-          {site.headerName}
+      <span class="sr-only">{site.headerName} – úvodná stránka</span>
+      <!-- Top of a page: company + where you are. Scrolled: where you are + the section. -->
+      <span class="where" aria-hidden="true">
+        <span class="where__top">
+          <span class="where__small">{site.headerName}</span>
+          <span class:list={["where__big", service && "where__big--service"]}>{category}</span>
         </span>
-        <!-- Which page the visitor is on; below it the tagline at the top, the current section once scrolled. -->
-        {category && <span class="site-category" aria-hidden="true">{category}</span>}
-        <span class="site-sub">
-          <span class="site-sub__tagline hidden text-[0.6875rem] leading-snug text-muted min-[360px]:block sm:text-sm">
-            {site.tagline}
-          </span>
-          <span class="site-sub__here text-[0.6875rem] font-medium leading-tight text-foreground sm:text-sm" aria-hidden="true">
-            <span class="site-sub__count tabular-nums text-primary" data-here-count></span>
-            <span data-here-label></span>
-          </span>
+        <span class="where__scrolled">
+          <span class="where__small">{activePath === "/" ? site.headerName : category}</span>
+          <span class="where__big where__section" data-here-label></span>
         </span>
-        <span class="sr-only"> – úvodná stránka</span>
       </span>
     </a>
 
@@ -82,20 +79,20 @@ const category =
 
     <div class="ml-auto flex shrink-0 items-center gap-2 xl:hidden">
       <ThemeToggle />
-      <MobileMenu pathname={pathname} />
     </div>
   </div>
   <span class="site-progress" aria-hidden="true"></span>
 </header>
 
+<TabBar activePath={activePath} />
+
 <script>
   // "Where am I?" – names the section under the header while scrolling.
   const header = document.querySelector<HTMLElement>("[data-site-header]");
   const label = header?.querySelector<HTMLElement>("[data-here-label]");
-  const count = header?.querySelector<HTMLElement>("[data-here-count]");
   const main = document.querySelector("main");
 
-  if (header && label && count && main) {
+  if (header && label && main) {
     const candidates = [...main.querySelectorAll<HTMLElement>("section, fieldset, #suhrn, [data-section]")];
 
     const clean = (el: Element | null) => {
@@ -104,11 +101,6 @@ const category =
       copy.querySelectorAll(".config__step, .guide__number").forEach((node) => node.remove());
       return copy.textContent?.replace(/\s+/g, " ").trim() ?? "";
     };
-    // Pages with numbered steps (configurator, guide) show their own step numbers.
-    const stepOf = (el: HTMLElement) =>
-      el.querySelector(":scope > legend :is(.config__step, .guide__number)")?.textContent?.trim() ?? "";
-    const numbered = candidates.some(stepOf);
-
     const nameOf = (el: HTMLElement) =>
       el.dataset.section ||
       clean(el.querySelector(":scope > legend")) ||
@@ -130,19 +122,10 @@ const category =
       });
       if (atEnd) index = items.length - 1;
 
-      // Pages that open with a plain heading count that intro as the first step.
-      const intro = items[0]?.querySelector("h1") || !main.querySelector("h1") ? "" : "Úvod";
-      const offset = intro ? 1 : 0;
-      const text = index >= 0 ? nameOf(items[index]!) : intro;
-      const show = window.scrollY > 80 && text !== "" && items.length > 0;
-
+      const text = index >= 0 ? nameOf(items[index]!) : "";
+      const show = window.scrollY > 80 && text !== "" && text !== "Úvod";
       header.toggleAttribute("data-here", show);
-      if (!show) return;
-      label.textContent = text;
-      const step = index >= 0 ? stepOf(items[index]!) : "";
-      count.textContent = numbered
-        ? step && (step.includes("/") ? step : `Krok ${step}`)
-        : `${index + 1 + offset}/${items.length + offset}`;
+      if (show) label.textContent = text;
     };
     const queue = () => {
       if (queued) return;
@@ -190,51 +173,81 @@ const category =
     }
   }
 
-  .site-category {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    line-height: 1.3;
-    color: var(--color-foreground);
-  }
-
-  .site-sub__count {
-    margin-right: 0.4rem;
-  }
-
-  .site-sub__count:empty {
-    display: none;
-  }
-
-  .site-sub {
+  .where {
     display: grid;
+    min-width: 0;
     grid-template-columns: minmax(0, 1fr);
-    min-height: 1.1rem;
   }
 
-  .site-sub > * {
+  .where > * {
+    display: flex;
+    min-width: 0;
     grid-area: 1 / 1;
+    flex-direction: column;
+    justify-content: center;
     transition: opacity var(--duration-fast) var(--ease-standard);
   }
 
-  .site-sub__here {
+  .where__small {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--color-muted);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+
+  .where__big {
     display: -webkit-box;
+    overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
-    overflow: hidden;
-    max-width: 14rem;
+    color: var(--color-foreground);
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .where__big--service {
+    color: var(--color-primary);
+    font-size: 1.25rem;
+    text-transform: uppercase;
+  }
+
+  header[data-tone="energy"] .where__big--service,
+  header[data-tone="energy"] .where__scrolled .where__small {
+    color: var(--color-energy);
+  }
+
+  header[data-tone="primary"] .where__scrolled .where__small {
+    color: var(--color-primary);
+  }
+
+  .where__section {
+    max-width: 16rem;
+  }
+
+  .where__scrolled {
     opacity: 0;
   }
 
-  header[data-here] .site-sub__here {
+  header[data-here] .where__scrolled {
     opacity: 1;
   }
 
-  header[data-here] .site-sub__tagline {
+  header[data-here] .where__top {
     opacity: 0;
+  }
+
+  @media (max-width: 359px) {
+    .where__big--service {
+      font-size: 1rem;
+    }
   }
 
   /* Reading progress along the header's bottom edge (CSS only, where supported). */
@@ -256,6 +269,10 @@ const category =
     header .site-progress {
       animation-timeline: scroll(root);
     }
+  }
+
+  header[data-tone="energy"] .site-progress {
+    background: var(--color-energy);
   }
 
   @keyframes site-progress {

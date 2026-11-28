@@ -9,7 +9,6 @@ import Icon from "@/components/ui/Icon.astro";
 import { site } from "@/data/site";
 import { hero } from "@/lib/images";
 import { withBase } from "@/lib/navigation";
-import Button from "./ui/Button.astro";
 import ResponsiveImage from "./ui/ResponsiveImage.astro";
 
 const hero_ = site.home.hero;
@@ -55,44 +54,25 @@ const wordmark = site.headerName;
         {hero_.title}
       </h1>
 
+      <div class="hero__rise flex w-full max-w-xl flex-col gap-3 pt-2 lg:pt-6" style="--i: 3">
+        <div class="grid grid-cols-2 gap-3">
+          <a href={withBase(hero_.primaryCta.href)} class="hero__choice hero__choice--projekcia">{hero_.primaryCta.label}<span>ukážky a cena</span></a>
+          <a href={withBase(hero_.secondaryCta.href)} class="hero__choice hero__choice--energetika">{hero_.secondaryCta.label}<span>certifikát a cena</span></a>
+        </div>
+        <a href={withBase("/sprievodca/")} class="inline-flex min-h-11 items-center justify-center text-white/85 underline underline-offset-4">Neviete, čo potrebujete?</a>
+      </div>
+
       {
         hero_.text && (
           <p
             class="hero__rise mx-auto max-w-2xl text-balance text-base leading-7 text-white/85 sm:text-lg sm:leading-8"
-            style="--i: 3"
+            style="--i: 4"
           >
             {hero_.text}
           </p>
         )
       }
 
-      <div
-        class="hero__rise flex w-full flex-col items-stretch justify-center gap-3 pt-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 lg:pt-8"
-        style="--i: 4"
-      >
-        <Button
-          as="a"
-          href={withBase(hero_.primaryCta.href)}
-          variant="hero-primary"
-          size="lg"
-          fullWidth
-          rel={undefined}
-          class="justify-center sm:min-w-[220px]"
-        >
-          {hero_.primaryCta.label}
-        </Button>
-        <Button
-          as="a"
-          href={withBase(hero_.secondaryCta.href)}
-          variant="hero-outline"
-          size="lg"
-          fullWidth
-          rel={undefined}
-          class="justify-center sm:min-w-[220px]"
-        >
-          {hero_.secondaryCta.label}
-        </Button>
-      </div>
     </div>
 
     <a
@@ -106,6 +86,39 @@ const wordmark = site.headerName;
 </section>
 
 <style>
+  .hero__choice {
+    display: flex;
+    min-height: 5.5rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.75rem 0.25rem;
+    border-radius: 1.25rem;
+    color: #10131a;
+    font-size: clamp(1.0625rem, 5vw, 1.5rem);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .hero__choice span {
+    font-size: 0.8125rem;
+    font-weight: 400;
+  }
+
+  .hero__choice--projekcia {
+    background: var(--color-accent);
+  }
+
+  .hero__choice--energetika {
+    background: var(--color-energy-accent);
+  }
+
+  .hero__choice:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+
   /* Business-card wordmark: bold AM + light pro.SK, tagline in the two
      brand colours (blue = projekcia, green = energetika). */
   .hero__brand {

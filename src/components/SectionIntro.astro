@@ -7,16 +7,18 @@ export interface Props {
   headingId?: string;
   /** 1 for the page's main heading (one per page), 2 for sections. */
   level?: 1 | 2;
+  /** Eyebrow colour: projekcia (default) or energetika. */
+  tone?: "primary" | "energy";
 }
 
-const { eyebrow, title, text, align = "left", headingId, level = 2 } = Astro.props;
+const { eyebrow, title, text, align = "left", headingId, level = 2, tone = "primary" } = Astro.props;
 const Heading = level === 1 ? "h1" : "h2";
 const centered = align === "center";
 ---
 
 <div class:list={["space-y-4", centered && "mx-auto max-w-3xl text-center"]}>
   {eyebrow && (
-    <p class="text-sm font-medium uppercase tracking-eyebrow text-primary">
+    <p class:list={["text-sm font-medium uppercase tracking-eyebrow", tone === "energy" ? "text-energy" : "text-primary"]}>
       {eyebrow}
     </p>
   )}

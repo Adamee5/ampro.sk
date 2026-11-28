@@ -55,8 +55,8 @@ export const site = {
   gtmId: settings.analytics.gtmId,
   turnstileSiteKey: settings.antispam.turnstileSiteKey,
   nav: [
-    { href: "/konfigurator/", label: "Cena projektu" },
-    { href: "/energeticky-certifikat/", label: "Energetický certifikát" },
+    { href: "/konfigurator/", label: "Projekcia" },
+    { href: "/energeticky-certifikat/", label: "Energetika" },
     { href: "/pre-firmy/", label: "Pre firmy" },
     { href: "/referencie/", label: "Referencie" },
     { href: "/kontakt/", label: "Kontakt" },

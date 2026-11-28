@@ -6,6 +6,7 @@ import SectionIntro from "@/components/SectionIntro.astro";
 import InquiryForm from "@/components/InquiryForm.astro";
 import Icon from "@/components/ui/Icon.astro";
 import PriceDock from "@/components/PriceDock.astro";
+import ServiceShowcase from "@/components/ServiceShowcase.astro";
 import { site, formatEuro } from "@/data/site";
 
 const { project, accuracy, note } = site.pricing;
@@ -25,9 +26,11 @@ const defaultItems = ["elektro", "zti", "uk", "peh"];
 >
   <SiteHeader pathname={Astro.url.pathname} />
   <main id="main" class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-    <SectionIntro level={1} eyebrow="Konfigurátor ceny projektu" title={project.title} text={project.text} />
+    <SectionIntro level={1} eyebrow="Projekcia" title={project.title} text={project.text} />
 
-    <div class="mt-10 grid gap-8 lg:mt-12 lg:grid-cols-[1fr_22rem] lg:items-start xl:grid-cols-[1fr_24rem]">
+    <ServiceShowcase kind="projekcia" />
+
+    <div class="mt-6 grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start xl:grid-cols-[1fr_24rem]">
       <form class="config grid gap-6" data-config data-price-form data-accuracy={accuracy} aria-label="Výber rozsahu projektu">
         <fieldset class="config__group">
           <legend class="config__legend"><span class="config__step">1</span> Čo staviate?</legend>

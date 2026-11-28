@@ -6,6 +6,7 @@ import SectionIntro from "@/components/SectionIntro.astro";
 import InquiryForm from "@/components/InquiryForm.astro";
 import Icon from "@/components/ui/Icon.astro";
 import PriceDock from "@/components/PriceDock.astro";
+import ServiceShowcase from "@/components/ServiceShowcase.astro";
 import ResponsiveImage from "@/components/ui/ResponsiveImage.astro";
 import { site, formatEuro } from "@/data/site";
 
@@ -43,7 +44,7 @@ const service = {
   <main id="main" class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
     <div class="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
       <div class="grid items-center gap-8 lg:grid-cols-[1.3fr_1fr]">
-        <SectionIntro level={1} eyebrow="Energetická certifikácia" title={ecb.title} text={ecb.text} />
+        <SectionIntro level={1} tone="energy" eyebrow="Energetika" title={ecb.title} text={ecb.text} />
         {ecb.image && <ResponsiveImage src={ecb.image} alt={ecb.imageAlt} width={800} height={560} max={1200} sizes="(min-width: 1024px) 40vw, 100vw" class="w-full rounded-2xl object-cover" />}
       </div>
       <a href={site.credentials.registerUrl} target="_blank" rel="noopener" class="oso">
@@ -55,7 +56,9 @@ const service = {
       </a>
     </div>
 
-    <div class="mt-10 grid gap-8 lg:mt-12 lg:grid-cols-[1fr_22rem] lg:items-start xl:grid-cols-[1fr_24rem]">
+    <ServiceShowcase kind="energetika" />
+
+    <div class="mt-6 grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start xl:grid-cols-[1fr_24rem]">
       <form class="calc grid gap-6" data-calc data-price-form aria-label="Výpočet ceny certifikátu">
         <fieldset class="calc__group">
           <legend class="calc__legend">Na čo certifikát potrebujete?</legend>

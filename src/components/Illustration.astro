@@ -1,0 +1,63 @@
+---
+/** Simple line drawings (build-time SVG) used until real project samples arrive. */
+export interface Props {
+  type: "plan" | "elevation" | "visual" | "label";
+}
+
+const { type } = Astro.props;
+const classes = ["A0", "A1", "B", "C", "D", "E", "F", "G"];
+const colors = ["#00843d", "#2b9a3a", "#6cb52d", "#b8cc1e", "#ffd500", "#f7a600", "#ec6608", "#d9151e"];
+---
+
+<svg viewBox="0 0 320 200" class="block h-auto w-full bg-[#f4f1ea]" role="img" aria-label="Ilustračný nákres">
+  {type === "plan" && (
+    <g fill="none" stroke="#25364a" stroke-width="2">
+      <path stroke-width="6" d="M40 30h240v140H40z" />
+      <path stroke-width="4" d="M150 30v80M150 135v35M40 110h70M135 110h145M215 110v60" />
+      <path stroke="#7f93ab" d="M110 110a25 25 0 0125-25v25M150 135a25 25 0 0125 25h-25" />
+      <path stroke="#3d7fc4" stroke-width="6" d="M70 30h50M185 30h60M280 60v35M75 170h50M235 170h30" />
+      <g stroke="none" fill="#25364a" font-size="12" font-family="sans-serif">
+        <text x="62" y="75">Obývačka</text>
+        <text x="190" y="75">Kuchyňa</text>
+        <text x="72" y="145">Spálňa</text>
+        <text x="162" y="125">Chodba</text>
+        <text x="226" y="145">Kúpeľňa</text>
+      </g>
+      <path stroke="#7f93ab" stroke-width="1" d="M40 15h240M40 10v10M280 10v10" />
+    </g>
+  )}
+  {type === "elevation" && (
+    <g fill="none" stroke="#25364a" stroke-width="2">
+      <path d="M15 170h290" stroke-width="3" />
+      <path d="M45 170V95l75-55 75 55v75M30 106l90-66 90 66" />
+      <path d="M195 120h80v50M188 114h94" />
+      <path fill="#cfe2f6" d="M62 105h36v30H62zM140 105h36v30h-36zM212 133h46v37h-46z" />
+      <path fill="#d8c3a2" d="M104 130h28v40h-28z" />
+      <path d="M80 105v30M158 105v30M150 62V42h14v30" />
+      <path stroke="#7f93ab" stroke-width="1" d="M295 40v130M290 40h10M290 170h10" />
+    </g>
+  )}
+  {type === "visual" && (
+    <g stroke="#25364a" stroke-width="1.5" stroke-linejoin="round">
+      <path stroke="none" fill="#cfe2f6" d="M0 0h320v140H0z" />
+      <path stroke="none" fill="#a9c58f" d="M0 140h320v60H0z" />
+      <path fill="#fbfaf7" d="M70 90l50-35 50 35v75H70z" />
+      <path fill="#e3ded2" d="M170 90l90-12v70l-90 17z" />
+      <path fill="#4a525c" d="M120 55l90-12 55 35-95 12z" />
+      <path fill="#89bef2" d="M90 100h60v40H90zM190 102l50-6v32l-50 8z" />
+      <path fill="#b58a5a" d="M106 165v-18h28v18z" />
+      <circle cx="40" cy="128" r="22" fill="#6f9a5b" />
+      <path d="M40 150v18" fill="none" />
+    </g>
+  )}
+  {type === "label" && (
+    <g font-family="sans-serif" font-size="13" font-weight="700">
+      {classes.map((name, index) => (
+        <g>
+          <path fill={colors[index]} d={`M24 ${12 + index * 22}h${70 + index * 22}l12 10-12 10H24z`} />
+          <text x="32" y={27 + index * 22} fill={index > 2 && index < 6 ? "#1b1b1b" : "#fff"}>{name}</text>
+        </g>
+      ))}
+    </g>
+  )}
+</svg>

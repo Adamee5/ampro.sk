@@ -48,7 +48,7 @@ const page = site.guide;
         <p class="mt-3 leading-7 text-muted" data-result-text>Odporúčanie sa zobrazí hneď, ako vyberiete aspoň prvú odpoveď.</p>
         <ol class="guide__steps" data-result-steps></ol>
         <div class="mt-6 flex flex-col gap-3 sm:flex-row" data-result-actions>
-          <a class="guide__primary" href={withBase("/konfigurator/")} data-result-link>
+          <a class="guide__primary" href={withBase("/konfigurator/#cena")} data-result-link>
             <span data-result-link-label>Pozrieť orientačnú cenu</span>
             <Icon name="arrow-right" variant="mini" class="h-5 w-5" />
           </a>
@@ -252,20 +252,20 @@ const page = site.guide;
     const priority = answer("priorita");
 
     const list: string[] = [];
-    let href = `${base}/konfigurator/`;
+    let href = `${base}/konfigurator/#cena`;
     let label = "Pozrieť orientačnú cenu";
 
     if (plan === "cert") {
       title.textContent = "Stačí vám energetický certifikát";
       text.textContent = "Vypočítajte si cenu certifikátu a rovno nahrajte podklady – presné nacenenie pošleme do 24 hodín.";
       list.push("Vyberte účel certifikátu (kolaudácia, predaj, Obnov dom).", "Nahrajte projekt alebo fotky domu.", "Dohodneme obhliadku a certifikát vystavíme.");
-      href = `${base}/energeticky-certifikat/`;
+      href = `${base}/energeticky-certifikat/#cena`;
       label = "Vypočítať cenu certifikátu";
     } else if (plan === "rekon") {
       title.textContent = "Rekonštrukcia: začneme stavom domu";
       text.textContent = "Pri prestavbe závisí rozsah od toho, čo z domu zostáva. Pošlite fotky alebo starý projekt a navrhneme postup.";
       list.push("Zameranie existujúceho stavu a energetické posúdenie.", "Štúdia úprav v BIM modeli – dispozícia, zateplenie, technika.", "Projekt pre úrad a prípadne podklady pre dotáciu Obnov dom.");
-      href = `${base}/konfigurator/?typ=rekonstrukcia`;
+      href = `${base}/konfigurator/?typ=rekonstrukcia#cena`;
     } else {
       const stages = new Set<string>();
       const extras = new Set<string>(["elektro", "zti", "uk", "bleskozvod", "peh"]);
@@ -311,7 +311,7 @@ const page = site.guide;
         doplnky: [...extras].join(","),
         priplatky: [...surcharges].join(","),
       });
-      href = `${base}/konfigurator/?${params.toString()}`;
+      href = `${base}/konfigurator/?${params.toString()}#cena`;
     }
 
     steps.replaceChildren(

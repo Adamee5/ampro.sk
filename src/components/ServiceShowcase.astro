@@ -1,0 +1,189 @@
+---
+/**
+ * What a visitor should know before asking for a price, shown above the
+ * calculator on the Projekcia and Energetika pages: illustrations, what they
+ * get, steps with times, and the short questionnaire for the undecided.
+ * Texts come from the existing CMS data; the drawings are placeholders until
+ * real samples arrive.
+ */
+import { site } from "@/data/site";
+import { withBase } from "@/lib/navigation";
+import Illustration from "./Illustration.astro";
+
+export interface Props {
+  kind: "projekcia" | "energetika";
+}
+
+const { kind } = Astro.props;
+const { project, ecb } = site.pricing;
+const energy = kind === "energetika";
+
+const samples = energy
+  ? [{ type: "label", title: "Energetický štítok", text: "Trieda budovy od A0 po G" }] as const
+  : ([
+      { type: "plan", title: "Pôdorys", text: "Rozloženie miestností" },
+      { type: "elevation", title: "Pohľad", text: "Ako bude dom vyzerať spredu" },
+      { type: "visual", title: "Vizualizácia", text: "Dom v priestore" },
+    ] as const);
+
+const included = energy
+  ? [
+      { title: "Na čo certifikát slúži", text: ecb.purposes.map((purpose) => purpose.label).join(" · ") },
+      { title: "Typy budov", text: ecb.buildings.map((building) => building.label).join(" · ") },
+      { title: "Podklady", text: "Projektová dokumentácia, ak ju máte. Ak nie, dom zameriame." },
+      { title: "Kto ho vystaví", text: `${site.credentials.oso}` },
+    ]
+  : project.stages.map((stage) => ({ title: stage.label, text: stage.text }));
+
+const steps = energy
+  ? [
+      { title: "Spočítate si cenu", time: "hneď", text: "V kalkulačke nižšie, bez registrácie." },
+      { title: "Pošlete podklady", time: "nacenenie do 24 hodín", text: "Presnú cenu potvrdíme e-mailom." },
+      { title: "Vystavíme certifikát", time: "zvyčajne 5–7 pracovných dní", text: ecb.delivery },
+    ]
+  : site.home.process.steps;
+---
+
+<div class="showcase mt-8">
+  <p class="flex flex-col gap-3 sm:flex-row">
+    <a href="#cena" class:list={["showcase__cta showcase__cta--main", energy && "showcase__cta--energy"]}>Spočítať cenu</a>
+    <a href="#ukazky" class="showcase__cta">Pozrieť, ako to vyzerá</a>
+  </p>
+
+  <section id="ukazky" data-section="Ako to vyzerá" class="mt-10" aria-labelledby="samples-title">
+    <h2 id="samples-title" class="text-2xl text-foreground sm:text-3xl">Ako to vyzerá</h2>
+    <ul class:list={["mt-4 grid list-none gap-4 p-0", energy ? "max-w-xl" : "sm:grid-cols-3"]}>
+      {
+        samples.map((sample) => (
+          <li class="overflow-hidden rounded-2xl border border-border bg-surface">
+            <Illustration type={sample.type} />
+            <p class="px-4 py-3">
+              <strong class="block text-foreground">{sample.title}</strong>
+              <span class="text-sm text-muted">{sample.text}</span>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-2 text-sm text-muted">Ilustračné nákresy, nie skutočný projekt.</p>
+  </section>
+
+  <section data-section={energy ? "Čo treba vedieť" : "Čo dostanete"} class="mt-10" aria-labelledby="included-title">
+    <h2 id="included-title" class="text-2xl text-foreground sm:text-3xl">{energy ? "Čo treba vedieť" : "Čo môžete dostať"}</h2>
+    <ul class="mt-4 grid list-none gap-3 p-0 sm:grid-cols-2">
+      {
+        included.map((item) => (
+          <li class="rounded-xl border border-border bg-surface p-4">
+            <strong class="block text-foreground">{item.title}</strong>
+            <span class="text-sm leading-6 text-muted">{item.text}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section data-section="Postup a termíny" class="mt-10" aria-labelledby="steps-title">
+    <h2 id="steps-title" class="text-2xl text-foreground sm:text-3xl">Postup a termíny</h2>
+    <ol class="mt-4 list-none space-y-2 p-0">
+      {
+        steps.map((step, index) => (
+          <li>
+            <details class="showcase__step" name="postup" open={index === 0}>
+              <summary>
+                <span class:list={["showcase__number", energy && "showcase__number--energy"]}>{index + 1}</span>
+                <span class="min-w-0 flex-1">
+                  <strong class="block text-foreground">{step.title}</strong>
+                  <span class="text-sm text-muted">{step.time}</span>
+                </span>
+                <span class="showcase__plus" aria-hidden="true">+</span>
+              </summary>
+              <p class="px-4 pb-4 leading-7 text-muted">{step.text}</p>
+            </details>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <a href={withBase("/sprievodca/")} class="mt-6 block rounded-2xl border border-border bg-surface p-5 no-underline">
+    <strong class="block text-lg text-foreground">Neviete, čo potrebujete?</strong>
+    <span class="text-muted">Odpovedzte na pár krátkych otázok a poradíme →</span>
+  </a>
+
+  <div id="cena" data-section="Cena" class="mt-12">
+    <h2 class="text-2xl text-foreground sm:text-3xl">{energy ? "Cena certifikátu" : "Cena projektu"}</h2>
+  </div>
+</div>
+
+<style>
+  .showcase__cta {
+    display: inline-flex;
+    min-height: 3.25rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0 1.75rem;
+    border: 2px solid var(--color-border-strong);
+    border-radius: 999px;
+    color: var(--color-foreground);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .showcase__cta--main {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-background);
+  }
+
+  .showcase__cta--energy {
+    border-color: var(--color-energy);
+    background: var(--color-energy);
+  }
+
+  .showcase__step {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+
+  .showcase__step summary {
+    display: flex;
+    min-height: 3.75rem;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.625rem 1rem;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .showcase__step summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .showcase__number {
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--color-primary);
+    border-radius: 50%;
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+
+  .showcase__number--energy {
+    border-color: var(--color-energy);
+    color: var(--color-energy);
+  }
+
+  .showcase__plus {
+    color: var(--color-muted);
+    font-size: 1.5rem;
+  }
+
+  .showcase__step[open] .showcase__plus {
+    rotate: 45deg;
+  }
+</style>
