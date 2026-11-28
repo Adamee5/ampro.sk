@@ -33,7 +33,13 @@ const included = energy
       { title: "Podklady", text: "Projektová dokumentácia, ak ju máte. Ak nie, dom zameriame." },
       { title: "Odborná spôsobilosť", text: `${site.credentials.osoText}, ${site.credentials.oso}. Na vykurovaní a príprave teplej vody spolupracujeme s ďalšími odborne spôsobilými osobami.` },
     ]
-  : project.stages.map((stage) => ({ title: stage.label, text: stage.text }));
+  : [
+      ...project.stages.map((stage) => ({ title: stage.label, text: stage.text })),
+      {
+        title: "Kto projektuje",
+        text: "Jednoduché stavby (napríklad domy do troch bytov, do 300 m² zastavanej plochy a dvoch nadzemných podlaží) navrhujeme sami. Na ostatných spolupracujeme s autorizovanými projektantmi.",
+      },
+    ];
 
 const steps = energy
   ? [
