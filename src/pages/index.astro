@@ -4,6 +4,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
 import HeroSection from "@/components/HeroSection.astro";
+import BuildingCard from "@/components/BuildingCard.astro";
 import SectionIntro from "@/components/SectionIntro.astro";
 import FaqSection from "@/components/FaqSection.astro";
 import AxesDiagram from "@/components/AxesDiagram.astro";
@@ -33,6 +34,10 @@ const tone = (value: string): Tone => (value === "energy" ? "energy" : "design")
     <HeroSection />
 
     <!-- Two doors: by where the visitor is, not by our service list. -->
+    <section id="sidlo" data-section="Kde sídlime" class="mx-auto max-w-7xl px-4 pt-10 sm:px-6 sm:pt-14 lg:px-8" aria-label="Kde sídlime">
+      <BuildingCard />
+    </section>
+
     <section id="obsah" class="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24" aria-labelledby="doors-title">
       <SectionIntro eyebrow={doors.eyebrow} title={doors.title} align="center" headingId="doors-title" />
       <ul class="mt-10 grid list-none gap-6 sm:mt-14 md:grid-cols-2">

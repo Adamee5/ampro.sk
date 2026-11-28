@@ -1,9 +1,11 @@
 ---
 import { site, telHref } from "@/data/site";
 import { withBase } from "@/lib/navigation";
+import BuildingCard from "./BuildingCard.astro";
 import SocialLinks from "./SocialLinks.astro";
 
 const hasSocial = Object.values(site.social).some(Boolean);
+const showBuilding = !Astro.url.pathname.includes("/kontakt");
 ---
 
 <!-- Always dark: use text-accent (light tint) here, not text-primary. -->
@@ -12,6 +14,11 @@ const hasSocial = Object.values(site.social).some(Boolean);
   aria-labelledby="site-footer-heading"
 >
   <h2 id="site-footer-heading" class="sr-only">Päta stránky</h2>
+  {showBuilding && (
+    <div class="mx-auto mb-10 max-w-7xl px-4 sm:px-6 lg:px-8">
+      <BuildingCard />
+    </div>
+  )}
   <div class="mx-auto grid max-w-7xl gap-8 px-4 sm:grid-cols-2 sm:px-6 md:grid-cols-[1.2fr_1fr_1fr] md:items-start lg:px-8">
     <div class="space-y-2 sm:col-span-2 md:col-span-1">
       <p class="text-2xl font-light tracking-tight text-white"><strong class="font-bold">AM</strong>pro.SK</p>

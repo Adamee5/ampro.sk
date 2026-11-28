@@ -5,6 +5,7 @@ import SiteHeader from "@/components/SiteHeader.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
 import SectionIntro from "@/components/SectionIntro.astro";
 import InquiryForm from "@/components/InquiryForm.astro";
+import ResponsiveImage from "@/components/ui/ResponsiveImage.astro";
 import { site, telHref } from "@/data/site";
 
 const page = site.contactPage;
@@ -65,6 +66,18 @@ const iconClass =
             </span>
             <p id="contact-address-label" class="text-xs font-medium uppercase tracking-eyebrow text-primary sm:text-sm">Sídlo</p>
           </div>
+          <figure class="m-0 mt-4">
+            <ResponsiveImage
+              src="/gallery/web/sidlo-budova"
+              alt="Budova so zelenou fasádou na Žilinskej ceste v Lietavskej Lúčke, kde sídlime"
+              width={800}
+              height={600}
+              max={1200}
+              sizes="(min-width: 1024px) 28rem, 100vw"
+              class="h-auto w-full rounded-xl object-cover"
+            />
+            <figcaption class="mt-2 text-xs text-muted">Sídlime v tejto budove. Foto: lanema.sk</figcaption>
+          </figure>
           <p class="mt-4 text-lg leading-7 text-foreground">{site.company.address}</p>
           <p class="mt-2 text-sm leading-6 text-muted">{site.company.openingNote}</p>
           <p class="mt-6 border-t border-border pt-4 text-xs leading-5 text-muted">
