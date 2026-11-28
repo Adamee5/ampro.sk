@@ -111,9 +111,9 @@
       const room = this.room();
       const uploaded = await CP.openDialog({
         multiple: true,
-        group: `projekty/${room.slug}`,
+        group: `${this.props.entry?.get?.("collection") === "vzdelavanie" ? "vzdelavanie" : "projekty"}/${room.slug}`,
         prefix: room.slug,
-        label: room.title ? `Projekty → ${room.title}` : "",
+        label: room.title || "",
       });
       if (!uploaded.length) return;
       this.commit([...this.items(), ...uploaded.map(({ src, focus }) => ({ src, alt: "", hidden: false, focus }))]);

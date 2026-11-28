@@ -79,7 +79,7 @@
 
   // Where to send the editor once it is live.
   const urlFor = (collection) =>
-    ({ projekty: "/projekty/", stranky: "/", nastaveni: "/kontakt/" })[collection] || "/";
+    ({ vzdelavanie: "/vzdelavanie/", projekty: "/referencie/", stranky: "/", nastaveni: "/kontakt/" })[collection] || "/";
 
   window.CMS.registerEventListener({
     name: "postPublish",

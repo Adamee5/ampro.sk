@@ -95,6 +95,46 @@ collections:
         pattern: ["^[a-z0-9-]+$", "Len malé písmená bez diakritiky, čísla a pomlčky, napr. rd-zilina-2026"]
         hint: Časť odkazu – /referencie/#rd-zilina-2026. Po vytvorení už nemeňte (podľa nej sa volá priečinok s fotkami).
 
+  # ---------------------------------------------------------- Vzdelávanie
+  - name: vzdelavanie
+    label: Vzdelávanie
+    label_singular: záznam
+    description: >-
+      Stránka Vzdelávanie (/vzdelavanie/). Jeden záznam = jedno školenie,
+      prednáška alebo certifikát. Pozor: všetko, čo nahráte, bude verejné –
+      pred nahratím začiernite rodné číslo, adresu, podpisy a mená iných ľudí.
+    folder: src/data/content/vzdelavanie
+    extension: json
+    format: json
+    create: true
+    delete: true
+    slug: "{{fields.slug}}"
+    identifier_field: title
+    summary: "{{order}}. {{title}}"
+    sortable_fields: ["order", "title"]
+    editor:
+      preview: false
+    fields:
+      - { name: hidden, label: "Skryť na webe", widget: boolean, default: false, required: false }
+      - { name: title, label: Názov, widget: string, hint: "Napr. Odborná príprava energetických certifikátorov." }
+      - { name: issuer, label: Kto vydal / organizoval, widget: string, required: false }
+      - { name: date, label: Kedy, widget: string, required: false, hint: "Napr. máj 2026." }
+      - { name: text, label: Popis, widget: text, required: false }
+      - { name: images, label: Skeny a fotky, widget: project-gallery, default: [] }
+      - name: pdf
+        label: PDF (nepovinné)
+        widget: file
+        required: false
+        media_folder: /public/dokumenty
+        public_folder: /dokumenty
+        hint: Najviac 10 MB.
+      - { name: order, label: Poradie na stránke, widget: number, value_type: int, min: 1, default: 1, hint: Menšie číslo = vyššie. }
+      - name: slug
+        label: Adresa záznamu
+        widget: string
+        pattern: ["^[a-z0-9-]+$", "Len malé písmená bez diakritiky, čísla a pomlčky, napr. skolenie-2026"]
+        hint: Po vytvorení nemeňte (podľa nej sa volá priečinok so skenmi).
+
   # -------------------------------------------------------------- Stránky
   - name: stranky
     label: Stránky

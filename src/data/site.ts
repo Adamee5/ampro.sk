@@ -41,6 +41,27 @@ const projects = Object.values(
   import.meta.glob<Project>("./content/projects/*.json", { eager: true, import: "default" }),
 ).sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.title.localeCompare(b.title, settings.language));
 
+export interface Education {
+  order?: number;
+  slug: string;
+  title: string;
+  issuer?: string;
+  date?: string;
+  text?: string;
+  images: GalleryImage[];
+  /** Optional PDF uploaded in the CMS (public path). */
+  pdf?: string;
+  hidden?: boolean;
+}
+
+// One file per course or lecture (CMS collection "Vzdelávanie"); none yet is fine.
+const education = Object.values(
+  import.meta.glob<Education>("./content/vzdelavanie/*.json", { eager: true, import: "default" }),
+)
+  .filter((entry) => !entry.hidden)
+  .map((entry) => ({ ...entry, images: entry.images ?? [] }))
+  .sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.title.localeCompare(b.title, settings.language));
+
 const company = settings.company;
 const address = `${company.street}, ${company.postalCode} ${company.city}`;
 
@@ -61,6 +82,7 @@ export const site = {
     { href: "/energeticky-certifikat/", label: "Energetika" },
     { href: "/pre-firmy/", label: "Pre firmy" },
     { href: "/referencie/", label: "Referencie" },
+    { href: "/vzdelavanie/", label: "Vzdelávanie" },
     { href: "/kontakt/", label: "Kontakt" },
   ],
   social: settings.social,
@@ -73,6 +95,7 @@ export const site = {
   },
   home,
   projectsPage,
+  education,
   projects: projects.filter((project) => !project.hidden).map((project) => ({ ...project, images: project.images ?? [] })),
   contactPage: contact,
   pricing,

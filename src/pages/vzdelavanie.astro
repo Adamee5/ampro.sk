@@ -1,0 +1,107 @@
+---
+/**
+ * Vzdelávanie: certificates, attendance sheets and lecture scans, one CMS
+ * entry per event (collection "Vzdelávanie"). Documents are shown whole
+ * (never cropped); a tap opens them full screen, PDFs are linked.
+ */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import SiteFooter from "@/components/SiteFooter.astro";
+import SectionIntro from "@/components/SectionIntro.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { site } from "@/data/site";
+import { getProjectMedia } from "@/lib/gallery";
+import { LIGHTBOX_MIN, pick, srcsetOf, urlOf } from "@/lib/image-set";
+import { withBase } from "@/lib/navigation";
+
+const entries = site.education;
+const intro = "Certifikáty, osvedčenia a podklady z odborných prednášok a školení.";
+---
+
+<BaseLayout
+  title="Vzdelávanie"
+  description={intro}
+  keywords={[]}
+  pageType="CollectionPage"
+  pathname="/vzdelavanie/"
+  breadcrumbs={[
+    { name: "Úvod", href: "/" },
+    { name: "Vzdelávanie", href: "/vzdelavanie/" },
+  ]}
+>
+  <SiteHeader pathname={Astro.url.pathname} />
+  <main id="main" class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-24">
+    <SectionIntro level={1} eyebrow="Vzdelávanie" title="Stále sa učíme" text={intro} />
+
+    {
+      entries.length === 0 ? (
+        <p class="mt-10 rounded-3xl border border-dashed border-border-strong bg-surface px-6 py-12 text-center text-muted">
+          Prvé certifikáty a materiály z prednášok čoskoro doplníme.
+        </p>
+      ) : (
+        <div class="mt-10 grid gap-6 sm:mt-12">
+          {entries.map((entry) => {
+            const media = getProjectMedia({ ...entry, text: entry.text ?? "" });
+            return (
+              <section id={entry.slug} data-section={entry.title} class="rounded-2xl border border-border bg-surface p-5 sm:p-7" aria-labelledby={`${entry.slug}-title`}>
+                <h2 id={`${entry.slug}-title`} class="text-2xl leading-tight text-foreground">{entry.title}</h2>
+                {(entry.issuer || entry.date) && (
+                  <p class="mt-1 text-sm font-medium text-primary">{[entry.issuer, entry.date].filter(Boolean).join(" · ")}</p>
+                )}
+                {entry.text && <p class="mt-3 max-w-3xl whitespace-pre-line leading-7 text-muted">{entry.text}</p>}
+                {media.length > 0 && (
+                  <ul class="mt-5 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 lg:grid-cols-4">
+                    {media.map(({ alt, set }) => (
+                      <li>
+                        <a
+                          href={urlOf(set, pick(set, 1800))}
+                          data-fancybox={`edu-${entry.slug}`}
+                          data-caption={alt}
+                          data-srcset={srcsetOf(set, { min: LIGHTBOX_MIN })}
+                          data-width={set.width}
+                          data-height={set.height}
+                          aria-label={`Zväčšiť: ${alt}`}
+                          class="block overflow-hidden rounded-lg border border-border bg-white"
+                        >
+                          <img
+                            src={urlOf(set, pick(set, 400))}
+                            srcset={srcsetOf(set, { max: 800 })}
+                            sizes="auto, (min-width: 1024px) 280px, 45vw"
+                            alt={alt}
+                            width={600}
+                            height={800}
+                            loading="lazy"
+                            decoding="async"
+                            class="aspect-[3/4] w-full object-contain"
+                          />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {entry.pdf && (
+                  <a href={withBase(entry.pdf)} target="_blank" rel="noopener" class="mt-4 inline-flex min-h-12 items-center gap-2 rounded-full border border-border-strong px-5 font-semibold text-foreground no-underline">
+                    <Icon name="document-text" class="h-5 w-5" />
+                    Otvoriť PDF<span class="sr-only"> – {entry.title}, otvorí sa v novom okne</span>
+                  </a>
+                )}
+              </section>
+            );
+          })}
+        </div>
+      )
+    }
+  </main>
+  <SiteFooter />
+</BaseLayout>
+
+<script>
+  import { Fancybox } from "@fancyapps/ui";
+
+  // Lightbox styles are only needed once a document is opened.
+  let styles: Promise<unknown> | undefined;
+  const loadStyles = () => (styles ??= import("@fancyapps/ui/dist/fancybox/fancybox.css"));
+  document.addEventListener("pointerover", (e) => (e.target as Element)?.closest?.("[data-fancybox]") && loadStyles(), { passive: true });
+  document.addEventListener("focusin", (e) => (e.target as Element)?.closest?.("[data-fancybox]") && loadStyles());
+  Fancybox.bind("[data-fancybox]", { on: { init: () => loadStyles() } } as unknown as Parameters<typeof Fancybox.bind>[1]);
+</script>
