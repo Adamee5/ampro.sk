@@ -33,6 +33,11 @@ const intro = "Certifikáty, osvedčenia a podklady z odborných prednášok a �
   <main id="main" class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-24">
     <SectionIntro level={1} eyebrow="Vzdelávanie" title="Stále sa učíme" text={intro} />
 
+    <a href={withBase("/ako-funguje-tepelne-cerpadlo/")} class="mt-8 block rounded-2xl border-2 border-energy bg-surface p-5 no-underline">
+      <strong class="block text-lg text-foreground">Ako funguje tepelné čerpadlo?</strong>
+      <span class="text-muted">30-sekundová animácia: teplá a vratná voda, ventil, nádoby a teploty →</span>
+    </a>
+
     {
       entries.length === 0 ? (
         <p class="mt-10 rounded-3xl border border-dashed border-border-strong bg-surface px-6 py-12 text-center text-muted">

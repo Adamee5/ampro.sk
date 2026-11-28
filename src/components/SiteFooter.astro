@@ -6,7 +6,7 @@ import Partners from "./Partners.astro";
 import SocialLinks from "./SocialLinks.astro";
 
 const hasSocial = Object.values(site.social).some(Boolean);
-const showBuilding = !Astro.url.pathname.includes("/kontakt");
+const showBuilding = Astro.url.pathname !== "/" && !Astro.url.pathname.includes("/kontakt");
 ---
 
 <!-- Always dark: use text-accent (light tint) here, not text-primary. -->

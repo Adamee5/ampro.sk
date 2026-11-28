@@ -20,7 +20,7 @@ export const GET: APIRoute = () => {
     return [];
   };
 
-  const urls = [{ href: "/" }, { href: "/sprievodca/" }, ...site.nav, { href: "/ochrana-osobnych-udajov/" }]
+  const urls = [{ href: "/" }, { href: "/sprievodca/" }, ...site.nav, { href: "/ochrana-osobnych-udajov/" }, { href: "/ako-funguje-tepelne-cerpadlo/" }]
     .map(({ href }) => {
       const images = imagesFor(href)
         .map((image) => `\n    <image:image><image:loc>${escape(image.loc)}</image:loc><image:title>${escape(image.title)}</image:title></image:image>`)

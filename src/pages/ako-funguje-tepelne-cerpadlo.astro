@@ -1,0 +1,247 @@
+---
+/**
+ * Educational animation: air-to-water heat pump with a buffer tank. A 30 s
+ * CSS story (0–15 s heating, 15–30 s hot water) on an inline SVG – no video,
+ * no libraries. Simplified scheme, temperatures are illustrative; check them
+ * with the owner before changing.
+ */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import SiteFooter from "@/components/SiteFooter.astro";
+import SectionIntro from "@/components/SectionIntro.astro";
+import { withBase } from "@/lib/navigation";
+
+const intro = "Za 30 sekúnd uvidíte, kam tečie teplá a vratná voda pri kúrení a pri ohreve teplej vody.";
+---
+
+<BaseLayout
+  title="Ako funguje tepelné čerpadlo s akumulačnou nádobou"
+  description={intro}
+  keywords={["tepelné čerpadlo schéma", "akumulačná nádoba", "trojcestný ventil", "podlahové kúrenie"]}
+  pathname="/ako-funguje-tepelne-cerpadlo/"
+  breadcrumbs={[
+    { name: "Úvod", href: "/" },
+    { name: "Ako funguje tepelné čerpadlo", href: "/ako-funguje-tepelne-cerpadlo/" },
+  ]}
+>
+  <SiteHeader pathname={Astro.url.pathname} />
+  <main id="main" class="mx-auto max-w-xl px-4 py-12 sm:px-6 sm:py-16">
+    <SectionIntro level={1} tone="energy" eyebrow="Náučné" title="Ako funguje tepelné čerpadlo" text={intro} />
+
+    <div class="story mt-8" data-story data-section="Animácia">
+      <div class="stage">
+        <svg viewBox="0 0 400 640" role="img" aria-label="Schéma: tepelné čerpadlo, trojcestný ventil, zásobník teplej vody, akumulačná nádoba, obehové čerpadlo a rozdeľovač podlahového kúrenia">
+      <defs>
+        <linearGradient id="metal" x1="0" x2="1">
+          <stop offset="0" stop-color="#6c757f"/><stop offset=".35" stop-color="#e6eaee"/><stop offset=".7" stop-color="#9aa3ad"/><stop offset="1" stop-color="#4c545d"/>
+        </linearGradient>
+        <linearGradient id="layers" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ff6a45"/><stop offset=".5" stop-color="#c77aa0"/><stop offset="1" stop-color="#3d8fe8"/>
+        </linearGradient>
+        <linearGradient id="hotwater" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ff5a36"/><stop offset="1" stop-color="#ffb04d"/>
+        </linearGradient>
+      </defs>
+
+      <!-- pipes: grey base -->
+      <g class="pipe base">
+        <path d="M150 65H216"/>
+        <path d="M244 65H280V150H322"/>
+        <path d="M322 214H284V240H110"/>
+        <path d="M230 79V230H196V268"/>
+        <path d="M176 396H110V128"/>
+        <path d="M258 292H364V478H300"/>
+        <path d="M92 514H60V456H214V418"/>
+      </g>
+
+      <!-- always running: floor circuit -->
+      <g>
+        <path class="water warm" d="M258 292H364V478H300"/>
+        <path class="water cold" d="M92 514H60V456H214V418"/>
+        <path class="flow" d="M258 292H364V478H300"/>
+        <path class="flow" d="M92 514H60V456H214V418"/>
+      </g>
+
+      <!-- phase 1: heat pump charges the buffer tank -->
+      <g class="p1">
+        <path class="water warm" d="M150 65H216"/>
+        <path class="water warm" d="M230 79V230H196V268"/>
+        <path class="water cold" d="M176 396H110V128"/>
+        <path class="flow" d="M150 65H216"/>
+        <path class="flow" d="M230 79V230H196V268"/>
+        <path class="flow" d="M176 396H110V128"/>
+      </g>
+      <!-- phase 2: valve switched to the hot-water tank -->
+      <g class="p2">
+        <path class="water hot" d="M150 65H216"/>
+        <path class="water hot" d="M244 65H280V150H322"/>
+        <path class="water cold" d="M322 214H284V240H110V128"/>
+        <path class="flow" d="M150 65H216"/>
+        <path class="flow" d="M244 65H280V150H322"/>
+        <path class="flow" d="M322 214H284V240H110V128"/>
+      </g>
+
+      <!-- outdoor unit -->
+      <g>
+        <path fill="#2b3138" d="m22 42 10-10h128l-10 10zM150 42l10-10v88l-10 10z"/>
+        <rect x="22" y="42" width="128" height="88" rx="6" fill="url(#metal)"/>
+        <circle cx="66" cy="86" r="34" fill="#1c2026"/>
+        <g class="spin"><path fill="#aab4be" d="M66 86q4-30 18-26t-18 26q30 4 26 18t-26-18q-4 30-18 26t18-26q-30-4-26-18t26 18z"/></g>
+        <circle cx="66" cy="86" r="6" fill="#e6eaee"/>
+        <path stroke="#4c545d" stroke-width="3" d="M110 58h30M110 68h30M110 78h30"/>
+        <text x="22" y="22">Tepelné čerpadlo vzduch – voda</text>
+        <g class="air" stroke="#9fd4ff" stroke-width="2" fill="none" stroke-linecap="round"><path d="M6 72h14M4 86h16M6 100h14"/></g>
+        <text class="small" x="22" y="145">vzduch +2→−3 °C</text>
+      </g>
+
+      <!-- three-way switching valve -->
+      <g>
+        <circle cx="230" cy="65" r="15" fill="url(#metal)"/>
+        <g class="p1"><path fill="none" stroke="#14161a" stroke-width="4" d="M220 65h10v10"/></g>
+        <g class="p2"><path fill="none" stroke="#14161a" stroke-width="4" d="M220 65h20"/></g>
+        <rect x="222" y="34" width="16" height="12" rx="2" fill="#70c6a3"/>
+        <text x="230" y="22" text-anchor="middle" transform="translate(30 0)">3-cestný ventil</text>
+      </g>
+
+      <!-- domestic hot water tank -->
+      <g>
+        <rect x="312" y="100" width="70" height="142" rx="18" fill="url(#metal)"/>
+        <rect x="320" y="112" width="54" height="120" rx="12" fill="url(#hotwater)" opacity=".85"/>
+        <path fill="none" stroke="#f3f4f5" stroke-width="4" stroke-linejoin="round" d="M322 150h40v16h-30v16h30v16h-30v16h-10"/>
+        <text x="347" y="258" text-anchor="middle">Teplá voda</text>
+        <text class="small" x="347" y="271" text-anchor="middle">zásobník</text>
+      </g>
+
+      <!-- buffer tank -->
+      <g>
+        <rect x="168" y="264" width="92" height="158" rx="22" fill="url(#metal)"/>
+        <rect x="177" y="277" width="74" height="132" rx="14" fill="url(#layers)"/>
+        <ellipse cx="214" cy="270" rx="34" ry="5" fill="#dfe4e9"/>
+        <text x="214" y="338" text-anchor="middle">Akumulačná</text>
+        <text x="214" y="352" text-anchor="middle">nádoba</text>
+        <text class="small" x="214" y="368" text-anchor="middle" style="fill:#fff">hore teplejšie</text>
+      </g>
+
+      <!-- circulation pump -->
+      <g>
+        <circle cx="318" cy="292" r="17" fill="url(#metal)"/>
+        <g class="spin"><path fill="#14161a" d="M318 280l11 18h-22z"/></g>
+        <text class="small" x="318" y="325" text-anchor="middle">obehové</text>
+        <text class="small" x="318" y="336" text-anchor="middle">čerpadlo</text>
+      </g>
+
+      <!-- manifolds and floor loops -->
+      <g>
+        <path fill="#2c2f35" d="M30 548h340l18 66H12z"/>
+        <g fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+          <path stroke="#ff8a3d" d="M110 486v70h22v44h22v-44"/><path stroke="#3d9bff" d="M154 556h22v-34"/>
+          <path stroke="#ff8a3d" d="M192 486v70h22v44h22v-44"/><path stroke="#3d9bff" d="M236 556h22v-34"/>
+          <path stroke="#ff8a3d" d="M274 486v70h22v44h22v-44"/><path stroke="#3d9bff" d="M318 556h22v-34"/>
+        </g>
+        <g fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 13" stroke-linecap="round">
+          <path class="flow" style="stroke-width:1.8" d="M110 486v70h22v44h22v-44h22v-34"/>
+          <path class="flow" style="stroke-width:1.8" d="M192 486v70h22v44h22v-44h22v-34"/>
+          <path class="flow" style="stroke-width:1.8" d="M274 486v70h22v44h22v-44h22v-34"/>
+        </g>
+        <rect x="92" y="472" width="212" height="14" rx="7" fill="url(#metal)"/>
+        <rect x="92" y="508" width="252" height="14" rx="7" fill="url(#metal)"/>
+        <text class="small" x="96" y="468">rozdeľovač</text>
+        <text class="small" x="96" y="536">zberač</text>
+        <text x="200" y="632" text-anchor="middle">Podlahové kúrenie</text>
+      </g>
+
+      <!-- temperatures -->
+      <g class="p1">
+        <g class="temp t-warm"><rect x="158" y="76" width="50" height="22" rx="11"/><text x="183" y="91">35 °C</text></g>
+        <g class="temp t-cold"><rect x="62" y="180" width="50" height="22" rx="11"/><text x="87" y="195">30 °C</text></g>
+        <g class="temp t-warm"><rect x="322" y="372" width="50" height="22" rx="11"/><text x="347" y="387">33 °C</text></g>
+        <g class="temp t-cold"><rect x="92" y="432" width="50" height="22" rx="11"/><text x="117" y="447">28 °C</text></g>
+        <g class="temp t-warm"><rect x="322" y="196" width="50" height="22" rx="11"/><text x="347" y="211">48 °C</text></g>
+      </g>
+      <g class="p2">
+        <g class="temp t-hot"><rect x="158" y="76" width="50" height="22" rx="11"/><text x="183" y="91">55 °C</text></g>
+        <g class="temp t-cold"><rect x="62" y="180" width="50" height="22" rx="11"/><text x="87" y="195">47 °C</text></g>
+        <g class="temp t-warm"><rect x="322" y="372" width="50" height="22" rx="11"/><text x="347" y="387">32 °C</text></g>
+        <g class="temp t-cold"><rect x="92" y="432" width="50" height="22" rx="11"/><text x="117" y="447">27 °C</text></g>
+        <g class="temp t-hot"><rect x="322" y="196" width="50" height="22" rx="11"/><text x="347" y="211">50 °C</text></g>
+      </g>
+    </svg>
+      </div>
+      <div class="bar" aria-hidden="true"><i></i></div>
+      <div class="captions">
+        <p class="p1"><b>1. Kúrenie</b>Čerpadlo odoberá teplo zo vzduchu a ohrieva akumulačnú nádobu. Z nej ide teplá voda cez rozdeľovač do podlahy a chladnejšia sa vracia späť.</p>
+        <p class="p2"><b>2. Ohrev teplej vody</b>Trojcestný ventil prepne vetvu do zásobníka a čerpadlo hreje na vyššiu teplotu. Podlahu zatiaľ zásobuje teplo uložené v akumulačnej nádobe.</p>
+      </div>
+      <div class="legend">
+        <span style="--c:#ff5a36">horúca vetva</span>
+        <span style="--c:#ff8a3d">teplá vetva</span>
+        <span style="--c:#3d9bff">vratná (chladnejšia)</span>
+      </div>
+      <button type="button" class="pause" aria-pressed="false" data-pause>Zastaviť animáciu</button>
+      <p class="note">Zjednodušená schéma, nie projekt. Chýbajú napríklad expanzná nádoba, poistné ventily a zmiešavanie. Teploty sú orientačné a závisia od domu, zariadenia a počasia.</p>
+    </div>
+
+    <p class="mt-8">
+      <a href={withBase("/energeticky-certifikat/")} class="inline-flex min-h-12 items-center rounded-full bg-energy px-6 font-semibold text-background no-underline">Energetika a cenová ponuka</a>
+    </p>
+  </main>
+  <SiteFooter />
+</BaseLayout>
+
+<script>
+  const story = document.querySelector<HTMLElement>("[data-story]");
+  const button = story?.querySelector<HTMLButtonElement>("[data-pause]");
+  button?.addEventListener("click", () => {
+    const paused = story!.classList.toggle("paused");
+    button.setAttribute("aria-pressed", String(paused));
+    button.textContent = paused ? "Spustiť animáciu" : "Zastaviť animáciu";
+  });
+</script>
+
+<style>
+  .story { --hot: #ff5a36; --warm: #ff8a3d; --cold: #3d9bff; --idle: #4a525c; display: grid; gap: 0.75rem; }
+  .stage { overflow: hidden; border: 1px solid #2e343b; border-radius: 20px; background: radial-gradient(120% 80% at 50% 0, #232a33, #17191d); }
+  svg { display: block; width: 100%; height: auto; }
+  text { fill: #f3f4f5; font-family: inherit; font-size: 11px; font-weight: 600; }
+  .small { fill: #a7aeb6; font-size: 9.5px; font-weight: 500; }
+  .temp rect { fill: #0f1114; stroke-width: 1.5; }
+  .temp text { font-size: 12px; font-weight: 700; text-anchor: middle; }
+  .t-hot rect { stroke: var(--hot); }
+  .t-warm rect { stroke: var(--warm); }
+  .t-cold rect { stroke: var(--cold); }
+  .pipe { fill: none; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+  .base { stroke: var(--idle); }
+  .water { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .hot { stroke: var(--hot); }
+  .warm { stroke: var(--warm); }
+  .cold { stroke: var(--cold); }
+  .flow { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 3 13; opacity: 0.9; animation: flow 1s linear infinite; }
+  .spin { animation: spin 1.2s linear infinite; transform-box: fill-box; transform-origin: center; }
+  .air { animation: air 2s linear infinite; }
+  .p1 { animation: phase-one 30s linear infinite; }
+  .p2 { opacity: 0; animation: phase-two 30s linear infinite; }
+  .captions { display: grid; }
+  .captions p { grid-area: 1 / 1; color: var(--color-muted); line-height: 1.6; }
+  .captions b { display: block; color: var(--color-foreground); font-size: 1.05rem; }
+  .bar { height: 5px; overflow: hidden; border-radius: 99px; background: var(--color-border); }
+  .bar i { display: block; height: 100%; background: var(--color-energy); transform-origin: left; animation: story-bar 30s linear infinite; }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.75rem; color: var(--color-muted); font-size: 0.8rem; }
+  .legend span::before { content: ""; display: inline-block; width: 18px; height: 5px; margin-right: 6px; border-radius: 9px; background: var(--c); vertical-align: middle; }
+  .pause { min-height: 3rem; cursor: pointer; border: 2px solid var(--color-energy); border-radius: 99px; background: none; color: var(--color-foreground); font: inherit; font-weight: 700; }
+  .note { color: var(--color-muted); font-size: 0.8rem; line-height: 1.6; }
+  .paused *, .paused *::before { animation-play-state: paused !important; }
+
+  @keyframes flow { to { stroke-dashoffset: -16; } }
+  @keyframes spin { to { rotate: 360deg; } }
+  @keyframes air { from { transform: translateX(-8px); opacity: 0; } 40% { opacity: 1; } to { transform: translateX(10px); opacity: 0; } }
+  @keyframes phase-one { 0%, 49% { opacity: 1; } 50%, 99% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes phase-two { 0%, 49% { opacity: 0; } 50%, 99% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes story-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  /* Reduced motion: a still picture of the heating phase, both explanations readable. */
+  @media (prefers-reduced-motion: reduce) {
+    .story * { animation: none !important; }
+    .captions p { grid-area: auto; opacity: 1; }
+    .bar, .pause { display: none; }
+  }
+</style>
