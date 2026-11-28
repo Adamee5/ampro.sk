@@ -32,6 +32,8 @@ export interface Project {
   /** Description in Markdown (bold, italics, lists, links) from the CMS editor. */
   text: string;
   images: GalleryImage[];
+  /** Kept in the CMS but not published. */
+  hidden?: boolean;
 }
 
 // One file per project (CMS folder collection "Referencie"), sorted by `order`.
@@ -71,7 +73,7 @@ export const site = {
   },
   home,
   projectsPage,
-  projects: projects.map((project) => ({ ...project, images: project.images ?? [] })),
+  projects: projects.filter((project) => !project.hidden).map((project) => ({ ...project, images: project.images ?? [] })),
   contactPage: contact,
   pricing,
   guide,

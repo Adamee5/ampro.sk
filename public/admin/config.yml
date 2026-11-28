@@ -67,6 +67,7 @@ collections:
     editor:
       preview: false
     fields:
+      - { name: hidden, label: "Skryť na webe", widget: boolean, default: false, required: false, hint: "Zapnuté = referencia ostane v administrácii, ale na webe sa nezobrazí." }
       - { name: title, label: Nadpis, widget: string, hint: "Názov projektu, stručne a výstižne." }
       - { name: subtitle, label: Podnadpis, widget: string, required: false, hint: "Krátky riadok pod nadpisom, napr. Rodinný dom, Žilina · 2026 · A0." }
       - name: text
