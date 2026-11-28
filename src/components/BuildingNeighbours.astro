@@ -1,0 +1,20 @@
+---
+/** Firms in the same building, linked under its photo. Add the next one as a line here. */
+const neighbours = [
+  { name: "Lanema", about: "reštaurácia", url: "https://www.lanema.sk/" },
+  { name: "AL-STAV", about: "hliníkové konštrukcie", url: "https://alstav.sk/" },
+];
+---
+
+<span class="block">
+  V budove nájdete aj:
+  <span class="mt-1 flex flex-wrap gap-x-5">
+    {neighbours.map((firm) => (
+      <a href={firm.url} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1 underline underline-offset-4">
+        <strong>{firm.name}</strong>
+        <span>– {firm.about}</span>
+        <span class="sr-only"> (otvorí sa v novom okne)</span>
+      </a>
+    ))}
+  </span>
+</span>
