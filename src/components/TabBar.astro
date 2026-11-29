@@ -30,7 +30,7 @@ const sheet = [
 const moreActive = activePath !== "/" && !tabs.some((tab) => tab.href === activePath);
 ---
 
-<nav class="tabbar xl:hidden" aria-label="Hlavná navigácia">
+<nav class="tabbar md:hidden" aria-label="Hlavná navigácia">
   <ul class="mx-auto flex max-w-xl list-none gap-1 p-0">
     {
       tabs.map((tab) => (
@@ -178,7 +178,7 @@ const moreActive = activePath !== "/" && !tabs.some((tab) => tab.href === active
     background: var(--color-energy);
   }
 
-  @media (max-width: 79.999rem) {
+  @media (max-width: 47.999rem) {
     :global(body) {
       padding-bottom: calc(4.25rem + env(safe-area-inset-bottom));
     }
@@ -271,9 +271,32 @@ const moreActive = activePath !== "/" && !tabs.some((tab) => tab.href === active
     overflow: hidden;
   }
 
-  @media (min-width: 80rem) {
+  @media (min-width: 48rem) {
     .sheet {
-      display: none;
+      inset: var(--header-height) 1rem auto auto;
+      width: 22rem;
+      max-height: calc(100dvh - var(--header-height) - 1rem);
+      margin: 0.5rem 0 0;
+      border-radius: 1.5rem;
+      translate: 0 -0.5rem;
+      opacity: 0;
+      transition:
+        translate var(--duration-standard) var(--ease-out-soft),
+        opacity var(--duration-standard) var(--ease-out-soft),
+        overlay var(--duration-standard) allow-discrete,
+        display var(--duration-standard) allow-discrete;
+    }
+
+    .sheet:popover-open {
+      translate: 0;
+      opacity: 1;
+    }
+
+    @starting-style {
+      .sheet:popover-open {
+        translate: 0 -0.5rem;
+        opacity: 0;
+      }
     }
   }
 
