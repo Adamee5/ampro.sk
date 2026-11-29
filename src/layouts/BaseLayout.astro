@@ -231,6 +231,18 @@ const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": grap
           });
         }
 
+        // Same greeting for either answer, once, for a few seconds.
+        function greet() {
+          var el = d.querySelector("[data-welcome-text]");
+          if (!el) return;
+          root.dataset.welcome = "";
+          el.textContent = "👋 Vitajte! Radi vás tu vidíme.";
+          setTimeout(function () {
+            delete root.dataset.welcome;
+            el.textContent = "";
+          }, 3500);
+        }
+
         var choice = stored();
         if (choice === "granted") loadLater();
         else if (choice !== "denied") root.dataset.consent = "ask";
@@ -241,8 +253,10 @@ const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": grap
           var pick = t && t.closest("[data-consent-choice]");
           if (pick) {
             var v = pick.getAttribute("data-consent-choice") === "granted" ? "granted" : "denied";
+            var first = !stored();
             store(v);
             delete root.dataset.consent;
+            if (first) greet();
             if (v === "granted") load();
             return;
           }

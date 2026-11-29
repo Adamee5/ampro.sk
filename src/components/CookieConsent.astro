@@ -1,50 +1,97 @@
 ---
 /**
- * Cookie consent bar (GDPR). Google Tag Manager is not loaded until the visitor
- * clicks "Prijať" – the loader in BaseLayout reads the stored choice.
+ * Cookie consent (GDPR) and the greeting after the choice. Google Tag Manager
+ * is not loaded until the visitor clicks "Áno" – the loader in BaseLayout
+ * reads the stored choice.
  *
- * Shown only when <html data-consent="ask"> (set by the head script when no
- * choice is stored), so nothing flashes and without JS nothing is tracked.
- * Buttons are handled by delegated listeners in BaseLayout; a footer button
- * with [data-consent-open] reopens the bar.
+ * Shown only when <html data-consent="ask">, so nothing flashes and without JS
+ * nothing is tracked. It must not get in the way: on phones it lies over the
+ * header (the navigation is at the bottom), on wider screens it is a small
+ * card in the bottom-left corner. Both answers look the same and are greeted
+ * the same.
  */
 import { withBase } from "@/lib/navigation";
+
+const button =
+  "inline-flex min-h-11 min-w-12 cursor-pointer items-center justify-center rounded-full border border-border-strong bg-surface px-3 text-sm font-semibold text-foreground transition-colors duration-fast ease-standard hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 ---
 
-<section
-  class="cookie-bar fixed inset-x-3 bottom-3 z-[var(--z-overlay)] mx-auto max-w-3xl rounded-2xl border border-border bg-surface-elevated p-4 text-foreground shadow-lifted sm:inset-x-6 sm:bottom-6 sm:p-5"
-  aria-label="Súhlas s cookies"
->
-  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-    <p class="text-sm leading-6 text-muted">
-      Smieme merať návštevnosť cez Google (Tag Manager a Analytics)? Zapneme to len s vaším súhlasom.{" "}
-      <a href={withBase("/ochrana-osobnych-udajov/")} class="text-foreground underline underline-offset-4">Ochrana osobných údajov</a>
-    </p>
-    <div class="grid shrink-0 grid-cols-2 gap-2">
-      <button
-        type="button"
-        data-consent-choice="denied"
-        class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-border-strong px-5 text-sm font-semibold text-foreground transition-colors duration-fast ease-standard hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-      >
-        Odmietnuť
-      </button>
-      <button
-        type="button"
-        data-consent-choice="granted"
-        class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-action px-5 text-sm font-semibold text-on-action transition-colors duration-fast ease-standard hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-      >
-        Prijať
-      </button>
-    </div>
-  </div>
+<section class="cookie-bar border-border bg-surface-elevated text-foreground shadow-lifted" aria-label="Súhlas s cookies">
+  <p class="min-w-0 flex-1 text-xs leading-snug text-muted">
+    Meranie návštevnosti (Google)? Len s vaším súhlasom.{" "}
+    <a href={withBase("/ochrana-osobnych-udajov/")} class="text-foreground underline underline-offset-2">Viac</a>
+  </p>
+  <button type="button" data-consent-choice="denied" class={button} aria-label="Nie, nemerať návštevnosť">Nie</button>
+  <button type="button" data-consent-choice="granted" class={button} aria-label="Áno, merať návštevnosť">Áno</button>
 </section>
+
+<p class="welcome" role="status" data-welcome-text></p>
 
 <style>
   .cookie-bar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: var(--z-overlay);
     display: none;
+    min-height: var(--header-height);
+    align-items: center;
+    gap: 0.5rem;
+    padding: calc(0.4rem + env(safe-area-inset-top)) 0.75rem 0.4rem;
+    border-bottom-width: 1px;
   }
 
   :global(:root[data-consent="ask"]) .cookie-bar {
-    display: block;
+    display: flex;
+  }
+
+  .welcome {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: var(--z-overlay);
+    display: none;
+    min-height: var(--header-height);
+    align-items: center;
+    justify-content: center;
+    padding: calc(0.4rem + env(safe-area-inset-top)) 1rem 0.4rem;
+    background: linear-gradient(100deg, #89bef2, #70c6a3);
+    color: #0d1014;
+    font-size: 1.125rem;
+    font-weight: 700;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  :global(:root[data-welcome]) .welcome {
+    display: flex;
+  }
+
+  @media (min-width: 48rem) {
+    .cookie-bar,
+    .welcome {
+      inset: auto auto 1rem 1rem;
+      width: 24rem;
+      min-height: 0;
+      padding: 0.75rem 1rem;
+      border-width: 1px;
+      border-radius: 1.25rem;
+    }
+
+    .welcome {
+      border: 0;
+      padding-block: 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root[data-welcome]) .welcome {
+      animation: welcome-in 500ms var(--ease-out-soft) both;
+    }
+  }
+
+  @keyframes welcome-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.75rem);
+    }
   }
 </style>

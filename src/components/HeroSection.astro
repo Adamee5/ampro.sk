@@ -41,8 +41,8 @@ const choices = [
       <h2>Čo vás dnes privádza?</h2>
       <ul>
         {
-          choices.map((choice) => (
-            <li>
+          choices.map((choice, index) => (
+            <li style={`--i: ${index}`}>
               <a href={withBase(choice.href)} class={`start__choice start__choice--${choice.tone}`}>
                 <span class="start__icon" aria-hidden="true">
                   <Icon name={choice.icon} class="h-5 w-5" />
@@ -201,6 +201,21 @@ const choices = [
     flex: none;
     margin-left: auto;
     color: var(--color-muted);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root[data-welcome]) .start__choice {
+      animation: start-greet 900ms var(--ease-standard) both;
+      animation-delay: calc(var(--i, 0) * 160ms + 200ms);
+    }
+  }
+
+  @keyframes start-greet {
+    40% {
+      border-color: var(--tone);
+      box-shadow: 0 0 0 3px var(--tone);
+      transform: scale(1.02);
+    }
   }
 
   /* Desktop: the photo fills the screen, slogan left, choices in a card right. */

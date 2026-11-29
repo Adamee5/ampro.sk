@@ -205,10 +205,6 @@ const moreActive = activePath !== "/" && !tabs.some((tab) => tab.href === active
     :global(html) {
       scroll-padding-block-end: calc(6rem + env(safe-area-inset-bottom));
     }
-
-    :global(.cookie-bar) {
-      bottom: calc(6rem + env(safe-area-inset-bottom)) !important;
-    }
   }
 
   /* The price dock takes the bar's place; typing needs the whole screen. */
