@@ -1,0 +1,89 @@
+---
+/**
+ * Showroom in the building. Concept page: draft descriptions with inline SVG
+ * drawings until the owner's photos arrive.
+ */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import SiteFooter from "@/components/SiteFooter.astro";
+import SectionIntro from "@/components/SectionIntro.astro";
+import { site } from "@/data/site";
+import { withBase } from "@/lib/navigation";
+
+const intro = "Hliníkové posuvné systémy a pergoly si môžete pozrieť a vyskúšať naživo. AMpro ich pomáha navrhnúť a zapracovať do projektu domu.";
+---
+
+<BaseLayout
+  title="Showroom – hliníkové posuvné systémy a pergoly"
+  description={intro}
+  keywords={["showroom Lietavská Lúčka", "hliníkové posuvné systémy", "pergoly Žilina"]}
+  pathname="/showroom/"
+  breadcrumbs={[
+    { name: "Úvod", href: "/" },
+    { name: "Showroom", href: "/showroom/" },
+  ]}
+>
+  <SiteHeader pathname={Astro.url.pathname} />
+  <main id="main" class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-24">
+    <SectionIntro level={1} eyebrow="Showroom" title="Príďte si to chytiť do ruky" text={intro} />
+
+    <ul class="mt-10 grid list-none gap-6 p-0 lg:grid-cols-2">
+      <li class="overflow-hidden rounded-2xl border border-border bg-surface">
+        <svg viewBox="0 0 320 200" class="block h-auto w-full bg-[#e8eef4]" role="img" aria-label="Nákres posuvných hliníkových dverí na dvoch koľajniciach">
+          <path fill="#c9bfae" d="M0 172h320v28H0z" />
+          <g stroke="#2f3a45" stroke-width="5" fill="#bfe0f7">
+            <path d="M40 40h86v128H40zM194 40h86v128h-86z" />
+            <path d="M104 40h112v128H104z" fill="#d6ecfb" stroke-width="7" />
+          </g>
+          <path stroke="#2f3a45" stroke-width="3" d="M28 34h264M28 174h264M28 180h264" />
+          <g fill="none" stroke="#1f6fb2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M138 104H74m0 0 12-12M74 104l12 12" />
+            <path d="M182 104h64m0 0-12-12m12 12-12 12" />
+          </g>
+          <path stroke="#2f3a45" stroke-width="4" stroke-linecap="round" d="M150 92v24M170 92v24" />
+        </svg>
+        <div class="p-5">
+          <h2 class="text-2xl text-foreground">Posuvné hliníkové systémy</h2>
+          <p class="mt-2 leading-7 text-muted">
+            Krídla sa posúvajú po dvoch koľajniciach, takže otvor môžete uvoľniť vľavo aj vpravo. Veľké zasklenie
+            prepojí obývačku s terasou a pri otvorení nezaberá miesto v miestnosti.
+          </p>
+        </div>
+      </li>
+      <li class="overflow-hidden rounded-2xl border border-border bg-surface">
+        <svg viewBox="0 0 320 200" class="block h-auto w-full bg-[#eaf3ec]" role="img" aria-label="Nákres hliníkovej pergoly na terase">
+          <path fill="#c9bfae" d="M0 168h320v32H0z" />
+          <path fill="#fbfaf7" stroke="#2f3a45" stroke-width="2" d="M18 60h70v108H18z" />
+          <path fill="#bfe0f7" stroke="#2f3a45" stroke-width="2" d="M34 104h38v64H34z" />
+          <g stroke="#2f3a45" stroke-width="7" stroke-linecap="square">
+            <path d="M92 68h200M98 70v98M286 70v98" />
+          </g>
+          <g stroke="#6b7682" stroke-width="5">
+            <path d="m112 52 14 12m16-12 14 12m16-12 14 12m16-12 14 12m16-12 14 12m16-12 14 12" />
+          </g>
+          <path fill="#b58a5a" d="M150 140h70v6h-70zM158 146h5v22h-5zM207 146h5v22h-5z" />
+          <circle cx="258" cy="34" r="15" fill="#ffd24a" />
+        </svg>
+        <div class="p-5">
+          <h2 class="text-2xl text-foreground">Hliníkové pergoly</h2>
+          <p class="mt-2 leading-7 text-muted">
+            Zatienená terasa, ktorá drží s architektúrou domu. Riešenie a rozmery navrhneme tak, aby sedeli k fasáde,
+            oknám aj svetovým stranám.
+          </p>
+        </div>
+      </li>
+    </ul>
+    <p class="mt-4 text-sm text-muted">Ilustračné nákresy. Fotky zo showroomu pripravujeme.</p>
+
+    <section class="mt-12 rounded-3xl border border-border bg-surface p-6 sm:p-8" aria-labelledby="visit-title">
+      <h2 id="visit-title" class="text-2xl text-foreground sm:text-3xl">Kde nás nájdete</h2>
+      <p class="mt-3 leading-7 text-muted">{site.company.address}</p>
+      <p class="mt-4">
+        <a href={withBase("/kontakt/")} class="inline-flex min-h-12 items-center rounded-full bg-action px-6 font-semibold text-on-action no-underline">
+          Dohodnúť návštevu
+        </a>
+      </p>
+    </section>
+  </main>
+  <SiteFooter />
+</BaseLayout>

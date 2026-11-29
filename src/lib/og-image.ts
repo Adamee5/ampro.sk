@@ -40,6 +40,7 @@ export const ogPages = (): OgPage[] => [
   { slug: "referencie", path: "/referencie/", title: site.projectsPage.title, photo: firstProjectPhoto() ?? site.home.hero.image },
   { slug: "vzdelavanie", path: "/vzdelavanie/", title: "Vzdelávanie", photo: site.home.hero.image },
   { slug: "zahraj-sa", path: "/zahraj-sa/", title: "Zahraj sa na AMpro.SK", photo: site.home.hero.image },
+  { slug: "showroom", path: "/showroom/", title: "Showroom", photo: site.home.hero.image },
   { slug: "kontakt", path: "/kontakt/", title: site.contactPage.title, photo: site.home.hero.image },
 ];
 

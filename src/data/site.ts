@@ -81,6 +81,7 @@ export const site = {
     { href: "/konfigurator/", label: "Projekcia" },
     { href: "/energeticky-certifikat/", label: "Energetika" },
     { href: "/pre-firmy/", label: "Pre firmy" },
+    { href: "/showroom/", label: "Showroom" },
     { href: "/referencie/", label: "Referencie" },
     { href: "/vzdelavanie/", label: "Vzdelávanie" },
     { href: "/zahraj-sa/", label: "Zahraj sa" },
