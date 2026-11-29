@@ -19,7 +19,7 @@ const { activePath } = Astro.props;
 const tabs = [
   { href: "/konfigurator/", label: "Projekcia", icon: "home-modern", tone: "primary" },
   { href: "/energeticky-certifikat/", label: "Energetika", icon: "bolt", tone: "energy" },
-  { href: "/kontakt/", label: "Kontakt", icon: "phone", tone: "primary" },
+  { href: "/kontakt/", label: "Kontakt", icon: "phone", tone: "plain" },
 ] as const;
 
 const sheet = [
@@ -37,10 +37,10 @@ const moreActive = activePath !== "/" && !tabs.some((tab) => tab.href === active
         <li class="min-w-0 flex-1">
           <a
             href={withBase(tab.href)}
-            class:list={["tabbar__item", tab.tone === "energy" && "tabbar__item--energy"]}
+            class={`tabbar__item tabbar__item--${tab.tone}`}
             aria-current={activePath === tab.href ? "page" : undefined}
           >
-            <Icon name={tab.icon} class="h-6 w-6" />
+            <Icon name={tab.icon} variant="solid" class="h-7 w-7" />
             {tab.label}
             {tab.href !== "/kontakt/" && <span class="tabbar__cena">+ cena</span>}
           </a>
@@ -48,8 +48,8 @@ const moreActive = activePath !== "/" && !tabs.some((tab) => tab.href === active
       ))
     }
     <li class="min-w-0 flex-1">
-      <button type="button" popovertarget="more-sheet" class:list={["tabbar__item", moreActive && "tabbar__item--on"]}>
-        <Icon name="bars-3" class="h-6 w-6" />
+      <button type="button" popovertarget="more-sheet" class:list={["tabbar__item tabbar__item--plain", moreActive && "tabbar__item--on"]}>
+        <Icon name="bars-3" variant="solid" class="h-7 w-7" />
         Viac
       </button>
     </li>
@@ -118,64 +118,96 @@ const moreActive = activePath !== "/" && !tabs.some((tab) => tab.href === active
     position: fixed;
     inset: auto 0 0;
     z-index: var(--z-sticky);
-    padding: 0.375rem 0.5rem calc(0.375rem + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--color-border);
-    background: var(--color-surface-elevated);
+    padding: 0.5rem 0.4rem calc(0.5rem + env(safe-area-inset-bottom));
+    border-top: 2px solid var(--color-border-strong);
+    background: var(--color-background);
   }
 
+  .tabbar ul {
+    gap: 0.4rem;
+  }
+
+  /* Four tiles, each visibly a button: colour frame + light tint. */
   .tabbar__item {
+    --tone: var(--color-subtle);
     display: flex;
     width: 100%;
-    min-height: 3.5rem;
+    min-height: 4.5rem;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.125rem;
-    border: 0;
-    border-radius: var(--radius-lg);
-    background: none;
-    color: var(--color-muted);
+    gap: 0.1rem;
+    padding: 0.25rem 0;
+    border: 2px solid var(--tone);
+    border-radius: var(--radius-xl);
+    background: color-mix(in oklab, var(--tone) 18%, var(--color-surface));
+    color: var(--color-foreground);
     font: inherit;
-    font-size: 0.75rem;
-    font-weight: 600;
-    line-height: 1.2;
+    font-size: clamp(0.6875rem, 3.2vw, 0.8125rem);
+    font-weight: 700;
+    line-height: 1.15;
     text-decoration: none;
     cursor: pointer;
   }
 
+  .tabbar__item--primary {
+    --tone: var(--color-primary);
+  }
+
+  .tabbar__item--energy {
+    --tone: var(--color-energy);
+  }
+
+  .tabbar__item :global(svg),
   .tabbar__cena {
-    margin-top: -0.2rem;
+    color: var(--tone);
+  }
+
+  .tabbar__item--plain :global(svg) {
+    color: var(--color-foreground);
+  }
+
+  .tabbar__cena {
     font-size: 0.6875rem;
-    font-weight: 400;
+    font-weight: 700;
     line-height: 1.1;
   }
 
   .tabbar__item:focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: -2px;
+    outline: 3px solid var(--color-foreground);
+    outline-offset: -6px;
   }
 
+  /* Where you are: the tile is filled. */
   .tabbar__item[aria-current="page"],
   .tabbar__item--on {
-    background: var(--color-primary);
+    background: var(--tone);
     color: var(--color-background);
   }
 
-  .tabbar__item--energy[aria-current="page"] {
-    background: var(--color-energy);
+  .tabbar__item--plain[aria-current="page"],
+  .tabbar__item--on {
+    border-color: var(--color-foreground);
+    background: var(--color-foreground);
+  }
+
+  .tabbar__item[aria-current="page"] :global(svg),
+  .tabbar__item[aria-current="page"] .tabbar__cena,
+  .tabbar__item--on :global(svg) {
+    color: var(--color-background);
   }
 
   @media (max-width: 47.999rem) {
     :global(body) {
-      padding-bottom: calc(4.25rem + env(safe-area-inset-bottom));
+      padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
     }
 
     :global(html) {
-      scroll-padding-block-end: calc(4.5rem + env(safe-area-inset-bottom));
+      scroll-padding-block-end: calc(6rem + env(safe-area-inset-bottom));
     }
 
     :global(.cookie-bar) {
-      bottom: calc(4.75rem + env(safe-area-inset-bottom)) !important;
+      bottom: calc(6rem + env(safe-area-inset-bottom)) !important;
     }
   }
 
