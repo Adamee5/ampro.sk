@@ -85,6 +85,7 @@ export const site = {
     { href: "/referencie/", label: "Referencie" },
     { href: "/vzdelavanie/", label: "Vzdelávanie" },
     { href: "/zahraj-sa/", label: "Zahraj sa" },
+    { href: "/stretnutie/", label: "Stretnutie" },
     { href: "/kontakt/", label: "Kontakt" },
   ],
   social: settings.social,

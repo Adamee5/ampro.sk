@@ -376,6 +376,12 @@ collections:
         label: Kontakt a formuláre
         file: src/data/content/contact.json
         fields:
+          - name: meeting
+            label: Stretnutia vo štvrtok
+            widget: object
+            collapsed: true
+            fields:
+              - { name: blocked, label: "Štvrtky, keď nebudete", widget: list, required: false, hint: "Dátumy v tvare 2027-01-14, oddelené čiarkou. Sviatky netreba." }
           - { name: title, label: Nadpis, widget: string }
           - { name: text, label: Text, widget: text }
           - name: form

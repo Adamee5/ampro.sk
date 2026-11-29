@@ -23,6 +23,7 @@ const tiles = [
   { href: "/vzdelavanie/", title: "Vzdelávanie", text: "Certifikáty a prednášky", icon: "academic-cap", tone: "primary" },
   { href: "/zahraj-sa/", title: "Zahraj sa", text: "Hry o domoch a energii", icon: "puzzle-piece", tone: "energy" },
   { href: "/sprievodca/", title: "Neviete?", text: "Pár otázok a poradíme", icon: "question-mark-circle", tone: "primary" },
+  { href: "/stretnutie/", title: "Stretnutie", text: "Rezervujte si štvrtok", icon: "calendar-days", tone: "primary" },
   { href: "/kontakt/", title: "Kontakt", text: "Zavolajte alebo napíšte", icon: "phone", tone: "energy" },
 ] as const;
 ---
@@ -42,7 +43,7 @@ const tiles = [
 
     <section id="najdete" data-section="Čo u nás nájdete" class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8" aria-labelledby="tiles-title">
       <h2 id="tiles-title" class="text-center text-2xl text-foreground sm:text-3xl">Čo všetko u nás nájdete</h2>
-      <ul class="mt-8 grid list-none grid-cols-2 gap-3 p-0 sm:gap-4 lg:grid-cols-4">
+      <ul class="mt-8 grid list-none grid-cols-2 gap-3 p-0 sm:gap-4 lg:grid-cols-5">
         {
           tiles.map((tile) => (
             <li>

@@ -79,7 +79,7 @@ const json = (body: unknown, status = 200): Response =>
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
   });
 
-const escapeHtml = (text: string): string =>
+export const escapeHtml = (text: string): string =>
   text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
 const formatSize = (bytes: number) =>
@@ -155,7 +155,7 @@ async function passedTurnstile(env: Env, request: Request, token: string): Promi
   }
 }
 
-function recipients(env: Env): string[] {
+export function recipients(env: Env): string[] {
   const fromCms = contact.form.recipients ?? [];
   const list = env.INQUIRY_TO
     ? env.INQUIRY_TO.split(",")
@@ -243,7 +243,7 @@ ${withFiles ? `<ul style="line-height:1.6">${fileList.map((line) => `<li>${escap
 const defaultFrom = (siteUrl: string) =>
   `${settings.name} <web@${new URL(siteUrl).hostname.replace(/^www\./, "")}>`;
 
-const sendEmail = (env: Env, siteUrl: string, email: Record<string, unknown>) =>
+export const sendEmail = (env: Env, siteUrl: string, email: Record<string, unknown>) =>
   fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },

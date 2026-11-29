@@ -23,5 +23,8 @@
     "confirmationText": "Dobrý deň,\n\nďakujeme za váš dopyt. Ozveme sa vám do 24 hodín v pracovné dni.\n\nNižšie posielame kópiu toho, čo ste nám napísali.",
     "attachmentsConfirmationSubject": "Prílohy sme prijali – čakajte na nacenenie",
     "attachmentsConfirmationText": "Dobrý deň,\n\nďakujeme, vaše podklady sme prijali. Pozrieme sa na ne a presné nacenenie vám pošleme do 24 hodín v pracovné dni.\n\nPrijaté prílohy:"
+  },
+  "meeting": {
+    "blocked": []
   }
 }
