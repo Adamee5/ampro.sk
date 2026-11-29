@@ -64,6 +64,12 @@ const moreActive = activePath !== "/" && !buttons.some((button) => button.href =
             title={button.href === "/stretnutie/" ? "Dohodnúť stretnutie v showroome alebo kancelárii" : undefined}
           >
             {button.label}
+            {(button.href === "/konfigurator/" || button.href === "/energeticky-certifikat/") && (
+              <>
+                <span class="topnav__price" aria-hidden="true">€</span>
+                <span class="sr-only"> – cenová ponuka</span>
+              </>
+            )}
           </a>
         ))
       }
@@ -158,6 +164,22 @@ const moreActive = activePath !== "/" && !buttons.some((button) => button.href =
     white-space: nowrap;
     text-decoration: none;
     cursor: pointer;
+  }
+
+  .topnav__price {
+    display: inline-flex;
+    width: 1.35rem;
+    height: 1.35rem;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #ffcc33;
+    color: #10131a;
+    font-size: 0.875rem;
+    font-weight: 800;
+    line-height: 1;
+    box-shadow: 0 0 10px rgb(255 204 51 / 0.6);
   }
 
   .topnav__button--primary {
