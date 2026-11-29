@@ -1,12 +1,13 @@
 ---
 /**
- * First screen: photo with the slogan (CMS: Úvod → hero title) and, right
- * with it, one-tap choices by what brings the visitor. Stacked on phones,
- * side by side from 1024 px. No entrance animation: it has to be readable in
- * the first seconds. The photo is the LCP (preloaded via heroPreload()).
+ * First screen: photo with the slogan (CMS: Úvod → hero title), the two
+ * prices with a one-tap switch, what they contain, and four tiles for those
+ * who do not want a price yet. The switches are plain radios styled with
+ * :has() – no script. Amounts come from the price list (CMS: Cenník), with
+ * the same defaults as the calculators. The photo is the LCP.
  */
 import Icon from "@/components/ui/Icon.astro";
-import { site } from "@/data/site";
+import { site, formatEuro } from "@/data/site";
 import { hero } from "@/lib/images";
 import { withBase } from "@/lib/navigation";
 import ResponsiveImage from "./ui/ResponsiveImage.astro";
@@ -15,12 +16,23 @@ const hero_ = site.home.hero;
 /** One sentence per line, so the slogan breaks where it reads well. */
 const sentences = hero_.title.split(/(?<=\.)\s+/);
 const proof = [site.credentials.oso, "BIM", "odpoveď do 24 h"];
-const choices = [
-  { href: "/konfigurator/", label: "Chcem stavať dom", icon: "home-modern", tone: "primary" },
-  { href: "/konfigurator/?typ=rekonstrukcia#cena", label: "Prerábam", icon: "arrow-path", tone: "primary" },
-  { href: "/energeticky-certifikat/", label: "Potrebujem certifikát", icon: "bolt", tone: "energy" },
-  { href: "/energeticky-certifikat/#burn-title", label: "Koľko prekúrim ročne?", icon: "currency-euro", tone: "burn" },
-  { href: "/stretnutie/", label: "Chcem prísť do showroomu", icon: "calendar-days", tone: "plain" },
+
+// Same pre-selection as the project calculator.
+const { project, ecb, accuracy } = site.pricing;
+const stages = project.stages.filter((stage) => ["zamer", "projekt"].includes(stage.id));
+const items = project.groups.flatMap((group) => group.items).filter((item) => ["elektro", "zti", "uk", "peh"].includes(item.id));
+const extras = items.reduce((sum, item) => sum + item.price, 0);
+const total = (key: "priceSmall" | "priceLarge") =>
+  formatEuro(Math.round((stages.reduce((sum, stage) => sum + stage[key], 0) + extras) / 50) * 50);
+const building = (id: string) => ecb.buildings.find((item) => item.id === id)!;
+const house = building("rd");
+const flat = building("byt");
+
+const tiles = [
+  { href: "/showroom/", title: "Showroom", text: "Posuvné systémy a pergoly", icon: "building-storefront", tone: "plain" },
+  { href: "/energeticky-certifikat/#burn-title", title: "Koľko prekúrim?", text: "Spotreba a náklady za rok", icon: "currency-euro", tone: "burn" },
+  { href: "/konfigurator/?typ=rekonstrukcia#cena", title: "Prerábam", text: "Rekonštrukcia domu", icon: "arrow-path", tone: "primary" },
+  { href: "/sprievodca/", title: "Neviem, poraďte", text: "Pár otázok a poradíme", icon: "question-mark-circle", tone: "energy" },
 ] as const;
 ---
 
@@ -37,30 +49,81 @@ const choices = [
       </ul>
     </div>
 
-    <div class="start__pick">
-      <h2>Čo vás dnes privádza?</h2>
+    <div class="start__prices">
+      <h2>Spočítajte si cenu</h2>
+
+      <div class="price price--project">
+        <fieldset class="price__head">
+          <legend class="sr-only">Veľkosť domu</legend>
+          <strong>Projekt domu</strong>
+          <span class="price__switch">
+            <label><input type="radio" name="start-size" value="small" checked />do 150 m²</label>
+            <label><input type="radio" name="start-size" value="large" />nad 150 m²</label>
+          </span>
+        </fieldset>
+        <p class="price__sum">
+          <small>orientačne</small>
+          <b class="when-a">{total("priceSmall")}</b>
+          <b class="when-b">{total("priceLarge")}</b>
+          <a class="price__go when-a" href={withBase("/konfigurator/?velkost=small#cena")}>Spočítať<span class="sr-only"> projekt do 150 m²</span> →</a>
+          <a class="price__go when-b" href={withBase("/konfigurator/?velkost=large#cena")}>Spočítať<span class="sr-only"> projekt nad 150 m²</span> →</a>
+        </p>
+        <details class="price__what">
+          <summary>Čo je v cene (±{accuracy} %)</summary>
+          <p>{stages.map((stage) => stage.label).join(", ")} a {items.map((item) => item.label).join(", ")}.</p>
+          <p>Dá sa pridať: {project.stages.filter((stage) => !stages.includes(stage)).map((stage) => stage.label).join(", ")}, ďalšie profesie, prípojky, vizualizácie a inžiniering.</p>
+          <a href={withBase("/konfigurator/#cena")}>Naklikať si vlastný rozsah →</a>
+        </details>
+      </div>
+
+      <div class="price price--energy">
+        <fieldset class="price__head">
+          <legend class="sr-only">Typ budovy</legend>
+          <strong>Certifikát</strong>
+          <span class="price__switch">
+            <label><input type="radio" name="start-kind" value="small" checked />dom</label>
+            <label><input type="radio" name="start-kind" value="large" />byt</label>
+          </span>
+        </fieldset>
+        <p class="price__sum">
+          <small>od</small>
+          <b class="when-a">{formatEuro(house.price)}</b>
+          <b class="when-b">{formatEuro(flat.price)}</b>
+          <a class="price__go" href={withBase("/energeticky-certifikat/#cena")}>Spočítať<span class="sr-only"> certifikát</span> →</a>
+        </p>
+        <details class="price__what">
+          <summary>Čo cenu mení</summary>
+          <p class="when-a">{house.label} do {house.limit} m², s projektovou dokumentáciou.</p>
+          <p class="when-b">{flat.label} do {flat.limit} m², s projektovou dokumentáciou.</p>
+          <p>Účel certifikátu, chýbajúca dokumentácia, obhliadka, väčšia plocha a kraj mimo Žilinského.</p>
+        </details>
+      </div>
+    </div>
+
+    <div class="start__more">
+      <h2>Alebo si pozrite</h2>
       <ul>
         {
-          choices.map((choice, index) => (
-            <li style={`--i: ${index}`}>
-              <a href={withBase(choice.href)} class={`start__choice start__choice--${choice.tone}`}>
-                <span class="start__icon" aria-hidden="true">
-                  <Icon name={choice.icon} class="h-5 w-5" />
+          tiles.map((tile) => (
+            <li>
+              <a href={withBase(tile.href)} class={`tile tile--${tile.tone}`}>
+                <span class="tile__icon" aria-hidden="true">
+                  <Icon name={tile.icon} class="h-5 w-5" />
                 </span>
-                <span>{choice.label}</span>
-                <Icon name="arrow-right" variant="mini" class="start__arrow h-5 w-5" />
+                <strong>{tile.title}</strong>
+                <span class="tile__text">{tile.text}</span>
               </a>
             </li>
           ))
         }
       </ul>
-      <p>Projektant a energetik v jednej osobe</p>
     </div>
   </div>
 </section>
 
 <style>
   .start {
+    --claim-height: clamp(8.5rem, 20svh, 17rem);
     position: relative;
     isolation: isolate;
   }
@@ -71,10 +134,6 @@ const choices = [
     inset: 0 0 auto;
     z-index: -1;
     height: var(--claim-height);
-  }
-
-  .start {
-    --claim-height: clamp(10.5rem, 26svh, 18rem);
   }
 
   .start__photo::after {
@@ -89,13 +148,13 @@ const choices = [
     min-height: var(--claim-height);
     flex-direction: column;
     justify-content: flex-end;
-    gap: 0.6rem;
-    padding: 1rem;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
     color: #fff;
   }
 
   .start h1 {
-    font-size: clamp(1.6rem, 7.4vw, 2.25rem);
+    font-size: clamp(1.45rem, 6.6vw, 2.1rem);
     font-weight: 700;
     line-height: 1.15;
     text-shadow: 0 4px 18px rgb(0 0 0 / 0.55);
@@ -115,7 +174,7 @@ const choices = [
   }
 
   .start__proof li {
-    padding: 0.2rem 0.65rem;
+    padding: 0.15rem 0.6rem;
     border: 1px solid rgb(255 255 255 / 0.55);
     border-radius: 999px;
     background: rgb(8 10 13 / 0.45);
@@ -123,73 +182,235 @@ const choices = [
     font-weight: 600;
   }
 
-  .start__pick {
-    padding: 0.75rem 1rem 1rem;
+  .start__prices,
+  .start__more {
+    padding: 0.6rem 1rem 0;
   }
 
-  .start__pick h2 {
-    margin-bottom: 0.5rem;
+  .start__more {
+    padding-bottom: 1.25rem;
+  }
+
+  .start__prices h2,
+  .start__more h2 {
+    margin-bottom: 0.4rem;
     color: var(--color-foreground);
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     line-height: 1.3;
   }
 
-  .start__pick ul {
-    display: grid;
-    gap: 0.4rem;
-    padding: 0;
-    list-style: none;
-  }
-
-  .start__pick p {
-    margin-top: 0.6rem;
-    color: var(--color-muted);
-    font-size: 0.8125rem;
-    text-align: center;
-  }
-
-  .start__choice {
+  .price {
+    position: relative;
     --tone: var(--color-primary);
-    display: flex;
-    min-height: 2.9rem;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.35rem 0.75rem;
-    border: 1px solid var(--color-border-strong);
+    margin-bottom: 0.4rem;
+    padding: 0.4rem 0.75rem 0.1rem;
+    border: 2px solid var(--tone);
     border-radius: var(--radius-xl);
-    background: var(--color-surface);
-    color: var(--color-foreground);
-    font-weight: 600;
-    text-decoration: none;
-    transition: border-color var(--duration-fast) var(--ease-standard);
+    background: color-mix(in oklab, var(--tone) 15%, var(--color-surface));
   }
 
-  .start__choice--energy {
+  .price--energy {
     --tone: var(--color-energy);
   }
 
-  .start__choice--burn {
-    --tone: oklch(0.74 0.16 60);
+  .price__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    color: var(--color-foreground);
   }
 
-  .start__choice--plain {
-    --tone: var(--color-foreground);
+  .price__switch {
+    display: inline-flex;
+    flex: none;
+    gap: 0.25rem;
   }
 
-  .start__choice:hover {
-    border-color: var(--tone);
+  .price__switch label {
+    position: relative;
+    display: inline-flex;
+    min-height: 2.5rem;
+    cursor: pointer;
+    align-items: center;
+    padding: 0 0.6rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-foreground);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
   }
 
-  .start__choice:focus-visible {
+  .price__switch input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .price__switch label:has(:checked) {
+    border-color: var(--color-foreground);
+    background: var(--color-foreground);
+    color: var(--color-background);
+  }
+
+  .price__switch label:has(:focus-visible) {
     outline: 3px solid var(--tone);
     outline-offset: 2px;
   }
 
-  .start__icon {
+  .price__sum {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+  }
+
+  .price__sum small {
+    color: var(--color-muted);
+    font-size: 0.75rem;
+  }
+
+  .price__sum b {
+    color: var(--color-foreground);
+    font-size: 1.75rem;
+    line-height: 1.3;
+  }
+
+  .price__go {
     display: inline-flex;
-    width: 2.25rem;
-    height: 2.25rem;
-    flex: none;
+    min-height: 2.75rem;
+    align-items: center;
+    align-self: center;
+    margin-left: auto;
+    padding: 0 0.9rem;
+    border-radius: 999px;
+    background: var(--tone);
+    color: var(--color-background);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .price__go::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-xl);
+  }
+
+  .price__switch,
+  .price__what summary,
+  .price__what[open] {
+    position: relative;
+    z-index: 1;
+  }
+
+  .price__what {
+    width: fit-content;
+  }
+
+  .price__what[open] {
+    width: auto;
+  }
+
+  .price:hover {
+    box-shadow: 0 0 0 2px var(--tone);
+  }
+
+  /* The switch: option A is shown until option B is picked. */
+  .price .when-b,
+  .price:has(input[value="large"]:checked) .when-a {
+    display: none;
+  }
+
+  .price:has(input[value="large"]:checked) .when-b {
+    display: revert;
+  }
+
+  .price:has(input[value="large"]:checked) a.when-b {
+    display: inline-flex;
+  }
+
+  .price__what {
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  .price__what summary {
+    display: flex;
+    min-height: 1.75rem;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--color-foreground);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .price__what summary::after {
+    content: "▾";
+  }
+
+  .price__what[open] summary::after {
+    content: "▴";
+  }
+
+  .price__what p,
+  .price__what a {
+    margin-bottom: 0.5rem;
+  }
+
+  .price__what a {
+    display: inline-block;
+    color: var(--tone);
+    font-weight: 700;
+  }
+
+  .start__more ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tile {
+    --tone: var(--color-primary);
+    display: grid;
+    height: 100%;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.5rem;
+    padding: 0.55rem 0.6rem;
+    border: 2px solid var(--tone);
+    border-radius: var(--radius-xl);
+    background: color-mix(in oklab, var(--tone) 10%, var(--color-surface));
+    color: var(--color-foreground);
+    text-decoration: none;
+  }
+
+  .tile--energy {
+    --tone: var(--color-energy);
+  }
+
+  .tile--burn {
+    --tone: oklch(0.74 0.16 60);
+  }
+
+  .tile--plain {
+    --tone: var(--color-foreground);
+  }
+
+  .tile__icon {
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    grid-row: span 2;
     align-items: center;
     justify-content: center;
     border-radius: 50%;
@@ -197,28 +418,112 @@ const choices = [
     color: var(--color-background);
   }
 
-  .start__choice :global(.start__arrow) {
-    flex: none;
-    margin-left: auto;
+  .tile strong {
+    font-size: 0.875rem;
+    line-height: 1.2;
+  }
+
+  .tile__text {
     color: var(--color-muted);
+    font-size: 0.6875rem;
+    line-height: 1.3;
+  }
+
+  .tile:focus-visible {
+    outline: 3px solid var(--tone);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 47.999rem) {
+    .start__more ul {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.35rem;
+    }
+
+    .tile {
+      display: flex;
+      min-height: 4.25rem;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.2rem;
+      padding: 0.35rem 0.15rem;
+      text-align: center;
+    }
+
+    .tile__icon {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+
+    .tile strong {
+      font-size: 0.6875rem;
+      line-height: 1.15;
+    }
+
+    .tile__text {
+      display: none;
+    }
+  }
+
+  @media (max-width: 47.999rem) and (max-height: 45rem) {
+    .start {
+      --claim-height: 6.5rem;
+    }
+
+    .start h1 {
+      font-size: clamp(1.2rem, 5.6vw, 1.45rem);
+    }
+
+    .start__proof,
+    .start__prices h2,
+    .start__more h2 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .start__prices,
+    .start__more {
+      padding-top: 0.5rem;
+    }
+
+    .price__sum b {
+      font-size: 1.5rem;
+    }
+
+    .price__switch label,
+    .price__go {
+      min-height: 2.25rem;
+    }
+
+    .tile {
+      min-height: 3.75rem;
+    }
+
+    .tile__icon {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    :global(:root[data-welcome]) .start__choice {
-      animation: start-greet 900ms var(--ease-standard) both;
-      animation-delay: calc(var(--i, 0) * 160ms + 200ms);
+    :global(:root[data-welcome]) .price,
+    :global(:root[data-welcome]) .tile {
+      animation: start-greet 900ms var(--ease-standard) 300ms both;
     }
   }
 
   @keyframes start-greet {
     40% {
-      border-color: var(--tone);
       box-shadow: 0 0 0 3px var(--tone);
       transform: scale(1.02);
     }
   }
 
-  /* Desktop: the photo fills the screen, slogan left, choices in a card right. */
+  /* Desktop: the photo fills the screen, slogan left, prices in a card right. */
   @media (min-width: 64rem) {
     .start__photo {
       height: auto;
@@ -226,27 +531,32 @@ const choices = [
     }
 
     .start__photo::after {
-      background: linear-gradient(90deg, rgb(8 10 13 / 0.85), rgb(8 10 13 / 0.35) 60%, rgb(8 10 13 / 0.55));
+      background: linear-gradient(90deg, rgb(8 10 13 / 0.85), rgb(8 10 13 / 0.45) 60%, rgb(8 10 13 / 0.6));
     }
 
     .start__inner {
       display: grid;
       max-width: 80rem;
-      min-height: min(44rem, calc(100svh - var(--header-height)));
-      grid-template-columns: minmax(0, 1fr) 24rem;
-      align-items: center;
-      gap: 3rem;
+      min-height: min(46rem, calc(100svh - var(--header-height)));
+      grid-template-columns: minmax(0, 1fr) 26rem;
+      grid-template-areas:
+        "claim prices"
+        "more prices";
+      align-content: center;
+      gap: 1.5rem 3rem;
       margin: 0 auto;
-      padding: 3rem 2rem;
+      padding: 2rem;
     }
 
     .start__claim {
+      grid-area: claim;
       min-height: 0;
+      align-self: end;
       padding: 0;
     }
 
     .start h1 {
-      font-size: clamp(2.75rem, 4.6vw, 4rem);
+      font-size: clamp(2.5rem, 4.2vw, 3.75rem);
       line-height: 1.1;
     }
 
@@ -255,16 +565,33 @@ const choices = [
       font-size: 0.875rem;
     }
 
-    .start__pick {
-      padding: 1.25rem;
+    .start__prices {
+      grid-area: prices;
+      align-self: center;
+      padding: 1.25rem 1.25rem 0.75rem;
       border: 1px solid var(--color-border);
       border-radius: 1.5rem;
       background: var(--color-surface-elevated);
       box-shadow: var(--shadow-lifted);
     }
 
-    .start__choice {
-      min-height: 3.5rem;
+    .start__more {
+      grid-area: more;
+      align-self: start;
+      padding: 0;
+    }
+
+    .start__more h2 {
+      color: #fff;
+    }
+
+    .tile {
+      padding: 0.85rem;
+      background: var(--color-surface-elevated);
+    }
+
+    .tile__text {
+      font-size: 0.8125rem;
     }
   }
 </style>
