@@ -17,6 +17,7 @@ Project skills live in `.agents/skills/<name>/SKILL.md`. When a task matches a s
 
 | Skill | Use when |
 | --- | --- |
+| `design-system` | **Any** change to markup, styles, content headings, a new page or component: tokens, type scale, colour meaning, patterns (strict, checked by `bun run design:check`) |
 | `update-dependencies` | First run of a new project, or periodic upkeep: latest packages, Bun, Node LTS, CI |
 | `new-project` | Turning the template into a client site (checklist end to end) |
 | `performance-audit` | Core Web Vitals / Lighthouse performance; fonts; images; third parties |
@@ -39,6 +40,7 @@ Project skills live in `.agents/skills/<name>/SKILL.md`. When a task matches a s
 - **Lightbox: Fancybox** (`@fancyapps/ui`), CSS loaded on demand.
 - **Multilingual sites: an i18n library** (see the `i18n` skill), never hand-rolled string maps.
 - Fonts self-hosted, critical CSS inlined, no render-blocking third parties.
+- **Design: Variant B "Noc"** (approved by the client): dark theme by default, light behind the toggle, Space Grotesk + Inter, capsule header, rounded cards, colour by meaning. Rules: `design-system` skill.
 
 ## Tech stack
 
@@ -48,7 +50,9 @@ Project skills live in `.agents/skills/<name>/SKILL.md`. When a task matches a s
 | Runtime / package manager | Bun (`packageManager` in `package.json`) – also runs the TypeScript scripts in `scripts/` directly | `bun install`, `bun run …`, `bun scripts/<name>.ts` |
 | Node.js | LTS, for tools that require it (Astro CLI, CI setup) | `.node-version`, `engines`, CI |
 | Language | TypeScript 7 (`typescript-7`, native `tsc`) for `.ts`; TypeScript 6 kept only for `@astrojs/check` until its API supports 7 | `bun run typecheck` |
-| Styling | Tailwind CSS v4 via `@tailwindcss/cli` | `public/styles/tailwind.source.css` → `tailwind.css` (generated, committed) |
+| Styling | Tailwind CSS v4 via `@tailwindcss/cli`; design tokens + 8-step type scale | `public/styles/tailwind.source.css` → `tailwind.css` (generated, committed) |
+| Design check | Type scale, no `font-size` outside tokens, no full stop after headings, contrast ≥ 4.5:1 in both themes | `scripts/design-check.ts` (`bun run design:check`, part of `verify`) |
+| Fonts | Space Grotesk (headings) + Inter (text), Fontsource variable fonts subset by `subset-font` | `scripts/fonts.ts` → `public/fonts/` |
 | Variants | `tailwind-variants` + `tailwind-merge` | `src/components/ui/Button.astro` |
 | Lightbox | Fancybox `@fancyapps/ui` | `src/pages/projekty.astro` |
 | Images | AVIF image sets, widths 400/800/1200/1800/2400, never upscaled; tiles ≤ 800 px, lightbox ≥ 1200 px, `sizes="auto"` for lazy images, focus point → `object-position` | `src/lib/image-set.ts`, `src/components/ui/ResponsiveImage.astro`, `scripts/image-set.ts`, `public/admin/image-*.js` |
@@ -71,44 +75,47 @@ Project skills live in `.agents/skills/<name>/SKILL.md`. When a task matches a s
 functions/api/        auth.ts, callback.ts (CMS login), inquiry.ts (contact form → Resend)
 public/admin/         Decap CMS: config.yml, photo pipeline, widgets, tours, publish status, vendor/ (AVIF encoder, resize, smartcrop)
 public/gallery/       image sets: web/ (site photos), projekty/<slug>/ (project galleries)
-public/fonts/         self-hosted woff2 (Latin + Czech/Slovak subsets) + licences
+public/fonts/         Space Grotesk + Inter woff2 (Latin + Latin Extended-A, from `bun run fonts`) + licences
 public/images/        logo.svg (white art), favicons/ (generated)
 public/styles/        tailwind.source.css (tokens), global.css, tailwind.css (generated)
-scripts/              image-set.ts, generate-icons.ts, placeholders.ts
+scripts/              image-set.ts, generate-icons.ts, placeholders.ts, fonts.ts, design-check.ts
 src/data/             site.ts + content/ (settings, home, projects page, contact, projects/<slug>.json)
 src/lib/              image-set, gallery, images (hero preload), markdown, navigation, og-image, structured-data, site-data
-src/components/       SiteHeader, MobileMenu, SiteFooter, HeroSection, SectionIntro, FaqSection, ProjectSection, ThemeToggle, SocialLinks, ui/, icons/
+src/components/       SiteHeader, TabBar, SiteFooter, HeroSection, ServiceSplit, ShowroomBand, PageHero, SectionIntro, CtaBand, FaqSection, InquiryForm, … ui/, icons/
 src/pages/            index, projekty, kontakt, 404, offline, sitemap.xml, llms.txt, build.json, og/[slug].jpg, agent/site.json
 ```
 
 ## Design system
 
-All tokens live in `@theme` in `public/styles/tailwind.source.css`; components use utilities (`bg-surface`, `text-muted`, `rounded-2xl`, `duration-fast`, …). Re-brand there, not in components.
+**Binding rule: every change to the UI follows the `design-system` skill strictly** – read `.agents/skills/design-system/SKILL.md` before touching markup, styles or content headings, use only its tokens, type steps and patterns, and add anything missing there first (token file + skill), never as a one-off in a component. `bun run verify` fails on a violation (`scripts/design-check.ts`); do not weaken or bypass the check to make a change pass.
 
-- **Colours (OKLCH)**: `background/surface/surface-elevated`, `foreground/muted/subtle`, `border(-strong)`, `action/action-hover/on-action` (filled buttons – neutral ink, inverted in dark), `primary` (brand accent – **text accents only**: eyebrows, links, icons, focus), `accent` (light tint for glows and for text on always-dark areas like the footer), `success/danger(-soft)` (form states), `ink/ink-deep` (sections dark in both themes), `footer-bg/footer-text`. Dark theme overrides under `[data-theme="dark"]`.
-- **Never** fill large areas or buttons with the brand colour; on always-dark surfaces use `text-accent`, not `text-primary` (contrast).
-- **Fonts**: `--font-sans` (body) and `--font-heading` (h1–h3); both Inter by default. Changing fonts → `performance-audit` skill (subsetting + fallback metrics).
+- **Tokens** live only in `public/styles/tailwind.source.css` (`@theme static` = dark "Noc" default, `[data-theme="light"]` = light). Components use utilities (`bg-surface`, `text-muted`, `rounded-3xl`, …); `global.css` holds layout patterns (bands, calculator, reveal, glass) with `var()` only.
+- **Type scale**: only `text-micro`, `text-small`, `text-body`, `text-lead`, `text-h3`, `text-h2`, `text-h1`, `text-display` (Tailwind's default `text-xs…9xl` is off). No `font-size` or `text-[…]` outside the token file. Headings never end with a full stop.
+- **Fonts**: `--font-heading` Space Grotesk (h1–h3, legends, prices), `--font-sans` Inter (text); self-hosted, made by `bun run fonts`, metric fallbacks in `BaseLayout`.
+- **Colour = meaning**: blue `primary` = Projekcia, green `energy` = Energetika, orange `burn` = Koľko spáli / prekúrim, everything else neutral. `data-tone="projekcia|energetika|burn|neutral"` colours a block (`--tone`, `--tone-deep`, `--on-tone`, …). A service colour fills a button only for that service's own action. Text contrast ≥ 4.5:1 in both themes (checked).
+- **Patterns**: capsule `SiteHeader`, `PageHero` panel in the page tone, `.band` sections (alternate surface automatically) each opening with `SectionIntro` (eyebrow, H2, lead), `CtaBand` at the end, floating `TabBar` on phones.
 - **Z-index**: `--z-base/sticky/header/overlay/modal`; Tailwind v4 has no `z-*` mapping → `z-[var(--z-modal)]`.
-- Dark mode: `ThemeToggle` writes `data-theme` on `<html>` (persisted), first load follows `prefers-color-scheme`; `@custom-variant dark` hooks `dark:` to the attribute.
-- Glass header: `.glass` in `global.css` puts the blur on `::before`, so it does not become a containing block for the fixed mobile menu.
+- Theme: `BaseLayout` sets `data-theme="dark"` unless the visitor chose light (`ThemeToggle`, persisted); `@custom-variant dark` hooks `dark:` to the attribute.
+- Scoped component styles are unlayered and beat Tailwind utilities: a `display` that responsive `hidden`/`lg:flex` classes must override goes into `@layer components { … }`.
+- Glass header: `.glass` in `global.css` puts the blur on `::before`, so it does not become a containing block for fixed elements.
 
 ## Components
 
-- `BaseLayout.astro` – head (meta, OG, Twitter, canonical, hreflang, JSON-LD), **inlined critical CSS** (`@font-face` + fallback faces + `tailwind.css` + `global.css` in one `<style>`), LCP preload, theme init, deferred GTM, skip link, SW registration.
-- `SiteHeader.astro` – sticky glass header: logo (white art, inverted in light theme), name + tagline, nav, theme toggle, CTA → `/kontakt/#poptavka`.
-- `MobileMenu.astro` – native **Popover API** (`popover` + `popovertarget`): open/close, Escape, tap outside and `aria-expanded` come from the browser; the panel sits in the top layer exactly below the header (`--header-height`, the header has that fixed height), hamburger → X and scroll lock via `:has(:popover-open)`, entrance via `@starting-style`, first link `autofocus`. One inline line closes it when a link is tapped. Never duplicate the logo or a close button in the panel.
-- `HeroSection.astro` – full-bleed image set (LCP, `priority`), ink overlay, logo, eyebrow, title (subtitle only if filled), two CTAs, staggered motion-safe entrance, scroll cue to `#obsah` (keyframes animate only Y – Tailwind centres with `translate`).
-- `SectionIntro.astro` – eyebrow + heading + lead; `level={1}` for the page `<h1>`.
-- `FaqSection.astro` – native `<details name>` accordion; also the FAQPage schema.
-- `ProjectSection.astro` – one project: title, subtitle, Markdown text, gallery (tiles ≤ 800 px with focus crop, Fancybox srcset ≥ 1200 px, 400 px thumbs).
-- `ui/Button.astro` (variants `primary`, `secondary`, `outline`, `outline-on-dark`, `ghost`, `hero-primary`, `hero-outline`; `fullWidth`; min 44 px), `ui/IconButton.astro`, `ui/ResponsiveImage.astro`. `ui/Icon.astro` – Heroicons (`variant`: outline, solid, mini, micro; `label` makes it meaningful, else `aria-hidden`); brand logos (Facebook, Instagram) stay in `src/components/icons/`.
-
+- `BaseLayout.astro` – head (meta, OG, Twitter, canonical, hreflang, JSON-LD), **inlined critical CSS** (`@font-face` + fallback faces + `tailwind.css` + `global.css` in one `<style>`), LCP preload, theme init (dark default), deferred GTM with consent, skip link, SW registration.
+- `SiteHeader.astro` – sticky capsule: wordmark, page name in its tone (phone), service pills with "+ cena", Showroom/Referencie/Stretnutie, "Viac" (sheet), theme toggle, CTA "Nezáväzný dopyt". Floats over the home hero.
+- `TabBar.astro` – floating bottom bar below `md` (Projekcia, Energetika, Kontakt, Viac) and the "Viac" sheet with every page – native **Popover API**, one inline line closes it on link tap.
+- `HeroSection.astro` (home) – full-bleed image set (LCP, `priority`), ink shade, `text-display` H1 with gradient service words, one sentence, "Zistiť viac" + "Showroom". `ServiceSplit.astro` – blue/green halves linking to the calculators. `BuildingCard.astro` – Sídlo firmy. `ShowroomBand.astro` – CSS parallax band.
+- `PageHero.astro` – top panel of every subpage. `SectionIntro.astro` – eyebrow + H2 + lead for every band. `CtaBand.astro` – closing band.
+- `FaqSection.astro` – native `<details name>` accordion band; also the FAQPage schema.
+- `ServiceShowcase.astro` – bands before the calculators (samples, what you get, steps). `InquiryForm.astro` – inquiry band (Resend). `ConsumptionEstimator.astro` – "Koľko spáli váš dom?" (burn tone). `PriceDock.astro` – price bar on phones.
+- `ProjectSection.astro` – one project band: title, subtitle, Markdown text, gallery (tiles ≤ 800 px with focus crop, Fancybox srcset ≥ 1200 px, 400 px thumbs).
+- `ui/Button.astro` (pill; variants `primary`, `secondary`, `outline`, `outline-on-dark`, `ghost`, `hero-primary`, `hero-outline`; tailwind-merge knows the type steps), `ui/ResponsiveImage.astro`, `ui/Icon.astro` – Heroicons (`variant`: outline, solid, mini, micro; `label` makes it meaningful, else `aria-hidden`); brand logos (Facebook, Instagram) stay in `src/components/icons/`.
 ## Data layer
 
 Content is edited in Decap CMS and stored as JSON; `src/data/site.ts` composes it into one typed `site` object – components never import JSON directly.
 
 - `settings.json` – name, tagline, description, `language`, keywords, social, `company` (legal name, IČO, address, geo, opening hours, contacts, map embed), `analytics.gtmId`, `googleSiteVerification`.
-- `home.json` – `seo`, `hero`, `features` (cards), `faq`, `cta`.
+- `home.json` – `seo`, `hero`, `split` (Projekcia / Energetika halves), `seat` (Sídlo firmy), `showroom` (band), `faq`; older sections (`doors`, `axes`, `process`, …) still feed other pages or wait for reuse.
 - `projects.json` – projects page intro + `seo`.
 - `contact.json` – intro, `form` (`recipients`, `topics`, success texts, confirmation e-mail), `seo`.
 - `projects/<slug>.json` – CMS folder collection: `order`, `slug`, `title`, `subtitle`, `text` (Markdown), `images: [{ src, alt, hidden, focus }]` (`src` = image-set base path).
@@ -133,7 +140,7 @@ Content is edited in Decap CMS and stored as JSON; `src/data/site.ts` composes i
 
 ## UX rules
 
-- Light and dark theme; respect `prefers-color-scheme` on first load.
+- Dark theme by default on the first visit (brand look), light behind the toggle; both themes keep ≥ 4.5:1 text contrast.
 - Tap targets ≥ 44 px (`min-h-11`); focus ring `focus-visible` with `primary`.
 - Respect `prefers-reduced-motion` (global override in `global.css`, hero zoom, reveals).
 - Mobile-first: full-width CTAs below `sm`.
@@ -148,6 +155,9 @@ Lighthouse 100 in all four categories on every page, mobile and desktop; LCP < 2
 - `bun run dev` – Tailwind watcher + Astro dev server (http://localhost:4321)
 - `bun run cms:local` – local Decap backend; edit at `http://localhost:4321/admin/` (writes files directly)
 - `bun run build` – minify CSS → `astro check` → TypeScript 7 `tsc --noEmit` → `astro build`
+- `bun run verify` – `design:check` + `build`; run before every commit (CI runs it too)
+- `bun run design:check` – design-system rules (type scale, font sizes, headings, contrast)
+- `bun run fonts` – rebuild `public/fonts/` from the Fontsource packages
 - `bun run preview` – serve `dist/`
 - `bun run image-set <file-or-url> /gallery/<group>/<name>` – make an image set, prints `{ src, focus, … }`
 - `bun run icons` – favicon/PWA icons from `public/images/logo.svg`

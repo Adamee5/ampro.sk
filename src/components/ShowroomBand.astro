@@ -1,0 +1,76 @@
+---
+/**
+ * Home: full-width showroom band. The photo moves slower than the text while
+ * scrolling – pure CSS (animation-timeline: view()), off with reduced motion
+ * and where unsupported (the photo then simply stands still). Always dark
+ * (ink over the photo), in both themes. Texts: CMS → Úvod → Showroom.
+ */
+import Icon from "@/components/ui/Icon.astro";
+import ResponsiveImage from "@/components/ui/ResponsiveImage.astro";
+import { site } from "@/data/site";
+import { withBase } from "@/lib/navigation";
+
+const { showroom } = site.home;
+---
+
+<section id="showroom" data-section="Showroom" class="showroom relative isolate flex min-h-[27.5rem] items-center overflow-hidden lg:min-h-[32.5rem]" aria-labelledby="showroom-title">
+  <div class="showroom__photo absolute inset-x-0 -inset-y-[15%] -z-10" aria-hidden="true">
+    <ResponsiveImage src={showroom.image} alt="" width={1200} height={750} max={2400} sizes="100vw" class="h-full w-full object-cover" />
+  </div>
+  <div class="container-page py-12 text-on-ink">
+    <div class="flex max-w-[40rem] flex-col items-start gap-4">
+      <p class="eyebrow text-on-ink-muted">{showroom.eyebrow}</p>
+      <h2 id="showroom-title">{showroom.title}</h2>
+      <p class="text-lead text-on-ink-muted">{showroom.text}</p>
+      <div class="mt-1.5 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
+        <a href={withBase("/showroom/")} class="inline-flex min-h-13 items-center justify-center gap-2.5 rounded-full bg-on-ink px-6 font-semibold text-ink no-underline hover:bg-on-ink-muted">
+          Pozrieť showroom
+          <Icon name="arrow-right" variant="mini" class="h-5 w-5" />
+        </a>
+        <a href={withBase("/stretnutie/")} class="inline-flex min-h-13 items-center justify-center rounded-full border border-on-ink/40 px-6 font-semibold text-on-ink no-underline hover:border-on-ink">
+          Dohodnúť návštevu
+        </a>
+      </div>
+      {showroom.note && <p class="text-micro text-on-ink-muted">{showroom.note}</p>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .showroom {
+    background: var(--color-ink);
+  }
+
+  .showroom::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklch, var(--color-ink) 92%, transparent) 0%,
+      color-mix(in oklch, var(--color-ink) 60%, transparent) 55%,
+      color-mix(in oklch, var(--color-ink) 30%, transparent) 100%
+    );
+  }
+
+  /* Parallax: the photo (30 % taller than the band) travels less than the page. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .showroom__photo {
+        animation: showroom-drift linear both;
+        animation-timeline: view();
+        animation-range: cover;
+      }
+    }
+  }
+
+  @keyframes showroom-drift {
+    from {
+      transform: translateY(-12%);
+    }
+    to {
+      transform: translateY(12%);
+    }
+  }
+</style>

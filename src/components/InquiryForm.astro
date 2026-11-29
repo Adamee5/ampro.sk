@@ -9,8 +9,9 @@
  */
 import Button from "@/components/ui/Button.astro";
 import Icon from "@/components/ui/Icon.astro";
+import SectionIntro from "@/components/SectionIntro.astro";
 import { site } from "@/data/site";
-import { withBase } from "@/lib/navigation";
+import { withBase, type Tone } from "@/lib/navigation";
 
 export interface Props {
   title?: string;
@@ -25,6 +26,10 @@ export interface Props {
   messagePlaceholder?: string;
   /** Hide the "Téma" select (the page sets the topic itself). */
   fixedTopic?: boolean;
+  /** Section colour (eyebrow, submit button, checks). */
+  tone?: Tone;
+  /** Kontakt: the page shows the person already, so no side column. */
+  aside?: boolean;
 }
 
 const {
@@ -36,7 +41,11 @@ const {
   submitLabel = "Odoslať dopyt",
   messagePlaceholder = "Stručne popíšte, čo potrebujete a kedy (obec, termín, čo už máte).",
   fixedTopic = false,
+  tone = "neutral",
+  aside = true,
 } = Astro.props;
+const person = site.company.contacts[0];
+const checks = [site.credentials.responseTime.replace(/\.$/, ""), "Po odoslaní príde potvrdenie, že sme dopyt prijali", "Nezáväzne, nič neplatíte"];
 
 const page = site.contactPage;
 const inquiryTo = page.form.recipients?.length ? page.form.recipients : site.company.contacts.map((person) => person.email);
@@ -44,9 +53,28 @@ const topics = page.form.topics ?? [];
 const turnstileKey = site.turnstileSiteKey;
 ---
 
-<section id="dopyt" data-section="Dopyt" class="rounded-3xl border border-border bg-surface p-6 shadow-card sm:p-7 md:p-9" aria-labelledby="inquiry-title" data-reveal="fade">
-  <h2 id="inquiry-title" class="text-2xl text-foreground md:text-3xl">{title}</h2>
-  <p id="inquiry-help" class="mt-2 leading-7 text-muted">{help}</p>
+<section id="dopyt" data-section="Dopyt" class="band" aria-labelledby="inquiry-title">
+  <div class="container-page" data-tone={tone}>
+  <SectionIntro tone={tone} eyebrow="Nezáväzný dopyt" title={title} headingId="inquiry-title" />
+  <div class:list={["grid items-start gap-6", aside && "lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"]}>
+  {aside && person && (
+    <div class="flex flex-col gap-4">
+      <div class="flex items-center gap-3.5 rounded-xl border border-border bg-surface p-5">
+        <span class="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-(--tone-deep) font-heading font-bold text-(--tone)" aria-hidden="true">AM</span>
+        <span class="flex flex-col">
+          <strong>{person.name}</strong>
+          <span class="text-small text-muted">Projektant a energetik, {site.credentials.oso}</span>
+        </span>
+      </div>
+      <ul class="m-0 flex list-none flex-col gap-3 rounded-xl border border-border bg-surface p-5 text-small text-muted">
+        {checks.map((check) => (
+          <li class="flex gap-2.5"><Icon name="check" class="h-5 w-5 shrink-0 text-(--tone)" />{check}</li>
+        ))}
+      </ul>
+    </div>
+  )}
+  <div class="rounded-2xl border border-border bg-surface p-5 sm:p-7 lg:p-9">
+  <p id="inquiry-help" class="text-muted">{help}</p>
 
   <form
     class="inquiry mt-6 grid gap-5"
@@ -60,30 +88,30 @@ const turnstileKey = site.turnstileSiteKey;
   >
     <input type="hidden" name="back" value={back} />
     <input type="hidden" name="details" value="" data-inquiry-details />
-    <p id="inquiry-required" class="text-sm text-muted">Polia označené <span class="inquiry__mark" aria-hidden="true">*</span> sú povinné.</p>
+    <p id="inquiry-required" class="text-small text-muted">Polia označené <span class="inquiry__mark" aria-hidden="true">*</span> sú povinné.</p>
     <div class="inquiry__row">
-      <label class="inquiry__field">
+      <label class="inquiry__field text-small">
         <span>Meno a priezvisko <span class="inquiry__mark" aria-hidden="true">*</span></span>
         <input name="name" type="text" autocomplete="name" required minlength="2" maxlength="120" placeholder="Jana Nováková" aria-describedby="inquiry-name-error" />
-        <span class="inquiry__error" id="inquiry-name-error">Vyplňte, prosím, meno.</span>
+        <span class="inquiry__error text-micro" id="inquiry-name-error">Vyplňte, prosím, meno.</span>
       </label>
-      <label class="inquiry__field">
+      <label class="inquiry__field text-small">
         <span>Telefón <small>(nepovinné)</small></span>
         <input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" pattern="[+0-9 \(\)\-]{9,20}" placeholder="+421 900 123 456" aria-describedby="inquiry-phone-error" />
-        <span class="inquiry__error" id="inquiry-phone-error">Zadajte telefón v tvare +421 900 123 456.</span>
+        <span class="inquiry__error text-micro" id="inquiry-phone-error">Zadajte telefón v tvare +421 900 123 456.</span>
       </label>
     </div>
-    <label class="inquiry__field">
+    <label class="inquiry__field text-small">
       <span>E-mail <span class="inquiry__mark" aria-hidden="true">*</span></span>
       <input name="email" type="email" autocomplete="email" required maxlength="200" pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}" placeholder="jana@example.sk" aria-describedby="inquiry-email-error" />
-      <span class="inquiry__error" id="inquiry-email-error">Zadajte platný e-mail, napr. jana@example.sk.</span>
+      <span class="inquiry__error text-micro" id="inquiry-email-error">Zadajte platný e-mail, napr. jana@example.sk.</span>
     </label>
     {
       fixedTopic ? (
         <input type="hidden" name="topic" value={topic} />
       ) : (
         topics.length > 0 && (
-          <label class="inquiry__field">
+          <label class="inquiry__field text-small">
             <span>Čo riešite <small>(nepovinné)</small></span>
             <select name="topic">
               <option value="">Vyberte</option>
@@ -100,14 +128,14 @@ const turnstileKey = site.turnstileSiteKey;
     <div class="inquiry__decoy" aria-hidden="true">
       <input name="email_2" type="text" tabindex="-1" autocomplete="off" />
     </div>
-    <label class="inquiry__field">
+    <label class="inquiry__field text-small">
       <span>Správa <span class="inquiry__mark" aria-hidden="true">*</span></span>
       <textarea name="message" rows="5" required minlength="10" maxlength="4000" placeholder={messagePlaceholder} aria-describedby="inquiry-message-error"></textarea>
-      <span class="inquiry__error" id="inquiry-message-error">Napíšte nám, prosím, aspoň pár slov (min. 10 znakov).</span>
+      <span class="inquiry__error text-micro" id="inquiry-message-error">Napíšte nám, prosím, aspoň pár slov (min. 10 znakov).</span>
     </label>
     {
       allowFiles && (
-        <label class="inquiry__field inquiry__files">
+        <label class="inquiry__field inquiry__files text-small">
           <span>Podklady <small>(nepovinné – projekt, výkresy, geometrický plán, fotky; spolu do 25 MB)</small></span>
           <input
             name="files"
@@ -116,33 +144,36 @@ const turnstileKey = site.turnstileSiteKey;
             accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.dwg,.dxf,.ifc,.zip,.rar,.7z,.doc,.docx,.xls,.xlsx,.txt"
             data-inquiry-files
           />
-          <span class="inquiry__hint" data-inquiry-files-info>Po odoslaní vám príde potvrdenie, že sme podklady prijali.</span>
+          <span class="inquiry__hint text-micro" data-inquiry-files-info>Po odoslaní vám príde potvrdenie, že sme podklady prijali.</span>
         </label>
       )
     }
     {turnstileKey && <div data-turnstile={turnstileKey} />}
     <noscript>
-      <p class="text-sm text-muted">
+      <p class="text-small text-muted">
         Formulár potrebuje zapnutý JavaScript. Napíšte nám, prosím, na <a href={`mailto:${inquiryTo[0]}`}>{inquiryTo[0]}</a>.
       </p>
     </noscript>
-    <p class="text-sm leading-6 text-muted">
+    <p class="text-small leading-6 text-muted">
       Údaje a prílohy použijeme len na vybavenie dopytu. Viac:{" "}
-      <a href={withBase("/ochrana-osobnych-udajov/")} class="text-primary underline underline-offset-4">ochrana osobných údajov</a>.
+      <a href={withBase("/ochrana-osobnych-udajov/")} class="text-foreground underline underline-offset-4">ochrana osobných údajov</a>.
     </p>
     <div class="flex flex-wrap items-center gap-4">
-      <Button as="button" type="submit" variant="primary" size="lg">{submitLabel}</Button>
-      <p class="text-sm text-muted" role="status" aria-live="polite" data-inquiry-status></p>
+      <Button as="button" type="submit" variant="primary" size="lg" class="bg-(--tone) text-(--on-tone) hover:bg-(--tone-hover)">{submitLabel}</Button>
+      <p class="text-small text-muted" role="status" aria-live="polite" data-inquiry-status></p>
     </div>
   </form>
 
   <div id="odoslane" class="inquiry__success mt-6" role="status" tabindex="-1" data-inquiry-success>
     <Icon name="check-circle" class="inquiry__success-icon h-7 w-7" />
     <div>
-      <p class="inquiry__success-title">{page.form.successTitle}</p>
+      <p class="inquiry__success-title font-heading text-h3">{page.form.successTitle}</p>
       <p class="mt-1 leading-7">{page.form.successText}</p>
       <button type="button" class="inquiry__again" data-inquiry-again>Napísať ďalšiu správu</button>
     </div>
+  </div>
+  </div>
+  </div>
   </div>
 </section>
 
@@ -151,7 +182,6 @@ const turnstileKey = site.turnstileSiteKey;
     display: grid;
     align-content: start;
     gap: calc(var(--spacing) * 2);
-    font-size: 0.875rem;
     font-weight: 500;
     color: var(--color-foreground);
   }
@@ -198,8 +228,7 @@ const turnstileKey = site.turnstileSiteKey;
     border-radius: var(--radius-md);
     background: var(--color-background);
     color: var(--color-foreground);
-    font: inherit;
-    font-size: 1rem;
+    font-family: inherit;
     font-weight: 400;
     transition: border-color var(--duration-fast) var(--ease-standard);
   }
@@ -216,14 +245,12 @@ const turnstileKey = site.turnstileSiteKey;
     border-radius: var(--radius-sm);
     background: var(--color-action);
     color: var(--color-on-action);
-    font: inherit;
-    font-size: 0.875rem;
+    font-family: inherit;
     font-weight: 600;
     cursor: pointer;
   }
 
   .inquiry__hint {
-    font-size: 0.8125rem;
     font-weight: 400;
     color: var(--color-muted);
   }
@@ -256,7 +283,6 @@ const turnstileKey = site.turnstileSiteKey;
 
   .inquiry__error {
     display: none;
-    font-size: 0.8125rem;
     font-weight: 500;
     color: var(--color-danger);
   }
@@ -326,7 +352,6 @@ const turnstileKey = site.turnstileSiteKey;
 
   .inquiry__success-title {
     font-weight: 600;
-    font-size: 1.125rem;
   }
 
   .inquiry__again {
@@ -336,7 +361,7 @@ const turnstileKey = site.turnstileSiteKey;
     border: 0;
     background: none;
     color: var(--color-primary);
-    font: inherit;
+    font-family: inherit;
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 3px;

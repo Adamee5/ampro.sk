@@ -42,5 +42,5 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Build site
-        run: bun run build
+      - name: Design check and build
+        run: bun run verify

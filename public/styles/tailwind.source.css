@@ -2,95 +2,142 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 /* ============================================================
- * Design tokens – the only place colours, type, radii, motion live.
- * Colors:  OKLCH only (check contrast: text ≥ 4.5:1, large text ≥ 3:1).
- * Spacing: rem-based (Tailwind v4 derives p-1, p-2, … from --spacing).
- * Naming:  semantic over decorative. Re-brand a new site here, not in
- *          components (see .agents/skills/new-project/SKILL.md).
+ * AMpro design system – tokens. THE ONLY FILE WITH COLOURS, FONT SIZES,
+ * RADII AND MOTION. Rules: .agents/skills/design-system/SKILL.md,
+ * enforced by `bun run design:check` (part of `bun run verify`).
+ *
+ * Colours:  OKLCH. Dark ("Noc") is the default theme, light is the
+ *           alternative under [data-theme="light"]. Every text pair keeps
+ *           ≥ 4.5:1 in both themes (checked by scripts/design-check.ts).
+ * Meaning:  primary = blue = Projekcia, energy = green = Energetika,
+ *           burn = orange = "Koľko spáli / prekúrim". Everything else is
+ *           neutral. Never use a service colour for something unrelated.
+ * Type:     only the eight named steps below (text-micro … text-display).
+ *           Tailwind's default size scale is switched off.
  * ============================================================ */
 
-@theme {
-  /* Surfaces -------------------------------------------------- */
-  --color-background: oklch(0.985 0 0);
-  --color-surface: oklch(0.96 0.002 250);
-  --color-surface-elevated: oklch(0.995 0 0);
+/* `static`: every token is emitted as a CSS variable, also those only
+   referenced from plain CSS (tones, light theme). */
+@theme static {
+  /* Surfaces (dark default) ------------------------------------ */
+  --color-background: oklch(0.158 0.007 258.4); /* #0B0D10 page */
+  --color-surface: oklch(0.208 0.009 255.6); /* #15181C cards */
+  --color-surface-alt: oklch(0.19 0.011 260.7); /* #111419 every other section */
+  --color-surface-elevated: oklch(0.237 0.011 254.1); /* #1B1F24 popovers, sheet */
 
-  /* Text ------------------------------------------------------ */
-  --color-foreground: oklch(0.235 0 0);
-  --color-muted: oklch(0.44 0.004 250);
-  --color-subtle: oklch(0.56 0.004 250);
+  /* Text ------------------------------------------------------- */
+  --color-foreground: oklch(0.963 0.003 247.9); /* #F1F3F5 */
+  --color-muted: oklch(0.745 0.014 251.6); /* #A6ADB5 secondary text */
+  --color-subtle: oklch(0.667 0.014 251.6); /* #8E959D notes, placeholders */
 
-  /* Borders --------------------------------------------------- */
-  --color-border: oklch(0.235 0 0 / 0.09);
-  --color-border-strong: oklch(0.235 0 0 / 0.18);
+  /* Borders ---------------------------------------------------- */
+  --color-border: oklch(0.303 0.014 256.8); /* #2A2F36 */
+  --color-border-strong: oklch(0.369 0.016 255.6); /* #3A4048 fields */
 
-  /* Action – filled buttons / CTAs. Neutral ink, so the brand colour
-     stays an accent and contrast is safe in both themes. */
-  --color-action: oklch(0.235 0 0);
-  --color-action-hover: oklch(0.34 0 0);
-  --color-on-action: oklch(0.99 0 0);
+  /* Action – the neutral filled button (white pill in dark, ink in light) */
+  --color-action: oklch(0.963 0.003 247.9);
+  --color-action-hover: oklch(0.88 0.006 250);
+  --color-on-action: oklch(0.158 0.007 258.4);
 
-  /* Brand accent – text accents only: eyebrows, links, thin lines, icons,
-     focus rings. Never large fills or button backgrounds.
-     AMpro: blue = projekcia (primary), green = energetika (energy).
-     Dark theme uses the business-card colours #89bef2 / #70c6a3; the light
-     theme darkens them so text keeps ≥ 4.5:1. */
-  --color-primary: oklch(0.5 0.12 250); /* ≈ 6:1 on background */
-  --color-primary-hover: oklch(0.43 0.12 250);
-  --color-primary-soft: oklch(0.95 0.025 250);
-  --color-accent: oklch(0.79 0.09 250); /* #89bef2 – lines, glows, text on always-dark areas */
-  --color-energy: oklch(0.49 0.09 165); /* ≈ 5.5:1 on background */
-  --color-energy-soft: oklch(0.95 0.03 165);
-  --color-energy-accent: oklch(0.77 0.1 165); /* #70c6a3 – lines, text on always-dark areas */
+  /* Projekcia (blue) -------------------------------------------- */
+  --color-primary: oklch(0.729 0.141 258.3); /* #6EA8FF text, icons, fills */
+  --color-primary-hover: oklch(0.79 0.11 258);
+  --color-primary-deep: oklch(0.235 0.049 258.7); /* #0F1E35 tinted panel */
+  --color-primary-deep-hover: oklch(0.313 0.082 259.6); /* #16305A */
+  --color-primary-line: oklch(0.729 0.141 258.3 / 0.4);
+  --color-on-primary: oklch(0.191 0.036 259.5); /* text on a blue fill */
+  --color-accent: oklch(0.729 0.141 258.3); /* text on always-dark areas */
 
-  /* Form states – valid / invalid fields, success and error messages */
-  --color-success: oklch(0.52 0.13 150);
-  --color-success-soft: oklch(0.95 0.035 150);
-  --color-danger: oklch(0.53 0.19 27);
-  --color-danger-soft: oklch(0.95 0.03 27);
+  /* Energetika (green) ------------------------------------------ */
+  --color-energy: oklch(0.781 0.145 161.5); /* #4CD49A */
+  --color-energy-hover: oklch(0.83 0.12 161.5);
+  --color-energy-deep: oklch(0.259 0.04 167.8); /* #0D2A20 */
+  --color-energy-deep-hover: oklch(0.335 0.058 165.1); /* #12402F */
+  --color-energy-line: oklch(0.781 0.145 161.5 / 0.4);
+  --color-on-energy: oklch(0.222 0.033 174.8);
+  --color-energy-accent: oklch(0.781 0.145 161.5);
 
-  /* Ink – dark sections that stay dark in both themes (hero, CTA).
-     #1e1e1e / #171717 from the business card. */
-  --color-ink: oklch(0.235 0 0);
-  --color-ink-deep: oklch(0.2 0 0);
+  /* Koľko spáli / prekúrim (orange) ------------------------------ */
+  --color-burn: oklch(0.784 0.149 57.7); /* #FF9E4D */
+  --color-burn-hover: oklch(0.83 0.12 57.7);
+  --color-burn-deep: oklch(0.242 0.033 61.3); /* #2B1C0F */
+  --color-burn-deep-hover: oklch(0.3 0.05 61.3);
+  --color-burn-line: oklch(0.784 0.149 57.7 / 0.45);
+  --color-on-burn: oklch(0.218 0.05 62.7);
 
-  /* Footer – always darker than the page background */
-  --color-footer-bg: oklch(0.2 0 0);
-  --color-footer-text: oklch(0.84 0 0);
+  /* Form states ------------------------------------------------- */
+  --color-success: oklch(0.781 0.145 161.5);
+  --color-success-soft: oklch(0.259 0.04 167.8);
+  --color-danger: oklch(0.74 0.15 25);
+  --color-danger-soft: oklch(0.27 0.06 25);
+
+  /* Ink – areas dark in both themes (hero photo overlay, showroom band) */
+  --color-ink: oklch(0.158 0.007 258.4);
+  --color-ink-deep: oklch(0.12 0.006 258);
+  --color-on-ink: oklch(0.963 0.003 247.9);
+  --color-on-ink-muted: oklch(0.85 0.008 250); /* #C9CED4 */
+
+  /* Footer ------------------------------------------------------ */
+  --color-footer-bg: oklch(0.158 0.007 258.4);
+  --color-footer-text: oklch(0.745 0.014 251.6);
+  --color-footer-wordmark: oklch(0.225 0.01 255); /* decoration only */
 
   --color-white: oklch(1 0 0);
   --color-black: oklch(0 0 0);
 
-  /* Typography ------------------------------------------------ */
-  /* Self-hosted only (public/fonts/, @font-face inlined by BaseLayout).
-     Each family needs a metric-matched "… Fallback" face – see the
-     performance-audit skill before adding or swapping a font. */
-  --font-sans: "Poppins", "Poppins Fallback", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "Poppins", "Poppins Fallback", ui-sans-serif, system-ui, sans-serif;
+  /* Typography -------------------------------------------------- */
+  /* Self-hosted (public/fonts/, @font-face inlined by BaseLayout, files
+     made by `bun run fonts`). Each family has a metric-matched fallback. */
+  --font-sans: "Inter", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Space Grotesk", "Space Grotesk Fallback", ui-sans-serif, system-ui, sans-serif;
+
+  /* The type scale: these eight steps and nothing else. */
+  --text-*: initial;
+  --text-micro: 0.8125rem; /* 13 px – eyebrows, tags, legal line */
+  --text-micro--line-height: 1.4;
+  --text-small: 0.875rem; /* 14 px – hints, captions, secondary lines */
+  --text-small--line-height: 1.5;
+  --text-body: 1rem; /* 16 px – running text, buttons, fields */
+  --text-body--line-height: 1.6;
+  --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); /* 17–20 px – intro under a heading */
+  --text-lead--line-height: 1.55;
+  --text-h3: clamp(1.1875rem, 1.1rem + 0.4vw, 1.375rem); /* 19–22 px – card titles */
+  --text-h3--line-height: 1.25;
+  --text-h3--letter-spacing: -0.015em;
+  --text-h2: clamp(1.875rem, 1.45rem + 1.9vw, 3rem); /* 30–48 px – section headings */
+  --text-h2--line-height: 1.05;
+  --text-h2--letter-spacing: -0.035em;
+  --text-h1: clamp(2.25rem, 1.6rem + 2.8vw, 4.25rem); /* 36–68 px – page heading */
+  --text-h1--line-height: 1.02;
+  --text-h1--letter-spacing: -0.04em;
+  --text-display: clamp(2.625rem, 1.3rem + 5.6vw, 6.5rem); /* 42–104 px – home hero only */
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.045em;
 
   --tracking-tight: -0.02em;
   --tracking-wide: 0.08em;
-  --tracking-button: 0.12em;
-  --tracking-eyebrow: 0.2em;
+  --tracking-button: 0.02em;
+  --tracking-eyebrow: 0.12em;
 
   --spacing: 0.25rem;
 
-  /* Radii ----------------------------------------------------- */
+  /* Radii: pills for anything you press, generous cards ------------ */
   --radius-xs: 0.375rem;
   --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.5rem;
-  --radius-2xl: 1.75rem;
-  --radius-3xl: 2rem;
+  --radius-md: 0.875rem; /* 14 px fields, options */
+  --radius-lg: 1.25rem; /* 20 px FAQ items, small cards */
+  --radius-xl: 1.5rem; /* 24 px cards */
+  --radius-2xl: 1.75rem; /* 28 px calculators, forms */
+  --radius-3xl: 2rem; /* 32 px big panels, bands */
+  --radius-4xl: 2.5rem; /* 40 px page hero panel */
   --radius-full: 9999px;
 
-  /* Shadows --------------------------------------------------- */
-  --shadow-soft: 0 1px 2px oklch(0 0 0 / 0.04), 0 16px 40px oklch(0 0 0 / 0.08);
-  --shadow-card: 0 1px 3px oklch(0 0 0 / 0.05);
-  --shadow-lifted: 0 12px 32px oklch(0 0 0 / 0.12);
+  /* Shadows (subtle – the dark theme lives on borders, not shadows) */
+  --shadow-soft: 0 1px 2px oklch(0 0 0 / 0.2), 0 16px 40px oklch(0 0 0 / 0.25);
+  --shadow-card: 0 1px 3px oklch(0 0 0 / 0.2);
+  --shadow-lifted: 0 12px 32px oklch(0 0 0 / 0.35);
 
-  /* Motion ---------------------------------------------------- */
+  /* Motion ------------------------------------------------------ */
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
   --duration-fast: 150ms;
@@ -116,35 +163,210 @@
   }
 }
 
-[data-theme="dark"] {
-  --color-action: oklch(0.97 0 0);
-  --color-action-hover: oklch(0.88 0 0);
-  --color-on-action: oklch(0.2 0 0);
+/* Light theme – the same tokens, light values ------------------------ */
+[data-theme="light"] {
+  --color-background: oklch(0.973 0.003 264.5); /* #F5F6F8 */
+  --color-surface: oklch(1 0 0);
+  --color-surface-alt: oklch(0.948 0.006 255.5); /* #EBEEF2 */
+  --color-surface-elevated: oklch(1 0 0);
 
-  --color-background: oklch(0.2 0 0); /* #171717 */
-  --color-surface: oklch(0.235 0 0); /* #1e1e1e */
-  --color-surface-elevated: oklch(0.27 0 0);
+  --color-foreground: oklch(0.158 0.007 258.4);
+  --color-muted: oklch(0.417 0.02 254.1); /* #454D57 */
+  --color-subtle: oklch(0.492 0.021 253.5); /* #59626D */
 
-  --color-foreground: oklch(0.98 0 0);
-  --color-muted: oklch(0.82 0 0); /* #c4c4c4 */
-  --color-subtle: oklch(0.66 0 0);
+  --color-border: oklch(0.895 0.01 252.8);
+  --color-border-strong: oklch(0.807 0.015 251.2);
 
-  --color-border: oklch(1 0 0 / 0.08);
-  --color-border-strong: oklch(1 0 0 / 0.16);
+  --color-action: oklch(0.158 0.007 258.4);
+  --color-action-hover: oklch(0.3 0.01 258);
+  --color-on-action: oklch(1 0 0);
 
-  --color-primary: oklch(0.79 0.09 250); /* #89bef2 ≈ 9:1 on background */
-  --color-primary-hover: oklch(0.85 0.07 250);
-  --color-primary-soft: oklch(0.3 0.04 250);
-  --color-accent: oklch(0.79 0.09 250);
-  --color-energy: oklch(0.77 0.1 165); /* #70c6a3 */
-  --color-energy-soft: oklch(0.29 0.04 165);
-  --color-energy-accent: oklch(0.77 0.1 165);
+  --color-primary: oklch(0.492 0.17 259.5); /* #1A5BBF */
+  --color-primary-hover: oklch(0.43 0.16 259.5);
+  --color-primary-deep: oklch(0.937 0.024 259.8);
+  --color-primary-deep-hover: oklch(0.895 0.042 259.9);
+  --color-primary-line: oklch(0.492 0.17 259.5 / 0.35);
+  --color-on-primary: oklch(1 0 0);
 
-  --color-success: oklch(0.76 0.13 150);
-  --color-success-soft: oklch(0.27 0.05 150);
-  --color-danger: oklch(0.72 0.16 25);
-  --color-danger-soft: oklch(0.28 0.06 25);
+  --color-energy: oklch(0.47 0.1 163); /* #096A49 */
+  --color-energy-hover: oklch(0.41 0.09 163);
+  --color-energy-deep: oklch(0.942 0.027 166.8);
+  --color-energy-deep-hover: oklch(0.905 0.043 165.8);
+  --color-energy-line: oklch(0.47 0.1 163 / 0.35);
+  --color-on-energy: oklch(1 0 0);
 
-  --color-footer-bg: oklch(0.16 0 0);
-  --color-footer-text: oklch(0.8 0 0);
+  --color-burn: oklch(0.515 0.136 48.7); /* #A34A07 */
+  --color-burn-hover: oklch(0.45 0.12 48.7);
+  --color-burn-deep: oklch(0.947 0.031 67.4);
+  --color-burn-deep-hover: oklch(0.91 0.05 67.4);
+  --color-burn-line: oklch(0.515 0.136 48.7 / 0.4);
+  --color-on-burn: oklch(1 0 0);
+
+  --color-success: oklch(0.47 0.1 163);
+  --color-success-soft: oklch(0.942 0.027 166.8);
+  --color-danger: oklch(0.5 0.18 27);
+  --color-danger-soft: oklch(0.95 0.03 27);
+
+  --color-footer-bg: oklch(0.948 0.006 255.5);
+  --color-footer-text: oklch(0.417 0.02 254.1);
+  --color-footer-wordmark: oklch(0.905 0.008 255);
+
+  --shadow-soft: 0 1px 2px oklch(0 0 0 / 0.04), 0 16px 40px oklch(0 0 0 / 0.08);
+  --shadow-card: 0 1px 3px oklch(0 0 0 / 0.05);
+  --shadow-lifted: 0 12px 32px oklch(0 0 0 / 0.12);
+}
+
+/* Tones – one attribute colours a whole block by its meaning.
+   data-tone="projekcia | energetika | burn | neutral" sets --tone (text,
+   fills), --tone-deep (tinted panel), --tone-line (border), --on-tone.
+   Without any data-tone the neutral values apply. */
+:root,
+[data-tone] {
+  --tone: var(--color-foreground);
+  --tone-hover: var(--color-action-hover);
+  --tone-deep: var(--color-surface);
+  --tone-deep-hover: var(--color-surface-elevated);
+  --tone-line: var(--color-border);
+  --on-tone: var(--color-on-action);
+  --tone-eyebrow: var(--color-muted);
+}
+
+[data-tone="projekcia"] {
+  --tone: var(--color-primary);
+  --tone-hover: var(--color-primary-hover);
+  --tone-deep: var(--color-primary-deep);
+  --tone-deep-hover: var(--color-primary-deep-hover);
+  --tone-line: var(--color-primary-line);
+  --on-tone: var(--color-on-primary);
+  --tone-eyebrow: var(--color-primary);
+}
+
+[data-tone="energetika"] {
+  --tone: var(--color-energy);
+  --tone-hover: var(--color-energy-hover);
+  --tone-deep: var(--color-energy-deep);
+  --tone-deep-hover: var(--color-energy-deep-hover);
+  --tone-line: var(--color-energy-line);
+  --on-tone: var(--color-on-energy);
+  --tone-eyebrow: var(--color-energy);
+}
+
+[data-tone="burn"] {
+  --tone: var(--color-burn);
+  --tone-hover: var(--color-burn-hover);
+  --tone-deep: var(--color-burn-deep);
+  --tone-deep-hover: var(--color-burn-deep-hover);
+  --tone-line: var(--color-burn-line);
+  --on-tone: var(--color-on-burn);
+  --tone-eyebrow: var(--color-burn);
+}
+
+/* Base typography: every heading and paragraph starts on the scale. */
+@layer base {
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  h1,
+  h2,
+  h3,
+  legend {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: var(--text-h1);
+    line-height: var(--text-h1--line-height);
+    letter-spacing: var(--text-h1--letter-spacing);
+  }
+
+  h2 {
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+    letter-spacing: var(--text-h2--letter-spacing);
+  }
+
+  h3 {
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    letter-spacing: var(--text-h3--letter-spacing);
+  }
+
+  strong,
+  b {
+    font-weight: 600;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font-size: var(--text-body);
+  }
+}
+
+/* Named helpers – the only other place a font size may be set. */
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  font-weight: 600;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+}
+
+/* Page width: the same container everywhere (16 px gutter on phones). */
+@utility container-page {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+
+  @media (width >= 64rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Gradient words in the home hero (always on the dark photo). */
+@utility text-gradient-projekcia {
+  background-image: linear-gradient(90deg, oklch(0.69 0.15 258), oklch(0.85 0.06 255));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+@utility text-gradient-energetika {
+  background-image: linear-gradient(90deg, oklch(0.74 0.14 160), oklch(0.9 0.07 160));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* SVG drawings (heat pump scheme, sample plans): sizes in SVG user units,
+   scaled with the drawing – not page typography. */
+@utility diagram-label {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+@utility diagram-note {
+  font-size: 9.5px;
+  font-weight: 500;
+}
+
+@utility diagram-value {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@utility diagram-big {
+  font-size: 68px;
+  font-weight: 700;
 }

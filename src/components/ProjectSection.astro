@@ -29,18 +29,19 @@ const leadSizes = "(min-width: 1024px) 660px, 92vw";
 
 <section data-section={project.title}
   id={project.slug}
-  class="grid gap-8 border-t border-border py-12 first:border-t-0 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14"
+  class="band"
   aria-labelledby={headingId}
   aria-describedby={descriptionId}
 >
-  <div class="space-y-4 lg:sticky lg:top-28 lg:self-start" data-reveal>
-    <h2 id={headingId} class="text-3xl leading-tight text-foreground">{project.title}</h2>
+  <div class="container-page grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+  <div class="flex flex-col gap-4 lg:sticky lg:top-28 lg:self-start" data-reveal>
+    <h2 id={headingId}>{project.title}</h2>
     {
       project.subtitle && (
-        <p class="text-sm font-medium uppercase tracking-eyebrow text-primary">{project.subtitle}</p>
+        <p class="eyebrow text-muted">{project.subtitle}</p>
       )
     }
-    <div id={descriptionId} class="project-text text-base leading-8 text-muted" set:html={descriptionHtml} />
+    <div id={descriptionId} class="project-text text-muted" set:html={descriptionHtml} />
   </div>
 
   {
@@ -61,7 +62,7 @@ const leadSizes = "(min-width: 1024px) 660px, 92vw";
                 data-width={set.width}
                 data-height={set.height}
                 aria-label={`Zväčšiť: ${alt}`}
-                class="glass-hover group relative block overflow-hidden rounded-lg bg-surface shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-lifted"
+                class="group relative block overflow-hidden rounded-lg border border-border bg-surface"
               >
                 <img
                   src={urlOf(set, pick(set, Math.min(400, max)))}
@@ -82,6 +83,7 @@ const leadSizes = "(min-width: 1024px) 660px, 92vw";
       </ul>
     )
   }
+  </div>
 </section>
 
 <style>

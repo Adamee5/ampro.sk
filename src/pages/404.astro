@@ -2,17 +2,22 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
-import Button from "@/components/ui/Button.astro";
-import { withBase } from "@/lib/navigation";
+import PageHero from "@/components/PageHero.astro";
 ---
 
 <BaseLayout title="Stránka sa nenašla" description="Táto stránka neexistuje alebo bola presunutá." pathname="/404/" noindex>
   <SiteHeader pathname={Astro.url.pathname} />
-  <main id="main" class="mx-auto flex min-h-[60svh] max-w-3xl flex-col items-center justify-center gap-6 px-4 py-24 text-center">
-    <p class="text-sm font-medium uppercase tracking-eyebrow text-primary">Chyba 404</p>
-    <h1 class="text-4xl text-foreground md:text-5xl">Stránka sa nenašla</h1>
-    <p class="text-lg leading-8 text-muted">Odkaz je neplatný alebo stránka bola presunutá.</p>
-    <Button as="a" href={withBase("/")} variant="primary" size="lg" rel={undefined}>Späť na úvod</Button>
+  <main id="main">
+    <PageHero
+      icon="question-mark-circle"
+      eyebrow="Chyba 404"
+      title="Stránka sa nenašla"
+      text="Odkaz je neplatný alebo stránka bola presunutá."
+      ctas={[
+        { label: "Späť na úvod", href: "/", primary: true },
+        { label: "Kontakt", href: "/kontakt/" },
+      ]}
+    />
   </main>
   <SiteFooter />
 </BaseLayout>

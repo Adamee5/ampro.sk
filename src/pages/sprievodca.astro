@@ -2,6 +2,7 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
+import PageHero from "@/components/PageHero.astro";
 import SectionIntro from "@/components/SectionIntro.astro";
 import Icon from "@/components/ui/Icon.astro";
 import { site } from "@/data/site";
@@ -21,156 +22,84 @@ const page = site.guide;
   ]}
 >
   <SiteHeader pathname={Astro.url.pathname} />
-  <main id="main" class="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-    <SectionIntro level={1} eyebrow="Sprievodca" title={page.title} text={page.text} />
+  <main id="main">
+    <PageHero icon="question-mark-circle" eyebrow="Sprievodca" title={page.title} text={page.text} />
 
-    <form class="guide mt-10 grid gap-5 sm:mt-12" data-guide aria-label="Otázky sprievodcu">
-      {page.questions.map((question, index) => (
-        <fieldset class="guide__question" data-reveal="fade">
-          <legend class="guide__legend">
-            <span class="guide__number">{index + 1}/{page.questions.length}</span>
-            {question.question}
-          </legend>
-          <div class="guide__options">
-            {question.options.map((option) => (
-              <label class="guide__option">
-                <input type="radio" name={question.id} value={option.id} required={index === 0} />
-                <span>{option.label}</span>
-              </label>
+    <section class="band" data-section="Päť otázok" aria-labelledby="guide-title">
+      <div class="container-page">
+        <SectionIntro eyebrow={`${page.questions.length} otázok`} title="Poďme na to" headingId="guide-title" />
+        <form class="guide grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]" data-guide aria-label="Otázky sprievodcu">
+          <div class="grid gap-4">
+            {page.questions.map((question, index) => (
+              <fieldset class="calc-group" data-reveal="fade">
+                <legend class="calc-legend text-h3">
+                  <span class="guide__number calc-step text-micro">{index + 1}/{page.questions.length}</span>
+                  {question.question}
+                </legend>
+                <div class="calc-options sm:grid-cols-2">
+                  {question.options.map((option) => (
+                    <label class="choice font-semibold">
+                      <input type="radio" name={question.id} value={option.id} required={index === 0} />
+                      <span>{option.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
             ))}
           </div>
-        </fieldset>
-      ))}
 
-      <section data-section="Odporúčanie" class="guide__result" aria-live="polite" aria-labelledby="guide-result-title" data-result>
-        <p class="text-sm font-medium uppercase tracking-eyebrow text-energy">Odporúčanie</p>
-        <h2 id="guide-result-title" class="mt-2 text-2xl text-foreground sm:text-3xl" data-result-title>Odpovedzte na otázky vyššie</h2>
-        <p class="mt-3 leading-7 text-muted" data-result-text>Odporúčanie sa zobrazí hneď, ako vyberiete aspoň prvú odpoveď.</p>
-        <ol class="guide__steps" data-result-steps></ol>
-        <div class="mt-6 flex flex-col gap-3 sm:flex-row" data-result-actions>
-          <a class="guide__primary" href={withBase("/konfigurator/#cena")} data-result-link>
-            <span data-result-link-label>Pozrieť orientačnú cenu</span>
-            <Icon name="arrow-right" variant="mini" class="h-5 w-5" />
-          </a>
-          <a class="guide__secondary" href={withBase("/kontakt/#dopyt")}>Radšej sa mi ozvite</a>
-        </div>
-        <noscript>
-          <p class="mt-4 leading-7 text-muted">
-            Odporúčanie potrebuje JavaScript. Pozrite si rovno <a class="text-primary underline" href={withBase("/konfigurator/")}>konfigurátor ceny</a> alebo nám <a class="text-primary underline" href={withBase("/kontakt/#dopyt")}>napíšte</a>.
-          </p>
-        </noscript>
-      </section>
-    </form>
+          <section data-section="Odporúčanie" class="calc-summary lg:sticky lg:top-[calc(var(--header-height)+1.5rem)]" aria-live="polite" aria-labelledby="guide-result-title" data-result>
+            <p class="text-small text-muted">Odporúčanie</p>
+            <h2 id="guide-result-title" class="text-h3" data-result-title>Odpovedzte na otázky</h2>
+            <p class="text-small text-muted" data-result-text>Odporúčanie sa zobrazí hneď, ako vyberiete aspoň prvú odpoveď.</p>
+            <ol class="guide__steps text-small" data-result-steps></ol>
+            <div class="flex flex-col gap-3" data-result-actions>
+              <a class="calc-summary-cta" href={withBase("/konfigurator/#cena")} data-result-link>
+                <span data-result-link-label>Pozrieť orientačnú cenu</span>
+                <Icon name="arrow-right" variant="mini" class="h-5 w-5" />
+              </a>
+              <a class="inline-flex min-h-13 items-center justify-center rounded-full border border-border-strong px-5 font-semibold text-foreground no-underline hover:border-foreground" href={withBase("/kontakt/#dopyt")}>Radšej sa mi ozvite</a>
+            </div>
+            <p class="text-micro text-muted">Nezáväzné, bez registrácie</p>
+            <noscript>
+              <p class="text-small text-muted">
+                Odporúčanie potrebuje JavaScript. Pozrite si rovno <a class="text-foreground underline" href={withBase("/konfigurator/")}>konfigurátor ceny</a> alebo nám <a class="text-foreground underline" href={withBase("/kontakt/#dopyt")}>napíšte</a>.
+              </p>
+            </noscript>
+          </section>
+        </form>
+      </div>
+    </section>
   </main>
   <SiteFooter />
 </BaseLayout>
 
 <style>
-  .guide__question {
-    margin: 0;
-    padding: calc(var(--spacing) * 6);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
-    background: var(--color-surface);
-    min-inline-size: 0;
-  }
-
-  .guide__legend {
-    float: left;
-    width: 100%;
-    margin-bottom: calc(var(--spacing) * 4);
-    font-size: 1.125rem;
-    font-weight: 600;
-    color: var(--color-foreground);
-  }
-
-  .guide__legend + * {
-    clear: both;
-  }
-
   .guide__number {
-    display: block;
-    margin-bottom: calc(var(--spacing) * 1);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: var(--tracking-eyebrow);
-    color: var(--color-primary);
-  }
-
-  .guide__options {
-    display: grid;
-    gap: calc(var(--spacing) * 2);
-  }
-
-  @media (min-width: 640px) {
-    .guide__options {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .guide__option {
-    display: flex;
-    align-items: center;
-    gap: calc(var(--spacing) * 3);
-    min-height: 3rem;
-    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-md);
-    background: var(--color-background);
-    cursor: pointer;
-    transition: border-color var(--duration-fast) var(--ease-standard);
-  }
-
-  .guide__option:hover {
-    border-color: var(--color-primary);
-  }
-
-  .guide__option:has(:checked) {
-    border-color: var(--color-primary);
-    box-shadow: inset 0 0 0 1px var(--color-primary);
-    background: color-mix(in oklch, var(--color-primary-soft) 55%, var(--color-background));
-  }
-
-  .guide__option:has(:focus-visible) {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
-  }
-
-  .guide__option input {
-    flex: none;
-    width: 1.125rem;
-    height: 1.125rem;
-    accent-color: var(--color-primary);
-  }
-
-  .guide__option input:focus-visible {
-    outline: none;
-  }
-
-  .guide__result {
-    margin-top: calc(var(--spacing) * 4);
-    padding: calc(var(--spacing) * 8);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-2xl);
-    background: var(--color-surface-elevated);
-    box-shadow:
-      inset 0 3px 0 var(--color-energy),
-      var(--shadow-soft);
+    width: auto;
+    padding: 0 0.625rem;
+    border-radius: 999px;
+    background: var(--color-surface-alt);
+    color: var(--color-muted);
   }
 
   .guide__steps {
     display: grid;
-    gap: calc(var(--spacing) * 3);
-    margin: calc(var(--spacing) * 5) 0 0;
-    padding: 0;
+    gap: 0.625rem;
+    margin: 0.25rem 0 0;
+    padding: 0.875rem 0 0;
+    border-top: 1px solid var(--tone-line);
     list-style: none;
     counter-reset: step;
   }
 
+  .guide__steps:empty {
+    display: none;
+  }
+
   .guide__steps :global(li) {
     position: relative;
-    padding-left: calc(var(--spacing) * 10);
-    line-height: 1.6;
+    padding-left: 2.25rem;
     color: var(--color-foreground);
     counter-increment: step;
   }
@@ -178,53 +107,20 @@ const page = site.guide;
   .guide__steps :global(li::before) {
     content: counter(step);
     position: absolute;
-    left: 0;
     top: 0;
+    left: 0;
     display: grid;
+    width: 1.625rem;
+    height: 1.625rem;
     place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    border: 1.5px solid var(--color-energy);
     border-radius: 50%;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--color-energy);
+    background: var(--color-action);
+    color: var(--color-on-action);
+    font-weight: 700;
   }
 
   [data-result-actions]:not([data-shown]) {
     display: none;
-  }
-
-  .guide__primary,
-  .guide__secondary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: calc(var(--spacing) * 2);
-    min-height: 3rem;
-    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 6);
-    border-radius: var(--radius-md);
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .guide__primary {
-    background: var(--color-action);
-    color: var(--color-on-action);
-    box-shadow: var(--shadow-card);
-  }
-
-  .guide__primary:hover {
-    background: var(--color-action-hover);
-  }
-
-  .guide__secondary {
-    border: 1px solid var(--color-border-strong);
-    color: var(--color-foreground);
-  }
-
-  .guide__secondary:hover {
-    border-color: var(--color-foreground);
   }
 </style>
 

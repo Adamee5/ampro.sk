@@ -6,7 +6,9 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
+import PageHero from "@/components/PageHero.astro";
 import SectionIntro from "@/components/SectionIntro.astro";
+import CtaBand from "@/components/CtaBand.astro";
 
 const intro = "Pripravujeme dve hry o domoch a energii. Čoskoro si ich tu zahráte.";
 ---
@@ -22,53 +24,58 @@ const intro = "Pripravujeme dve hry o domoch a energii. Čoskoro si ich tu zahr�
   ]}
 >
   <SiteHeader pathname={Astro.url.pathname} />
-  <main id="main" class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-24">
-    <SectionIntro level={1} eyebrow="Zahraj sa" title="Zahraj sa na AMpro.SK" text={intro} />
+  <main id="main">
+    <PageHero icon="puzzle-piece" eyebrow="Zahraj sa" title="Zahraj sa na AMpro.SK" text={intro} />
 
-    <!-- Not links yet: no hover effect, so nothing suggests a click. -->
-    <ul class="mt-10 grid list-none gap-6 p-0 sm:grid-cols-2">
-      <li class="overflow-hidden rounded-2xl border border-border bg-surface">
-        <svg viewBox="0 0 320 200" class="block h-auto w-full bg-[#dcebfa]" role="img" aria-label="Ilustrácia domu poskladaného z dielov">
-          <path fill="#a9c58f" d="M0 170h320v30H0z" />
-          <g stroke="#25364a" stroke-width="2.5" stroke-linejoin="round">
-            <path fill="#fbfaf7" d="M90 120h70v50H90z" />
-            <path fill="#e3ded2" d="M160 120h60v50h-60z" />
-            <path fill="#89bef2" d="M102 132h24v20h-24zM178 132h24v20h-24z" />
-            <path fill="#b58a5a" d="M133 140h18v30h-18z" />
-            <path fill="#4a525c" d="m80 112 75-55 78 55z" />
-            <path fill="#fbfaf7" stroke-dasharray="6 5" d="M242 40h46v38h-46z" />
-            <path fill="#89bef2" stroke-dasharray="6 5" d="M26 62h42v34H26z" />
-          </g>
-          <path fill="none" stroke="#25364a" stroke-width="2" d="M262 84q-4 22-30 28m0 0 4-10m-4 10 11 1" />
-        </svg>
-        <div class="p-5">
-          <h2 class="text-2xl text-foreground">Postav si dom</h2>
-          <p class="mt-2 text-sm font-semibold uppercase tracking-eyebrow text-primary">Pripravujeme</p>
-        </div>
-      </li>
-      <li class="overflow-hidden rounded-2xl border border-border bg-surface">
-        <svg viewBox="0 0 320 200" class="block h-auto w-full bg-[#e3f3ec]" role="img" aria-label="Ilustrácia energetického kvízu">
-          <g font-family="sans-serif" font-size="14" font-weight="700">
-            <path fill="#00843d" d="M24 30h60l14 14-14 14H24z" />
-            <path fill="#6cb52d" d="M24 64h86l14 14-14 14H24z" />
-            <path fill="#ffd500" d="M24 98h112l14 14-14 14H24z" />
-            <path fill="#d9151e" d="M24 132h138l14 14-14 14H24z" />
-            <g fill="#fff">
-              <text x="34" y="49">A0</text>
-              <text x="34" y="83">B</text>
-              <text x="34" y="151">G</text>
-            </g>
-            <text x="34" y="117" fill="#1b1b1b">D</text>
-          </g>
-          <circle cx="245" cy="95" r="52" fill="#25364a" />
-          <text x="245" y="118" text-anchor="middle" font-family="sans-serif" font-size="68" font-weight="700" fill="#fff">?</text>
-        </svg>
-        <div class="p-5">
-          <h2 class="text-2xl text-foreground">Energetický kvíz</h2>
-          <p class="mt-2 text-sm font-semibold uppercase tracking-eyebrow text-energy">Pripravujeme</p>
-        </div>
-      </li>
-    </ul>
+    <section class="band" data-section="Hry" aria-labelledby="games-title">
+      <div class="container-page">
+        <SectionIntro eyebrow="Hry" title="Čo pripravujeme" headingId="games-title" />
+        <!-- Not links yet: no hover effect, so nothing suggests a click. -->
+        <ul class="m-0 grid list-none gap-4 p-0 md:grid-cols-2">
+          <li data-tone="projekcia" class="flex flex-col gap-3.5 rounded-xl border border-(--tone-line) bg-(--tone-deep) p-5 lg:p-7">
+            <svg viewBox="0 0 320 170" class="block h-auto w-full rounded-lg bg-surface-alt text-muted" role="img" aria-label="Ilustrácia domu poskladaného z dielov">
+              <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+                <path d="M20 150h280" />
+                <path d="M90 105h70v45H90zM160 105h60v45h-60z" />
+                <path class="text-primary" stroke="currentColor" d="M102 115h24v18h-24zM178 115h24v18h-24z" />
+                <path d="M133 122h18v28h-18zM80 98l75-50 78 50z" />
+                <path class="text-primary" stroke="currentColor" stroke-dasharray="6 5" d="M242 30h46v36h-46zM26 50h42v32H26z" />
+              </g>
+            </svg>
+            <div class="flex items-center justify-between gap-3">
+              <h2 class="text-h3">Postav si dom</h2>
+              <span class="shrink-0 rounded-full bg-foreground/8 px-3 py-1 text-micro font-semibold">Pripravujeme</span>
+            </div>
+            <p class="text-muted">Poskladajte dom a uvidíte, ako sa mení jeho energetická trieda.</p>
+          </li>
+          <li data-tone="energetika" class="flex flex-col gap-3.5 rounded-xl border border-(--tone-line) bg-(--tone-deep) p-5 lg:p-7">
+            <svg viewBox="0 0 320 170" class="block h-auto w-full rounded-lg bg-surface-alt" role="img" aria-label="Ilustrácia energetického kvízu">
+              <g class="diagram-value font-sans">
+                <path fill="#00843d" d="M24 22h60l14 14-14 14H24z" />
+                <path fill="#6cb52d" d="M24 56h86l14 14-14 14H24z" />
+                <path fill="#ffd500" d="M24 90h112l14 14-14 14H24z" />
+                <path fill="#d9151e" d="M24 124h138l14 14-14 14H24z" />
+                <g fill="#fff">
+                  <text x="34" y="41">A0</text>
+                  <text x="34" y="75">B</text>
+                  <text x="34" y="143">G</text>
+                </g>
+                <text x="34" y="109" fill="#1b1b1b">D</text>
+              </g>
+              <circle class="text-energy" cx="245" cy="85" r="50" fill="currentColor" opacity="0.2" />
+              <text x="245" y="108" text-anchor="middle" class="diagram-big fill-energy font-sans">?</text>
+            </svg>
+            <div class="flex items-center justify-between gap-3">
+              <h2 class="text-h3">Energetický kvíz</h2>
+              <span class="shrink-0 rounded-full bg-foreground/8 px-3 py-1 text-micro font-semibold">Pripravujeme</span>
+            </div>
+            <p class="text-muted">Pár otázok o energii v dome – koľko viete?</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <CtaBand />
   </main>
   <SiteFooter />
 </BaseLayout>

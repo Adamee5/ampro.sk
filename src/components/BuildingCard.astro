@@ -1,56 +1,56 @@
 ---
 /**
- * The building AMpro sits in (same address as Lanema and Al-stav), so visitors
- * connect the firm with a place. Shown right after the home hero and at the
- * bottom of every page. The source photo is 1024 px wide, so the box stays
- * narrow enough not to upscale it.
+ * "Sídlo firmy" – the building AMpro sits in (with Lanema and AL-STAV), so
+ * visitors connect the firm with a place. Home page section. The source
+ * photo is 1024 px wide, so the box stays narrow enough not to upscale it.
  */
 import Icon from "@/components/ui/Icon.astro";
 import BuildingNeighbours from "@/components/BuildingNeighbours.astro";
 import ResponsiveImage from "@/components/ui/ResponsiveImage.astro";
 import { site } from "@/data/site";
+import { withBase } from "@/lib/navigation";
 
+export interface Props {
+  eyebrow?: string;
+  title?: string;
+  text?: string;
+}
+
+const {
+  eyebrow = "Sídlo firmy",
+  title = `${site.company.street}, ${site.company.city}`,
+  text = site.company.openingNote,
+} = Astro.props;
 const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.company.address)}`;
 ---
 
-<figure class="building mx-auto w-full max-w-4xl overflow-hidden rounded-2xl">
-  <ResponsiveImage
-    src="/gallery/web/sidlo-budova"
-    alt="Budova so zelenou fasádou na Žilinskej ceste v Lietavskej Lúčke, kde sídlime"
-    width={800}
-    height={500}
-    max={1200}
-    sizes="(min-width: 960px) 56rem, 66vw"
-    class="building__photo block w-full object-cover"
-  />
-  <figcaption class="flex flex-col gap-3 bg-ink p-5 text-white sm:flex-row sm:items-center sm:justify-between">
-    <span>
-      <strong class="block text-lg">Sídlime tu</strong>
-      <span class="block text-sm text-white/85">{site.company.address}</span>
-      <span class="mt-3 block text-sm text-white/85"><BuildingNeighbours /></span>
-      <span class="block text-xs text-white/60">Foto: lanema.sk</span>
-    </span>
-    <a
-      href={mapUrl}
-      target="_blank"
-      rel="noopener"
-      class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 font-semibold text-[#10131a] no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-    >
-      <Icon name="map-pin" class="h-5 w-5" />
-      Navigovať<span class="sr-only"> – otvorí Mapy Google v novom okne</span>
-    </a>
-  </figcaption>
-</figure>
-
-<style>
-  .building :global(.building__photo) {
-    height: auto;
-    aspect-ratio: 16 / 10;
-  }
-
-  @media (min-width: 640px) {
-    .building :global(.building__photo) {
-      aspect-ratio: 2 / 1;
-    }
-  }
-</style>
+<div class="grid overflow-hidden rounded-3xl border border-border bg-surface lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+  <figure class="relative m-0 min-h-60 sm:min-h-96 lg:min-h-[30rem]">
+    <ResponsiveImage
+      src="/gallery/web/sidlo-budova"
+      alt="Budova so zelenou fasádou na Žilinskej ceste v Lietavskej Lúčke, kde sídlime"
+      width={800}
+      height={500}
+      max={1200}
+      sizes="(min-width: 1024px) 44rem, 100vw"
+      class="absolute inset-0 h-full w-full object-cover"
+    />
+    <figcaption class="absolute bottom-3.5 left-3.5 rounded-full bg-ink/75 px-2.5 py-1 text-micro text-on-ink-muted">Foto: lanema.sk</figcaption>
+  </figure>
+  <div class="flex flex-col gap-4 p-5 sm:p-9">
+    <p class="eyebrow text-muted">{eyebrow}</p>
+    <h2 class="text-h3 lg:text-h2">{title}</h2>
+    <p class="text-muted">{text}</p>
+    <BuildingNeighbours />
+    <div class="mt-1.5 flex flex-wrap gap-2.5">
+      <a href={withBase("/stretnutie/")} class="inline-flex min-h-12 items-center gap-2 rounded-full bg-action px-5 font-semibold text-on-action no-underline hover:bg-action-hover">
+        <Icon name="calendar-days" class="h-5 w-5" />
+        Dohodnúť stretnutie
+      </a>
+      <a href={mapUrl} target="_blank" rel="noopener" class="inline-flex min-h-12 items-center gap-2 rounded-full border border-border-strong px-5 font-semibold text-foreground no-underline hover:border-foreground">
+        <Icon name="map-pin" class="h-5 w-5" />
+        Navigovať<span class="sr-only"> – otvorí Mapy Google v novom okne</span>
+      </a>
+    </div>
+  </div>
+</div>

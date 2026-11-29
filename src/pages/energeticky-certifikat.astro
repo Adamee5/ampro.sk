@@ -2,15 +2,14 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
+import PageHero from "@/components/PageHero.astro";
 import SectionIntro from "@/components/SectionIntro.astro";
 import InquiryForm from "@/components/InquiryForm.astro";
+import CtaBand from "@/components/CtaBand.astro";
 import Icon from "@/components/ui/Icon.astro";
 import PriceDock from "@/components/PriceDock.astro";
-import ExtraServices from "@/components/ExtraServices.astro";
 import ConsumptionEstimator from "@/components/ConsumptionEstimator.astro";
 import ServiceShowcase from "@/components/ServiceShowcase.astro";
-import QuoteCard from "@/components/QuoteCard.astro";
-import ResponsiveImage from "@/components/ui/ResponsiveImage.astro";
 import { site, formatEuro } from "@/data/site";
 
 const { ecb } = site.pricing;
@@ -44,143 +43,162 @@ const service = {
   ]}
 >
   <SiteHeader pathname={Astro.url.pathname} />
-  <main id="main" class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-    <div class="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
-      <div class="grid items-center gap-8 lg:grid-cols-[1.3fr_1fr]">
-        <div>
-          <SectionIntro level={1} tone="energy" eyebrow="Energetika" title={ecb.title} text={ecb.text} />
-          <QuoteCard kind="energetika" />
-        </div>
-        {ecb.image && <ResponsiveImage src={ecb.image} alt={ecb.imageAlt} width={800} height={560} max={1200} sizes="(min-width: 1024px) 40vw, 100vw" class="w-full rounded-2xl object-cover" />}
-      </div>
-      <a href={site.credentials.registerUrl} target="_blank" rel="noopener" class="oso">
-        <Icon name="shield-check" class="h-6 w-6 shrink-0" />
-        <span>
-          <strong>{site.credentials.oso}</strong>
-          <span class="block text-sm">{site.credentials.osoText}</span>
-          <span class="mt-1 block text-sm font-semibold underline underline-offset-4">Overiť v registri SKSI<span class="sr-only"> (otvorí sa v novom okne)</span></span>
+  <main id="main">
+    <PageHero
+      tone="energetika"
+      icon="bolt"
+      eyebrow="Energetika"
+      title={ecb.title}
+      text={ecb.text}
+      chips={["Cena online bez registrácie", "Odpoveď do 24 h"]}
+      ctas={[
+        { label: "Spočítať cenu", href: "#cena", primary: true },
+        { label: "Koľko spáli váš dom?", href: "#burn-title" },
+      ]}
+      image={ecb.image}
+      imageAlt={ecb.imageAlt}
+    >
+      <a href={site.credentials.registerUrl} target="_blank" rel="noopener" class="mt-2 flex max-w-xl items-center gap-3.5 rounded-xl border border-(--tone-line) bg-background/40 p-4 text-foreground no-underline hover:border-(--tone)">
+        <Icon name="shield-check" class="h-7 w-7 shrink-0 text-(--tone)" />
+        <span class="flex flex-col">
+          <strong class="font-heading text-h3">{site.credentials.oso}</strong>
+          <span class="text-small text-muted">{site.credentials.osoText}</span>
+          <span class="mt-1 text-small font-semibold text-(--tone) underline underline-offset-4">Overiť v registri SKSI ↗<span class="sr-only"> (otvorí sa v novom okne)</span></span>
         </span>
       </a>
-    </div>
-
-    <ExtraServices />
+    </PageHero>
 
     <ServiceShowcase kind="energetika" />
 
-    <div class="mt-6 grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start xl:grid-cols-[1fr_24rem]">
-      <form class="calc grid gap-6" data-calc data-price-form aria-label="Výpočet ceny certifikátu">
-        <fieldset class="calc__group">
-          <legend class="calc__legend">Na čo certifikát potrebujete?</legend>
-          <div class="calc__options sm:grid-cols-3">
-            {ecb.purposes.map((purpose, index) => (
-              <label class="choice">
-                <input type="radio" name="ucel" value={purpose.id} checked={index === 0} data-label={purpose.label} data-extra={purpose.extra} />
-                <span>
-                  <span class="choice__title">{purpose.label}</span>
-                  {purpose.text && <span class="choice__text">{purpose.text}</span>}
+    <section id="cena" data-section="Cena" class="band" aria-labelledby="cena-title" data-tone="energetika">
+      <div class="container-page">
+        <SectionIntro tone="energetika" eyebrow="Cenová ponuka" title="Spočítajte si cenu certifikátu" text="Cena sa prepočíta hneď, bez registrácie a bez zadávania kontaktu." headingId="cena-title" />
+        <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
+          <form class="grid gap-4" data-calc data-price-form aria-label="Výpočet ceny certifikátu">
+            <fieldset class="calc-group">
+              <legend class="calc-legend text-h3"><span class="calc-step text-small">1</span> Na čo certifikát potrebujete?</legend>
+              <div class="calc-options sm:grid-cols-3">
+                {ecb.purposes.map((purpose, index) => (
+                  <label class="choice">
+                    <input type="radio" name="ucel" value={purpose.id} checked={index === 0} data-label={purpose.label} data-extra={purpose.extra} />
+                    <span class="flex flex-col">
+                      <span class="font-semibold">{purpose.label}</span>
+                      {purpose.text && <span class="text-small text-muted">{purpose.text}</span>}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset class="calc-group">
+              <legend class="calc-legend text-h3"><span class="calc-step text-small">2</span> Typ budovy a plocha</legend>
+              <div class="calc-options sm:grid-cols-2">
+                {ecb.buildings.map((building, index) => (
+                  <label class="choice">
+                    <input
+                      type="radio"
+                      name="budova"
+                      value={building.id}
+                      checked={index === 0}
+                      data-label={building.label}
+                      data-price={building.price}
+                      data-limit={building.limit}
+                      data-large={building.priceLarge}
+                    />
+                    <span class="flex flex-col">
+                      <span class="font-semibold">{building.label}</span>
+                      <span class="text-small text-muted">{building.price ? `od ${formatEuro(building.price)}` : "individuálne"}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+              <label class="calc__area mt-5 grid gap-2 text-small font-semibold">
+                <span>Podlahová plocha</span>
+                <span class="flex max-w-56 items-center gap-3">
+                  <input type="number" name="plocha" min="10" max="20000" step="1" value="140" inputmode="numeric" class="field" />
+                  <span aria-hidden="true">m²</span>
                 </span>
               </label>
-            ))}
-          </div>
-        </fieldset>
+            </fieldset>
 
-        <fieldset class="calc__group">
-          <legend class="calc__legend">Typ budovy a plocha</legend>
-          <div class="calc__options sm:grid-cols-2">
-            {ecb.buildings.map((building, index) => (
-              <label class="choice">
-                <input
-                  type="radio"
-                  name="budova"
-                  value={building.id}
-                  checked={index === 0}
-                  data-label={building.label}
-                  data-price={building.price}
-                  data-limit={building.limit}
-                  data-large={building.priceLarge}
-                />
-                <span>
-                  <span class="choice__title">{building.label}</span>
-                  <span class="choice__text">{building.price ? `od ${formatEuro(building.price)}` : "individuálne"}</span>
+            <fieldset class="calc-group">
+              <legend class="calc-legend text-h3"><span class="calc-step text-small">3</span> Podklady a obhliadka</legend>
+              <div class="calc-options sm:grid-cols-2">
+                {ecb.documents.map((doc, index) => (
+                  <label class="choice">
+                    <input type="radio" name="podklady" value={doc.id} checked={index === 0} data-label={doc.label} data-extra={doc.extra} />
+                    <span class="flex flex-col">
+                      <span class="font-semibold">{doc.label}</span>
+                      <span class="text-small text-muted">{doc.extra ? `+${formatEuro(doc.extra)}` : "Projekt nám pošlete nižšie vo formulári"}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+              <label class="choice mt-2.5">
+                <input type="checkbox" name="obhliadka" value="ano" checked data-label={ecb.visit.label} data-extra={ecb.visit.extra} />
+                <span class="flex flex-col">
+                  <span class="font-semibold">{ecb.visit.label}</span>
+                  <span class="text-small text-muted">+{formatEuro(ecb.visit.extra)} · pri zameraní je obhliadka v cene</span>
                 </span>
               </label>
-            ))}
-          </div>
-          <label class="calc__area">
-            <span>Podlahová plocha</span>
-            <span class="calc__area-input">
-              <input type="number" name="plocha" min="10" max="20000" step="1" value="140" inputmode="numeric" />
-              <span aria-hidden="true">m²</span>
-            </span>
-          </label>
-        </fieldset>
+            </fieldset>
 
-        <fieldset class="calc__group">
-          <legend class="calc__legend">Podklady a obhliadka</legend>
-          <div class="calc__options sm:grid-cols-2">
-            {ecb.documents.map((doc, index) => (
-              <label class="choice">
-                <input type="radio" name="podklady" value={doc.id} checked={index === 0} data-label={doc.label} data-extra={doc.extra} />
-                <span>
-                  <span class="choice__title">{doc.label}</span>
-                  <span class="choice__text">{doc.extra ? `+${formatEuro(doc.extra)}` : "Projekt nám pošlete nižšie vo formulári"}</span>
-                </span>
-              </label>
-            ))}
-          </div>
-          <label class="choice mt-3">
-            <input type="checkbox" name="obhliadka" value="ano" checked data-label={ecb.visit.label} data-extra={ecb.visit.extra} />
-            <span>
-              <span class="choice__title">{ecb.visit.label}</span>
-              <span class="choice__text">+{formatEuro(ecb.visit.extra)} · pri zameraní je obhliadka v cene</span>
-            </span>
-          </label>
-        </fieldset>
+            <fieldset class="calc-group">
+              <legend class="calc-legend text-h3"><span class="calc-step text-small">4</span> Kde sa budova nachádza?</legend>
+              <div class="calc-options sm:grid-cols-2">
+                {ecb.regions.map((region, index) => (
+                  <label class="choice">
+                    <input type="radio" name="lokalita" value={region.id} checked={index === 0} data-label={region.label} data-extra={region.extra} />
+                    <span class="flex flex-col">
+                      <span class="font-semibold">{region.label}</span>
+                      <span class="text-small text-muted">{region.extra ? `cestovné +${formatEuro(region.extra)}` : "bez cestovného"}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </form>
 
-        <fieldset class="calc__group">
-          <legend class="calc__legend">Kde sa budova nachádza?</legend>
-          <div class="calc__options sm:grid-cols-2">
-            {ecb.regions.map((region, index) => (
-              <label class="choice">
-                <input type="radio" name="lokalita" value={region.id} checked={index === 0} data-label={region.label} data-extra={region.extra} />
-                <span>
-                  <span class="choice__title">{region.label}</span>
-                  <span class="choice__text">{region.extra ? `cestovné +${formatEuro(region.extra)}` : "bez cestovného"}</span>
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      </form>
+          <aside id="suhrn" data-section="Zhrnutie ceny" class="calc-summary lg:sticky lg:top-[calc(var(--header-height)+1.5rem)]" aria-labelledby="calc-title">
+            <p id="calc-title" class="text-small text-muted">Cena certifikátu</p>
+            <p class="font-heading text-h1 font-semibold" aria-live="polite" data-total>—</p>
+            <p class="text-small text-muted" data-total-note></p>
+            <noscript><p class="text-small text-muted">Na výpočet potrebujete JavaScript – ceny sú uvedené pri každej voľbe.</p></noscript>
+            <p class="flex gap-2 border-t border-(--tone-line) pt-3.5 text-small text-muted">
+              <Icon name="clock" class="mt-0.5 h-5 w-5 shrink-0 text-(--tone)" />{ecb.delivery}
+            </p>
+            <a href="#dopyt" class="calc-summary-cta">
+              Nahrať podklady a objednať
+              <Icon name="arrow-down" variant="mini" class="h-5 w-5" />
+            </a>
+            <p class="text-micro text-muted">{site.credentials.responseTime}</p>
+          </aside>
+        </div>
+      </div>
+    </section>
 
-      <aside id="suhrn" data-section="Zhrnutie ceny" class="summary lg:sticky lg:top-[calc(var(--header-height)+1.5rem)]" aria-labelledby="calc-title">
-        <p id="calc-title" class="text-sm font-medium uppercase tracking-eyebrow text-energy">Cena certifikátu</p>
-        <p class="summary__price" aria-live="polite" data-total>—</p>
-        <p class="mt-1 text-sm text-muted" data-total-note></p>
-        <noscript><p class="mt-3 text-sm leading-6 text-muted">Na výpočet potrebujete JavaScript – ceny sú uvedené pri každej voľbe.</p></noscript>
-        <p class="mt-5 flex gap-2 border-t border-border pt-5 text-sm leading-6 text-muted">
-          <Icon name="clock" class="mt-0.5 h-5 w-5 shrink-0 text-energy" />{ecb.delivery}
-        </p>
-        <a href="#dopyt" class="summary__cta">
-          Nahrať podklady a objednať
-          <Icon name="arrow-down" variant="mini" class="h-5 w-5" />
-        </a>
-        <p class="mt-3 text-center text-xs text-muted">{site.credentials.responseTime}</p>
-      </aside>
-    </div>
+    <InquiryForm
+      tone="energetika"
+      title="Nahrajte podklady – nacenenie do 24 hodín"
+      help="Priložte projektovú dokumentáciu, pôdorysy alebo fotky. Po odoslaní vám príde e-mail, že sme podklady prijali, a do 24 hodín presné nacenenie."
+      topic="Energetický certifikát / PEH"
+      fixedTopic
+      back="/energeticky-certifikat/"
+      submitLabel="Odoslať podklady"
+      messagePlaceholder="Adresa budovy, rok výstavby, termín kolaudácie alebo predaja, kedy je možná obhliadka…"
+    />
 
-    <div class="mx-auto mt-14 max-w-3xl sm:mt-20">
-      <InquiryForm
-        title="Nahrajte podklady – nacenenie pošleme do 24 hodín"
-        help="Priložte projektovú dokumentáciu, pôdorysy alebo fotky. Po odoslaní vám príde e-mail, že sme podklady prijali, a do 24 hodín presné nacenenie."
-        topic="Energetický certifikát / PEH"
-        fixedTopic
-        back="/energeticky-certifikat/"
-        submitLabel="Odoslať podklady"
-        messagePlaceholder="Adresa budovy, rok výstavby, termín kolaudácie alebo predaja, kedy je možná obhliadka…"
-      />
-    </div>
     <ConsumptionEstimator />
+
+    <CtaBand
+      tone="energetika"
+      title="Ako funguje tepelné čerpadlo?"
+      text="30-sekundová animácia: teplá a vratná voda, ventil, nádoby a teploty"
+      ctas={[
+        { label: "Pozrieť animáciu", href: "/ako-funguje-tepelne-cerpadlo/", primary: true },
+        { label: "Neviete, čo potrebujete?", href: "/sprievodca/" },
+      ]}
+    />
 
     <PriceDock label="Cena certifikátu" tone="energy" />
   </main>
@@ -188,179 +206,23 @@ const service = {
 </BaseLayout>
 
 <style>
-  .oso {
-    display: inline-flex;
-    align-items: center;
-    gap: calc(var(--spacing) * 3);
-    padding: calc(var(--spacing) * 4) calc(var(--spacing) * 5);
-    border: 1px solid color-mix(in oklch, var(--color-energy) 50%, var(--color-border));
-    border-radius: var(--radius-lg);
-    background: var(--color-energy-soft);
-    color: var(--color-energy);
-    text-decoration: none;
-  }
-
-  .oso strong {
-    font-size: 1.125rem;
-  }
-
-  .oso:hover {
-    border-color: var(--color-energy);
-  }
-
-  .calc__group {
-    margin: 0;
-    padding: calc(var(--spacing) * 6);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
-    background: var(--color-surface);
-    min-inline-size: 0;
-  }
-
-  .calc__legend {
-    float: left;
+  .field {
     width: 100%;
-    margin-bottom: calc(var(--spacing) * 4);
-    font-size: 1.125rem;
-    font-weight: 600;
-    color: var(--color-foreground);
-  }
-
-  .calc__legend + * {
-    clear: both;
-  }
-
-  .calc__options {
-    display: grid;
-    gap: calc(var(--spacing) * 3);
-  }
-
-  .choice {
-    display: flex;
-    gap: calc(var(--spacing) * 3);
-    min-height: 2.75rem;
-    padding: calc(var(--spacing) * 4);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-md);
-    background: var(--color-background);
-    cursor: pointer;
-    transition: border-color var(--duration-fast) var(--ease-standard);
-  }
-
-  .choice:hover {
-    border-color: var(--color-energy);
-  }
-
-  .choice:has(:checked) {
-    border-color: var(--color-energy);
-    box-shadow: inset 0 0 0 1px var(--color-energy);
-    background: color-mix(in oklch, var(--color-energy-soft) 60%, var(--color-background));
-  }
-
-  .choice:has(:focus-visible) {
-    outline: 2px solid var(--color-energy);
-    outline-offset: 2px;
-  }
-
-  .choice input {
-    flex: none;
-    width: 1.125rem;
-    height: 1.125rem;
-    margin-top: 0.2rem;
-    accent-color: var(--color-energy);
-  }
-
-  .choice input:focus-visible {
-    outline: none;
-  }
-
-  .choice__title {
-    display: block;
-    font-weight: 500;
-    color: var(--color-foreground);
-  }
-
-  .choice__text {
-    display: block;
-    margin-top: calc(var(--spacing) * 1);
-    font-size: 0.875rem;
-    color: var(--color-muted);
-  }
-
-  .calc__area {
-    display: grid;
-    gap: calc(var(--spacing) * 2);
-    margin-top: calc(var(--spacing) * 5);
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--color-foreground);
-  }
-
-  .calc__area-input {
-    display: flex;
-    align-items: center;
-    gap: calc(var(--spacing) * 3);
-    max-width: 14rem;
-  }
-
-  .calc__area input {
-    width: 100%;
-    min-height: 3rem;
-    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
-    border: 1px solid var(--color-border-strong);
+    min-height: 3.25rem;
+    padding: 0 0.875rem;
+    border: 1.5px solid var(--color-border-strong);
     border-radius: var(--radius-md);
     background: var(--color-background);
     color: var(--color-foreground);
-    font: inherit;
-    font-size: 1rem;
+    font-family: inherit;
+    font-weight: 400;
   }
 
-  .calc__area input:focus-visible {
-    outline: 2px solid var(--color-energy);
+  .field:focus-visible {
+    outline: 2px solid var(--tone);
     outline-offset: 1px;
   }
-
-  .summary {
-    padding: calc(var(--spacing) * 7);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-2xl);
-    background: var(--color-surface-elevated);
-    box-shadow:
-      inset 0 3px 0 var(--color-energy),
-      var(--shadow-soft);
-  }
-
-  .summary__price {
-    margin-top: calc(var(--spacing) * 2);
-    font-size: clamp(2rem, 5vw, 2.75rem);
-    font-weight: 600;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-    color: var(--color-foreground);
-  }
-
-  .summary__cta {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: calc(var(--spacing) * 2);
-    min-height: 3rem;
-    margin-top: calc(var(--spacing) * 6);
-    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 5);
-    border-radius: var(--radius-md);
-    background: var(--color-action);
-    color: var(--color-on-action);
-    font-weight: 600;
-    text-decoration: none;
-    box-shadow: var(--shadow-card);
-  }
-
-  .summary__cta:hover {
-    background: var(--color-action-hover);
-    box-shadow: var(--shadow-lifted);
-  }
 </style>
-
 <script>
   // Certificate price: building base (by area) + purpose + documents + visit +
   // travel. Values come from data-* attributes rendered from pricing.json.

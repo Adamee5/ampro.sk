@@ -8,8 +8,9 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
+import PageHero from "@/components/PageHero.astro";
 import SectionIntro from "@/components/SectionIntro.astro";
-import { withBase } from "@/lib/navigation";
+import CtaBand from "@/components/CtaBand.astro";
 
 const intro = "Za 30 sekúnd uvidíte, kam tečie teplá a vratná voda pri kúrení a pri ohreve teplej vody.";
 ---
@@ -25,12 +26,15 @@ const intro = "Za 30 sekúnd uvidíte, kam tečie teplá a vratná voda pri kúr
   ]}
 >
   <SiteHeader pathname={Astro.url.pathname} />
-  <main id="main" class="mx-auto max-w-xl px-4 py-12 sm:px-6 sm:py-16">
-    <SectionIntro level={1} tone="energy" eyebrow="Náučné" title="Ako funguje tepelné čerpadlo" text={intro} />
+  <main id="main">
+    <PageHero tone="energetika" icon="fire" eyebrow="Náučné" title="Ako funguje tepelné čerpadlo" text={intro} />
 
-    <div class="story mt-8" data-story data-section="Animácia">
+    <section class="band" data-section="Animácia" aria-labelledby="scheme-title">
+    <div class="container-page">
+    <SectionIntro tone="energetika" eyebrow="Schéma" title="Cesta tepla v dome" headingId="scheme-title" />
+    <div class="story max-w-xl" data-story>
       <div class="stage">
-        <svg viewBox="0 0 400 640" role="img" aria-label="Schéma: tepelné čerpadlo, trojcestný ventil, zásobník teplej vody, akumulačná nádoba, obehové čerpadlo a rozdeľovač podlahového kúrenia">
+        <svg viewBox="0 0 400 640" class="diagram-label" role="img" aria-label="Schéma: tepelné čerpadlo, trojcestný ventil, zásobník teplej vody, akumulačná nádoba, obehové čerpadlo a rozdeľovač podlahového kúrenia">
       <defs>
         <linearGradient id="metal" x1="0" x2="1">
           <stop offset="0" stop-color="#6c757f"/><stop offset=".35" stop-color="#e6eaee"/><stop offset=".7" stop-color="#9aa3ad"/><stop offset="1" stop-color="#4c545d"/>
@@ -91,7 +95,7 @@ const intro = "Za 30 sekúnd uvidíte, kam tečie teplá a vratná voda pri kúr
         <path stroke="#4c545d" stroke-width="3" d="M110 58h30M110 68h30M110 78h30"/>
         <text x="22" y="22">Tepelné čerpadlo vzduch – voda</text>
         <g class="air" stroke="#9fd4ff" stroke-width="2" fill="none" stroke-linecap="round"><path d="M6 72h14M4 86h16M6 100h14"/></g>
-        <text class="small" x="22" y="145">vzduch +2→−3 °C</text>
+        <text class="small diagram-note" x="22" y="145">vzduch +2→−3 °C</text>
       </g>
 
       <!-- three-way switching valve -->
@@ -109,7 +113,7 @@ const intro = "Za 30 sekúnd uvidíte, kam tečie teplá a vratná voda pri kúr
         <rect x="320" y="112" width="54" height="120" rx="12" fill="url(#hotwater)" opacity=".85"/>
         <path fill="none" stroke="#f3f4f5" stroke-width="4" stroke-linejoin="round" d="M322 150h40v16h-30v16h30v16h-30v16h-10"/>
         <text x="347" y="258" text-anchor="middle">Teplá voda</text>
-        <text class="small" x="347" y="271" text-anchor="middle">zásobník</text>
+        <text class="small diagram-note" x="347" y="271" text-anchor="middle">zásobník</text>
       </g>
 
       <!-- buffer tank -->
@@ -119,15 +123,15 @@ const intro = "Za 30 sekúnd uvidíte, kam tečie teplá a vratná voda pri kúr
         <ellipse cx="214" cy="270" rx="34" ry="5" fill="#dfe4e9"/>
         <text x="214" y="338" text-anchor="middle">Akumulačná</text>
         <text x="214" y="352" text-anchor="middle">nádoba</text>
-        <text class="small" x="214" y="368" text-anchor="middle" style="fill:#fff">hore teplejšie</text>
+        <text class="small diagram-note" x="214" y="368" text-anchor="middle" style="fill:#fff">hore teplejšie</text>
       </g>
 
       <!-- circulation pump -->
       <g>
         <circle cx="318" cy="292" r="17" fill="url(#metal)"/>
         <g class="spin"><path fill="#14161a" d="M318 280l11 18h-22z"/></g>
-        <text class="small" x="318" y="325" text-anchor="middle">obehové</text>
-        <text class="small" x="318" y="336" text-anchor="middle">čerpadlo</text>
+        <text class="small diagram-note" x="318" y="325" text-anchor="middle">obehové</text>
+        <text class="small diagram-note" x="318" y="336" text-anchor="middle">čerpadlo</text>
       </g>
 
       <!-- manifolds and floor loops -->
@@ -145,45 +149,50 @@ const intro = "Za 30 sekúnd uvidíte, kam tečie teplá a vratná voda pri kúr
         </g>
         <rect x="92" y="472" width="212" height="14" rx="7" fill="url(#metal)"/>
         <rect x="92" y="508" width="252" height="14" rx="7" fill="url(#metal)"/>
-        <text class="small" x="96" y="468">rozdeľovač</text>
-        <text class="small" x="96" y="536">zberač</text>
+        <text class="small diagram-note" x="96" y="468">rozdeľovač</text>
+        <text class="small diagram-note" x="96" y="536">zberač</text>
         <text x="200" y="632" text-anchor="middle">Podlahové kúrenie</text>
       </g>
 
       <!-- temperatures -->
       <g class="p1">
-        <g class="temp t-warm"><rect x="158" y="76" width="50" height="22" rx="11"/><text x="183" y="91">35 °C</text></g>
-        <g class="temp t-cold"><rect x="62" y="180" width="50" height="22" rx="11"/><text x="87" y="195">30 °C</text></g>
-        <g class="temp t-warm"><rect x="322" y="372" width="50" height="22" rx="11"/><text x="347" y="387">33 °C</text></g>
-        <g class="temp t-cold"><rect x="92" y="432" width="50" height="22" rx="11"/><text x="117" y="447">28 °C</text></g>
-        <g class="temp t-warm"><rect x="322" y="196" width="50" height="22" rx="11"/><text x="347" y="211">48 °C</text></g>
+        <g class="temp diagram-value t-warm"><rect x="158" y="76" width="50" height="22" rx="11"/><text x="183" y="91">35 °C</text></g>
+        <g class="temp diagram-value t-cold"><rect x="62" y="180" width="50" height="22" rx="11"/><text x="87" y="195">30 °C</text></g>
+        <g class="temp diagram-value t-warm"><rect x="322" y="372" width="50" height="22" rx="11"/><text x="347" y="387">33 °C</text></g>
+        <g class="temp diagram-value t-cold"><rect x="92" y="432" width="50" height="22" rx="11"/><text x="117" y="447">28 °C</text></g>
+        <g class="temp diagram-value t-warm"><rect x="322" y="196" width="50" height="22" rx="11"/><text x="347" y="211">48 °C</text></g>
       </g>
       <g class="p2">
-        <g class="temp t-hot"><rect x="158" y="76" width="50" height="22" rx="11"/><text x="183" y="91">55 °C</text></g>
-        <g class="temp t-cold"><rect x="62" y="180" width="50" height="22" rx="11"/><text x="87" y="195">47 °C</text></g>
-        <g class="temp t-warm"><rect x="322" y="372" width="50" height="22" rx="11"/><text x="347" y="387">32 °C</text></g>
-        <g class="temp t-cold"><rect x="92" y="432" width="50" height="22" rx="11"/><text x="117" y="447">27 °C</text></g>
-        <g class="temp t-hot"><rect x="322" y="196" width="50" height="22" rx="11"/><text x="347" y="211">50 °C</text></g>
+        <g class="temp diagram-value t-hot"><rect x="158" y="76" width="50" height="22" rx="11"/><text x="183" y="91">55 °C</text></g>
+        <g class="temp diagram-value t-cold"><rect x="62" y="180" width="50" height="22" rx="11"/><text x="87" y="195">47 °C</text></g>
+        <g class="temp diagram-value t-warm"><rect x="322" y="372" width="50" height="22" rx="11"/><text x="347" y="387">32 °C</text></g>
+        <g class="temp diagram-value t-cold"><rect x="92" y="432" width="50" height="22" rx="11"/><text x="117" y="447">27 °C</text></g>
+        <g class="temp diagram-value t-hot"><rect x="322" y="196" width="50" height="22" rx="11"/><text x="347" y="211">50 °C</text></g>
       </g>
     </svg>
       </div>
       <div class="bar" aria-hidden="true"><i></i></div>
       <div class="captions">
-        <p class="p1"><b>1. Kúrenie</b>Čerpadlo odoberá teplo zo vzduchu a ohrieva akumulačnú nádobu. Z nej ide teplá voda cez rozdeľovač do podlahy a chladnejšia sa vracia späť.</p>
-        <p class="p2"><b>2. Ohrev teplej vody</b>Trojcestný ventil prepne vetvu do zásobníka a čerpadlo hreje na vyššiu teplotu. Podlahu zatiaľ zásobuje teplo uložené v akumulačnej nádobe.</p>
+        <p class="p1"><b class="font-heading text-h3">1. Kúrenie</b>Čerpadlo odoberá teplo zo vzduchu a ohrieva akumulačnú nádobu. Z nej ide teplá voda cez rozdeľovač do podlahy a chladnejšia sa vracia späť.</p>
+        <p class="p2"><b class="font-heading text-h3">2. Ohrev teplej vody</b>Trojcestný ventil prepne vetvu do zásobníka a čerpadlo hreje na vyššiu teplotu. Podlahu zatiaľ zásobuje teplo uložené v akumulačnej nádobe.</p>
       </div>
-      <div class="legend">
+      <div class="legend text-small">
         <span style="--c:#ff5a36">horúca vetva</span>
         <span style="--c:#ff8a3d">teplá vetva</span>
         <span style="--c:#3d9bff">vratná (chladnejšia)</span>
       </div>
       <button type="button" class="pause" aria-pressed="false" data-pause>Zastaviť animáciu</button>
-      <p class="note">Zjednodušená schéma, nie projekt. Chýbajú napríklad expanzná nádoba, poistné ventily a zmiešavanie. Teploty sú orientačné a závisia od domu, zariadenia a počasia.</p>
+      <p class="note text-micro">Zjednodušená schéma, nie projekt. Chýbajú napríklad expanzná nádoba, poistné ventily a zmiešavanie. Teploty sú orientačné a závisia od domu, zariadenia a počasia.</p>
     </div>
+    </div>
+    </section>
 
-    <p class="mt-8">
-      <a href={withBase("/energeticky-certifikat/")} class="inline-flex min-h-12 items-center rounded-full bg-energy px-6 font-semibold text-background no-underline">Energetika a cenová ponuka</a>
-    </p>
+    <CtaBand
+      tone="energetika"
+      title="Energetika a cenová ponuka"
+      text="Certifikát, PEH aj prepočet, koľko spáli váš dom"
+      ctas={[{ label: "Prejsť na energetiku", href: "/energeticky-certifikat/", primary: true }]}
+    />
   </main>
   <SiteFooter />
 </BaseLayout>
@@ -200,12 +209,12 @@ const intro = "Za 30 sekúnd uvidíte, kam tečie teplá a vratná voda pri kúr
 
 <style>
   .story { --hot: #ff5a36; --warm: #ff8a3d; --cold: #3d9bff; --idle: #4a525c; display: grid; gap: 0.75rem; }
-  .stage { overflow: hidden; border: 1px solid #2e343b; border-radius: 20px; background: radial-gradient(120% 80% at 50% 0, #232a33, #17191d); }
+  .stage { overflow: hidden; border: 1px solid #2e343b; border-radius: var(--radius-xl); background: radial-gradient(120% 80% at 50% 0, #232a33, #17191d); }
   svg { display: block; width: 100%; height: auto; }
-  text { fill: #f3f4f5; font-family: inherit; font-size: 11px; font-weight: 600; }
-  .small { fill: #a7aeb6; font-size: 9.5px; font-weight: 500; }
+  text { fill: #f3f4f5; font-family: inherit; }
+  .small { fill: #a7aeb6; }
   .temp rect { fill: #0f1114; stroke-width: 1.5; }
-  .temp text { font-size: 12px; font-weight: 700; text-anchor: middle; }
+  .temp text { text-anchor: middle; }
   .t-hot rect { stroke: var(--hot); }
   .t-warm rect { stroke: var(--warm); }
   .t-cold rect { stroke: var(--cold); }
@@ -222,13 +231,13 @@ const intro = "Za 30 sekúnd uvidíte, kam tečie teplá a vratná voda pri kúr
   .p2 { opacity: 0; animation: phase-two 30s linear infinite; }
   .captions { display: grid; }
   .captions p { grid-area: 1 / 1; color: var(--color-muted); line-height: 1.6; }
-  .captions b { display: block; color: var(--color-foreground); font-size: 1.05rem; }
+  .captions b { display: block; color: var(--color-foreground); }
   .bar { height: 5px; overflow: hidden; border-radius: 99px; background: var(--color-border); }
   .bar i { display: block; height: 100%; background: var(--color-energy); transform-origin: left; animation: story-bar 30s linear infinite; }
-  .legend { display: flex; flex-wrap: wrap; gap: 0.75rem; color: var(--color-muted); font-size: 0.8rem; }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.75rem; color: var(--color-muted); }
   .legend span::before { content: ""; display: inline-block; width: 18px; height: 5px; margin-right: 6px; border-radius: 9px; background: var(--c); vertical-align: middle; }
-  .pause { min-height: 3rem; cursor: pointer; border: 2px solid var(--color-energy); border-radius: 99px; background: none; color: var(--color-foreground); font: inherit; font-weight: 700; }
-  .note { color: var(--color-muted); font-size: 0.8rem; line-height: 1.6; }
+  .pause { min-height: 3rem; cursor: pointer; border: 2px solid var(--color-energy); border-radius: 99px; background: none; color: var(--color-foreground); font-family: inherit; font-weight: 600; }
+  .note { color: var(--color-muted); }
   .paused *, .paused *::before { animation-play-state: paused !important; }
 
   @keyframes flow { to { stroke-dashoffset: -16; } }

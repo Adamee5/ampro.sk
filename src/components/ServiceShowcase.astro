@@ -1,14 +1,15 @@
 ---
 /**
- * What a visitor should know before asking for a price, shown above the
- * calculator on the Projekcia and Energetika pages: illustrations, what they
- * get, steps with times, and the short questionnaire for the undecided.
- * Texts come from the existing CMS data; the drawings are placeholders until
- * real samples arrive.
+ * What a visitor should know before asking for a price, on the Projekcia and
+ * Energetika pages – as bands (sections) in the page rhythm: samples, what
+ * they get, extra services (energetika), steps with times. Texts come from
+ * the CMS data; the drawings are placeholders until real samples arrive.
  */
 import { site } from "@/data/site";
 import { withBase } from "@/lib/navigation";
+import Icon from "./ui/Icon.astro";
 import Illustration from "./Illustration.astro";
+import SectionIntro from "./SectionIntro.astro";
 
 export interface Props {
   kind: "projekcia" | "energetika";
@@ -17,15 +18,17 @@ export interface Props {
 const { kind } = Astro.props;
 const { project, ecb } = site.pricing;
 const energy = kind === "energetika";
+const tone = energy ? "energetika" : "projekcia";
 
 const samples = energy
-  ? [{ type: "label", title: "Energetický štítok", text: "Trieda budovy od A0 po G" }] as const
+  ? ([{ type: "label", title: "Energetický štítok", text: "Trieda budovy od A0 po G" }] as const)
   : ([
       { type: "plan", title: "Pôdorys", text: "Rozloženie miestností" },
       { type: "elevation", title: "Pohľad", text: "Ako bude dom vyzerať spredu" },
       { type: "visual", title: "Vizualizácia", text: "Dom v priestore" },
     ] as const);
 
+const stageIcons = ["squares-2x2", "document-text", "home-modern", "clipboard-document-list", "cube", "map"];
 const included = energy
   ? [
       { title: "Na čo certifikát slúži", text: ecb.purposes.map((purpose) => purpose.label).join(" · ") },
@@ -33,13 +36,22 @@ const included = energy
       { title: "Podklady", text: "Projektová dokumentácia, ak ju máte. Ak nie, dom zameriame." },
       { title: "Odborná spôsobilosť", text: `${site.credentials.osoText}, ${site.credentials.oso}. Na vykurovaní a príprave teplej vody spolupracujeme s ďalšími odborne spôsobilými osobami.` },
     ]
-  : [
-      ...project.stages.map((stage) => ({ title: stage.label, text: stage.text })),
-      {
-        title: "Kto projektuje",
-        text: "Jednoduché stavby (napríklad domy do troch bytov, do 300 m² zastavanej plochy a dvoch nadzemných podlaží) navrhujeme sami. Na ostatných spolupracujeme s autorizovanými projektantmi.",
-      },
-    ];
+  : project.stages.map((stage) => ({ title: stage.label, text: stage.text }));
+
+const extras = [
+  {
+    icon: "document-text",
+    title: "Pasport stavby",
+    text: "Zameriame a zakreslíme skutočný stav stavby, keď pôvodná dokumentácia chýba alebo nesedí.",
+    points: ["pri predaji alebo kúpe domu", "pred rekonštrukciou", "keď ho žiada úrad"],
+  },
+  {
+    icon: "camera",
+    title: "Termosnímky dronom",
+    text: "Termokamera z dronu ukáže, kade z domu uniká teplo – aj tam, kam sa z rebríka nedostanete.",
+    points: ["strecha a fasáda: tepelné mosty a chyby zateplenia", "kontrola fotovoltických panelov", "najlepšie v chladnom období, bez slnka, dažďa a silného vetra"],
+  },
+] as const;
 
 const steps = energy
   ? [
@@ -50,124 +62,94 @@ const steps = energy
   : site.home.process.steps;
 ---
 
-<div class="showcase mt-8">
-  <section id="ukazky" data-section="Ako to vyzerá" class="mt-10" aria-labelledby="samples-title">
-    <h2 id="samples-title" class="text-2xl text-foreground sm:text-3xl">Ako to vyzerá</h2>
-    <ul class:list={["mt-4 grid list-none gap-4 p-0", energy ? "max-w-xl" : "sm:grid-cols-3"]}>
-      {
-        samples.map((sample) => (
-          <li class="overflow-hidden rounded-2xl border border-border bg-surface">
-            <Illustration type={sample.type} />
-            <p class="px-4 py-3">
-              <strong class="block text-foreground">{sample.title}</strong>
-              <span class="text-sm text-muted">{sample.text}</span>
-            </p>
+{energy && (
+  <section class="band" data-section="Pasport a termosnímky" aria-labelledby="extra-title">
+    <div class="container-page">
+      <SectionIntro tone={tone} eyebrow="Služby navyše" title="Pasport a termosnímky" headingId="extra-title" />
+      <ul class="m-0 grid list-none gap-4 p-0 md:grid-cols-2">
+        {extras.map((service) => (
+          <li data-tone={tone} class="flex flex-col gap-3.5 rounded-xl border border-(--tone-line) bg-(--tone-deep) p-5 lg:p-7">
+            <span class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-foreground/8 text-(--tone)">
+              <Icon name={service.icon} class="h-6 w-6" />
+            </span>
+            <h3>{service.title}</h3>
+            <p class="text-muted">{service.text}</p>
+            <ul class="m-0 flex list-none flex-col gap-2 p-0 text-small">
+              {service.points.map((point) => (
+                <li class="flex gap-2.5"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-(--tone)" aria-hidden="true" />{point}</li>
+              ))}
+            </ul>
+            <a href={withBase("/kontakt/#dopyt")} class="mt-auto inline-flex min-h-12 items-center gap-2 self-start rounded-full border border-(--tone) px-5 font-semibold text-(--tone) no-underline hover:bg-(--tone)/10">
+              Dopytovať<span class="sr-only"> – {service.title}</span>
+              <Icon name="arrow-right" variant="mini" class="h-4 w-4" />
+            </a>
           </li>
-        ))
-      }
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<section class="band" data-section={energy ? "Čo treba vedieť" : "Čo dostanete"} aria-labelledby="included-title">
+  <div class="container-page">
+    <SectionIntro tone={tone} eyebrow={energy ? "Čo treba vedieť" : "Čo dostanete"} title={energy ? "Certifikát v kocke" : "Stupne dokumentácie"} headingId="included-title" />
+    <ul class:list={["m-0 grid list-none gap-4 p-0 sm:grid-cols-2", !energy && "lg:grid-cols-4"]}>
+      {included.map((item, index) => (
+        <li data-tone={tone} class:list={["flex flex-col gap-3 rounded-xl border p-5 lg:p-7", energy ? "border-border bg-surface" : "border-(--tone-line) bg-(--tone-deep)"]}>
+          {!energy && (
+            <span class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-foreground/8 text-(--tone)">
+              <Icon name={stageIcons[index] ?? "document-text"} class="h-6 w-6" />
+            </span>
+          )}
+          <h3>{item.title}</h3>
+          <p class="text-muted">{item.text}</p>
+        </li>
+      ))}
     </ul>
-    <p class="mt-2 text-sm text-muted">Ilustračné nákresy, nie skutočný projekt.</p>
-  </section>
-
-  <section data-section={energy ? "Čo treba vedieť" : "Čo dostanete"} class="mt-10" aria-labelledby="included-title">
-    <h2 id="included-title" class="text-2xl text-foreground sm:text-3xl">{energy ? "Čo treba vedieť" : "Čo môžete dostať"}</h2>
-    <ul class="mt-4 grid list-none gap-3 p-0 sm:grid-cols-2">
-      {
-        included.map((item) => (
-          <li class="rounded-xl border border-border bg-surface p-4">
-            <strong class="block text-foreground">{item.title}</strong>
-            <span class="text-sm leading-6 text-muted">{item.text}</span>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-
-  <section data-section="Postup a termíny" class="mt-10" aria-labelledby="steps-title">
-    <h2 id="steps-title" class="text-2xl text-foreground sm:text-3xl">Postup a termíny</h2>
-    <ol class="mt-4 list-none space-y-2 p-0">
-      {
-        steps.map((step, index) => (
-          <li>
-            <details class="showcase__step" name="postup" open={index === 0}>
-              <summary>
-                <span class:list={["showcase__number", energy && "showcase__number--energy"]}>{index + 1}</span>
-                <span class="min-w-0 flex-1">
-                  <strong class="block text-foreground">{step.title}</strong>
-                  <span class="text-sm text-muted">{step.time}</span>
-                </span>
-                <span class="showcase__plus" aria-hidden="true">+</span>
-              </summary>
-              <p class="px-4 pb-4 leading-7 text-muted">{step.text}</p>
-            </details>
-          </li>
-        ))
-      }
-    </ol>
-  </section>
-
-  {energy && (
-    <a href={withBase("/ako-funguje-tepelne-cerpadlo/")} class="mt-6 block rounded-2xl border-2 border-energy bg-surface p-5 no-underline">
-      <strong class="block text-lg text-foreground">Ako funguje tepelné čerpadlo?</strong>
-      <span class="text-muted">30-sekundová animácia: teplá a vratná voda, ventil, nádoby a teploty →</span>
-    </a>
-  )}
-
-  <a href={withBase("/sprievodca/")} class="mt-6 block rounded-2xl border border-border bg-surface p-5 no-underline">
-    <strong class="block text-lg text-foreground">Neviete, čo potrebujete?</strong>
-    <span class="text-muted">Odpovedzte na pár krátkych otázok a poradíme →</span>
-  </a>
-
-  <div id="cena" data-section="Cena" class="mt-12">
-    <h2 class="text-2xl text-foreground sm:text-3xl">{energy ? "Cenová ponuka – certifikát" : "Cenová ponuka – projekt domu"}</h2>
+    {!energy && (
+      <div class="mt-4 grid items-center gap-5 rounded-2xl border border-border bg-surface p-5 sm:grid-cols-[auto_minmax(0,1fr)] lg:p-7">
+        <span class="inline-flex h-14 w-14 items-center justify-center rounded-full bg-foreground/8 text-foreground">
+          <Icon name="shield-check" class="h-7 w-7" />
+        </span>
+        <div class="flex flex-col gap-1.5">
+          <h3>Kto projektuje</h3>
+          <p class="text-muted">Jednoduché stavby (napríklad domy do troch bytov, do 300 m² zastavanej plochy a dvoch nadzemných podlaží) navrhujeme sami. Na ostatných spolupracujeme s autorizovanými projektantmi.</p>
+        </div>
+      </div>
+    )}
   </div>
-</div>
+</section>
 
-<style>
-  .showcase__step {
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
-  }
+<section id="ukazky" class="band" data-section={energy ? "Ukážka" : "Ako to vyzerá"} aria-labelledby="samples-title">
+  <div class="container-page">
+    <SectionIntro tone={tone} eyebrow={energy ? "Ukážka" : "Ukážky"} title={energy ? "Energetický štítok" : "Ako to vyzerá"} headingId="samples-title" />
+    <ul class:list={["m-0 grid list-none gap-4 p-0", energy ? "max-w-[32.5rem]" : "sm:grid-cols-3"]}>
+      {samples.map((sample) => (
+        <li class="overflow-hidden rounded-xl border border-border bg-surface">
+          <Illustration type={sample.type} />
+          <p class="flex flex-col px-5 py-4">
+            <strong class="font-heading text-h3">{sample.title}</strong>
+            <span class="text-small text-muted">{sample.text}</span>
+          </p>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-3.5 text-micro text-subtle">{energy ? "Ilustračný nákres" : "Ilustračné nákresy, nie skutočný projekt"}</p>
+  </div>
+</section>
 
-  .showcase__step summary {
-    display: flex;
-    min-height: 3.75rem;
-    align-items: center;
-    gap: 0.875rem;
-    padding: 0.625rem 1rem;
-    list-style: none;
-    cursor: pointer;
-  }
-
-  .showcase__step summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .showcase__number {
-    display: inline-flex;
-    width: 2rem;
-    height: 2rem;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    border: 2px solid var(--color-primary);
-    border-radius: 50%;
-    color: var(--color-primary);
-    font-weight: 700;
-  }
-
-  .showcase__number--energy {
-    border-color: var(--color-energy);
-    color: var(--color-energy);
-  }
-
-  .showcase__plus {
-    color: var(--color-muted);
-    font-size: 1.5rem;
-  }
-
-  .showcase__step[open] .showcase__plus {
-    rotate: 45deg;
-  }
-</style>
+<section class="band" data-section="Postup a termíny" aria-labelledby="steps-title">
+  <div class="container-page">
+    <SectionIntro tone={tone} eyebrow="Postup" title="Postup a termíny" headingId="steps-title" />
+    <ol class:list={["m-0 grid list-none gap-4 p-0 sm:grid-cols-2", energy ? "lg:grid-cols-3" : "lg:grid-cols-5"]}>
+      {steps.map((step, index) => (
+        <li data-tone={tone} class="flex flex-col gap-2 rounded-xl border border-border bg-surface p-6">
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-(--tone) font-bold text-(--on-tone)">{index + 1}</span>
+          <strong class="mt-1.5 font-heading text-h3">{step.title}</strong>
+          <span class="text-small font-semibold text-(--tone)">{step.time}</span>
+          <span class="text-small text-muted">{step.text}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

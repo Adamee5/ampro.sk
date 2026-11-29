@@ -2,10 +2,10 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
+import PageHero from "@/components/PageHero.astro";
 import SectionIntro from "@/components/SectionIntro.astro";
 import InquiryForm from "@/components/InquiryForm.astro";
 import Icon from "@/components/ui/Icon.astro";
-import ResponsiveImage from "@/components/ui/ResponsiveImage.astro";
 import { site } from "@/data/site";
 
 const page = site.b2b;
@@ -22,43 +22,58 @@ const page = site.b2b;
   ]}
 >
   <SiteHeader pathname={Astro.url.pathname} />
-  <main id="main" class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-    <div class="grid items-center gap-8 lg:grid-cols-[1.3fr_1fr]">
-      <SectionIntro level={1} eyebrow={page.eyebrow} title={page.title} text={page.text} />
-      {page.image && <ResponsiveImage src={page.image} alt={page.imageAlt} width={800} height={600} max={1200} sizes="(min-width: 1024px) 40vw, 100vw" class="w-full rounded-2xl object-cover" />}
-    </div>
+  <main id="main">
+    <PageHero
+      tone="projekcia"
+      icon="wrench-screwdriver"
+      eyebrow={page.eyebrow}
+      title={page.title}
+      text={page.text}
+      ctas={[{ label: "Poslať zákazku", href: "#dopyt", primary: true }]}
+      image={page.image}
+      imageAlt={page.imageAlt}
+    />
 
-    <!-- Not links: no hover effect, so nothing suggests a click. -->
-    <ul data-section="Služby" class="mt-10 grid list-none gap-6 sm:mt-12 sm:grid-cols-2">
-      {
-        page.services.map((service, index) => (
-          <li class="flex h-full flex-col rounded-2xl border border-border bg-surface p-7" data-reveal style={`--reveal-i: ${index}`}>
-            <span class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <Icon name={service.icon} class="h-6 w-6" />
-            </span>
-            <h2 class="mt-5 text-xl text-foreground">{service.title}</h2>
-            <p class="mt-3 leading-7 text-muted">{service.text}</p>
-          </li>
-        ))
-      }
-    </ul>
+    <section class="band" data-section="Služby" aria-labelledby="b2b-title">
+      <div class="container-page">
+        <SectionIntro tone="projekcia" eyebrow="Čo pripravíme" title="Výstupy z jedného modelu" headingId="b2b-title" />
+        <!-- Not links: no hover effect, so nothing suggests a click. -->
+        <ul class="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
+          {
+            page.services.map((service, index) => (
+              <li data-tone="projekcia" class="flex flex-col gap-3.5 rounded-xl border border-(--tone-line) bg-(--tone-deep) p-5 lg:p-7" data-reveal style={`--reveal-i: ${index}`}>
+                <span class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-foreground/8 text-(--tone)">
+                  <Icon name={service.icon} class="h-6 w-6" />
+                </span>
+                <h3>{service.title}</h3>
+                <p class="text-muted">{service.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="mt-4 grid items-center gap-5 rounded-2xl border border-border bg-surface p-5 sm:p-7 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
+          <span class="inline-flex h-14 w-14 items-center justify-center rounded-full bg-foreground/8 text-primary">
+            <Icon name="document-text" class="h-7 w-7" />
+          </span>
+          <div class="flex flex-col gap-1.5">
+            <h3>Každá zákazka je iná</h3>
+            <p class="text-muted">{page.pricingText}</p>
+          </div>
+          <a href="#dopyt" class="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-5 font-semibold text-on-primary no-underline hover:bg-primary-hover">Poslať zákazku</a>
+        </div>
+      </div>
+    </section>
 
-    <p class="mt-8 flex max-w-3xl gap-3 rounded-xl border border-border bg-background p-5 leading-7 text-muted">
-      <Icon name="document-text" class="mt-1 h-5 w-5 shrink-0 text-primary" />
-      {page.pricingText}
-    </p>
-
-    <div class="mx-auto mt-14 max-w-3xl sm:mt-20">
-      <InquiryForm
-        title={page.formTitle}
-        help="Popíšte zákazku, termín a formát výstupu. Priložte výkresy alebo model (DWG, DXF, IFC, PDF, ZIP – spolu do 25 MB)."
-        topic="Výkresy pre výrobu / BIM (firmy)"
-        fixedTopic
-        back="/pre-firmy/"
-        submitLabel="Odoslať dopyt"
-        messagePlaceholder="Firma, typ zákazky (kladačské výkresy, CNC, nárezové plány, model), rozsah, termín, požadovaný formát…"
-      />
-    </div>
+    <InquiryForm
+      tone="projekcia"
+      title={page.formTitle}
+      help="Popíšte zákazku, termín a formát výstupu. Priložte výkresy alebo model (DWG, DXF, IFC, PDF, ZIP – spolu do 25 MB)."
+      topic="Výkresy pre výrobu / BIM (firmy)"
+      fixedTopic
+      back="/pre-firmy/"
+      submitLabel="Odoslať dopyt"
+      messagePlaceholder="Firma, typ zákazky (kladačské výkresy, CNC, nárezové plány, model), rozsah, termín, požadovaný formát…"
+    />
   </main>
   <SiteFooter />
 </BaseLayout>

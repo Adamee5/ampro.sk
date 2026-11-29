@@ -1,13 +1,24 @@
+/* Global behaviour and layout patterns. No colours or font sizes here –
+   those live only in tailwind.source.css (the design-system tokens). */
+
 @layer base {
   :root {
-    /* Fixed header height: the header uses it, anchors clear it and the
-       mobile menu panel starts exactly below it. */
-    --header-height: 4.625rem;
+    /* Header height: anchors clear it, the sheet starts below it. */
+    --header-height: 5.25rem;
+    color-scheme: dark;
+  }
+
+  @media (width >= 64rem) {
+    :root {
+      --header-height: 5.75rem;
+    }
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
   }
 
   html {
-    /* Every in-page jump (#faq, #project, "Více") lands below the sticky
-       header with breathing room, eyebrow included – no per-element margins. */
     scroll-padding-block-start: calc(var(--header-height) + 1rem);
     background: var(--color-background);
     color: var(--color-foreground);
@@ -18,41 +29,11 @@
 
   body {
     min-height: 100vh;
-    background:
-      radial-gradient(
-        circle at top,
-        color-mix(in oklch, var(--color-accent) 12%, transparent),
-        transparent 28%
-      ),
-      var(--color-background);
-  }
-
-  [data-theme="dark"] body {
-    background:
-      radial-gradient(
-        circle at top,
-        color-mix(in oklch, var(--color-accent) 14%, transparent),
-        transparent 24%
-      ),
-      radial-gradient(
-        circle at bottom left,
-        color-mix(in oklch, var(--color-white) 4%, transparent),
-        transparent 22%
-      ),
-      var(--color-background);
+    background: var(--color-background);
   }
 
   body[data-scroll-lock] {
     overflow: hidden;
-  }
-
-  /* Heading face (a token, so a new brand swaps it in one place). */
-  h1,
-  h2,
-  h3 {
-    font-family: var(--font-heading);
-    font-weight: 600;
-    letter-spacing: var(--tracking-tight);
   }
 
   a,
@@ -66,7 +47,7 @@
   }
 
   ::selection {
-    background: color-mix(in oklch, var(--color-primary) 22%, transparent);
+    background: color-mix(in oklch, var(--color-primary) 30%, transparent);
   }
 
   iframe {
@@ -108,16 +89,31 @@
   }
 }
 
+/* Bands – the page rhythm. Every top-level <section class="band"> in <main>
+   gets the same vertical padding; every second one the alternate surface, so
+   sections read as separate blocks without lines. The page hero is not a
+   band, so the first band is always on the page background. */
+.band {
+  padding-block: 3.5rem;
+}
+
+.band:nth-child(even of .band) {
+  background: var(--color-surface-alt);
+}
+
+@media (width >= 64rem) {
+  .band {
+    padding-block: 5.5rem;
+  }
+}
+
 /* Scroll reveal – CSS-first, scroll-driven (no JS, no IntersectionObserver).
    - The animation runs while the element *enters* the viewport and finishes
      at 40 % of its entry, so content at the very end of a page always ends
-     fully visible (a `cover` range could leave it half-faded).
-   - `--reveal-i` staggers siblings in a grid: each item's range starts a bit
-     later (set inline: style="--reveal-i: 2").
+     fully visible.
+   - `--reveal-i` staggers siblings in a grid (style="--reveal-i: 2").
    - `data-reveal="fade"` = opacity only (for large blocks and images).
-   - Baseline: without support or with reduced motion everything is simply
-     visible; transforms use `transform`, so Tailwind hover `translate` still
-     works on revealed cards. */
+   - Without support or with reduced motion everything is simply visible. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     [data-reveal] {
@@ -155,19 +151,139 @@
 }
 
 @layer components {
+  /* Calculator pattern (Projekcia, Energetika, Sprievodca, Koľko spáli):
+     a fieldset card per question, choice tiles, and the summary panel – all
+     coloured by the nearest data-tone. Sizes come from utility classes. */
+  .calc-group {
+    margin: 0;
+    min-inline-size: 0;
+    padding: 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+  }
+
+  .calc-legend {
+    display: flex;
+    float: left;
+    width: 100%;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.875rem;
+    color: var(--color-foreground);
+  }
+
+  .calc-legend + * {
+    clear: both;
+  }
+
+  .calc-step {
+    display: inline-flex;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--tone-deep);
+    color: var(--tone);
+    font-family: var(--font-sans);
+    font-weight: 700;
+  }
+
+  .calc-options {
+    display: grid;
+    gap: 0.625rem;
+  }
+
+  .choice {
+    position: relative;
+    display: flex;
+    min-height: 4rem;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 1rem;
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-background);
+    color: var(--color-foreground);
+    cursor: pointer;
+    transition:
+      border-color var(--duration-fast) var(--ease-standard),
+      background-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .choice:hover {
+    border-color: var(--tone);
+  }
+
+  .choice:has(:checked) {
+    border-color: var(--tone);
+    background: var(--tone-deep);
+  }
+
+  .choice:has(:focus-visible) {
+    outline: 2px solid var(--tone);
+    outline-offset: 2px;
+  }
+
+  .choice input {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    accent-color: var(--tone);
+  }
+
+  .choice input:focus-visible {
+    outline: none;
+  }
+
+  .calc-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.625rem;
+    border: 1px solid var(--tone-line);
+    border-radius: var(--radius-2xl);
+    background: var(--tone-deep);
+  }
+
+  .calc-summary-cta {
+    display: flex;
+    min-height: 3.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding: 0 1.25rem;
+    border-radius: 999px;
+    background: var(--tone);
+    color: var(--on-tone);
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .calc-summary-cta:hover {
+    background: var(--tone-hover);
+  }
+
+  @media (width >= 64rem) {
+    .calc-group {
+      padding: 1.75rem;
+    }
+  }
+
   .shadow-soft {
     box-shadow: var(--shadow-soft);
   }
 
-  /* Glass surface — frosted-blur panel used on hover states,
-     headers, and overlays. Tokenized so themes inherit.
-     Backdrop-filter lives on ::before so the host element does not
-     create a containing block for fixed-position descendants
-     (Chrome treats elements with backdrop-filter as CB ancestors). */
+  /* Glass surface: blur on ::before so the host does not become a
+     containing block for fixed-position descendants. */
   .glass {
     position: relative;
     isolation: isolate;
-    background: color-mix(in oklch, var(--color-background) 70%, transparent);
+    background: color-mix(in oklch, var(--color-surface) 82%, transparent);
     border: 1px solid var(--color-border);
   }
 
@@ -181,31 +297,4 @@
     -webkit-backdrop-filter: blur(16px) saturate(160%);
     pointer-events: none;
   }
-
-  [data-theme="dark"] .glass {
-    background: color-mix(in oklch, var(--color-ink) 60%, transparent);
-  }
-
-  .glass-strong {
-    position: relative;
-    isolation: isolate;
-    background: color-mix(in oklch, var(--color-background) 86%, transparent);
-    border: 1px solid var(--color-border-strong);
-  }
-
-  .glass-strong::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    pointer-events: none;
-  }
-
-  [data-theme="dark"] .glass-strong {
-    background: color-mix(in oklch, var(--color-ink-deep) 80%, transparent);
-  }
-
 }

@@ -1,0 +1,53 @@
+---
+/**
+ * Last band of a subpage (design system: "CTA pás"): heading, one line and
+ * one or two buttons. Defaults: the general "Máte otázku?" with inquiry and
+ * meeting.
+ */
+import Icon from "@/components/ui/Icon.astro";
+import { site } from "@/data/site";
+import { withBase, type Tone } from "@/lib/navigation";
+
+export interface Props {
+  title?: string;
+  text?: string;
+  tone?: Tone;
+  ctas?: Array<{ label: string; href: string; primary?: boolean }>;
+}
+
+const phone = site.company.contacts[0]?.phone ?? "";
+const {
+  title = "Máte otázku?",
+  text = `Zavolajte na ${phone} alebo nám napíšte – odpovieme do 24 hodín v pracovné dni`,
+  tone = "neutral",
+  ctas = [
+    { label: "Nezáväzný dopyt", href: "/kontakt/#dopyt", primary: true },
+    { label: "Dohodnúť stretnutie", href: "/stretnutie/" },
+  ],
+} = Astro.props;
+---
+
+<section data-section={title} class="band" aria-labelledby="cta-band-title">
+  <div class="container-page">
+    <div data-tone={tone} class="grid items-center gap-6 rounded-3xl border border-border bg-surface p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:p-12">
+      <div class="flex flex-col gap-2.5">
+        <h2 id="cta-band-title">{title}</h2>
+        <p class="text-muted">{text}</p>
+      </div>
+      <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        {ctas.map((cta) => (
+          <a
+            href={withBase(cta.href)}
+            class:list={[
+              "inline-flex min-h-13 items-center justify-center gap-2.5 rounded-full px-6 font-semibold no-underline",
+              cta.primary ? "bg-(--tone) text-(--on-tone) hover:bg-(--tone-hover)" : "border border-border-strong text-foreground hover:border-foreground",
+            ]}
+          >
+            {cta.label}
+            {cta.primary && <Icon name="arrow-right" variant="mini" class="h-5 w-5" />}
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

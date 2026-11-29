@@ -1,29 +1,27 @@
 ---
-/** Firms in the same building, linked under its photo. Add the next one as a line here (url optional). */
+/** Firms in the same building. Add the next one as a line here (url optional). AMpro gets the Projekcia dot. */
 const neighbours = [
-  { name: "AMpro", about: "projekcia a energetika" },
+  { name: "AMpro", about: "projekcia a energetika", own: true },
   { name: "Lanema", about: "reštaurácia", url: "https://www.lanema.sk/" },
   { name: "AL-STAV", about: "hliníkové konštrukcie", url: "https://alstav.sk/" },
   { name: "FitZone – Rebels Žilina", about: "fitness" },
 ];
 ---
 
-<span class="block">
-  V budove nájdete:
-  <span class="mt-1 flex flex-wrap items-center gap-x-5">
-    {neighbours.map((firm) =>
-      firm.url ? (
-        <a href={firm.url} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1 underline underline-offset-4">
-          <strong>{firm.name}</strong>{" "}
-          <span>– {firm.about}</span>
-          <span class="sr-only"> (otvorí sa v novom okne)</span>
-        </a>
-      ) : (
-        <span class="inline-flex min-h-8 items-center gap-1">
-          <strong>{firm.name}</strong>{" "}
-          <span>– {firm.about}</span>
-        </span>
-      ),
-    )}
-  </span>
-</span>
+<ul class="m-0 flex list-none flex-col gap-1 p-0 text-small" aria-label="V budove nájdete">
+  {
+    neighbours.map((firm) => (
+      <li class="flex min-h-8 flex-wrap items-center gap-x-2.5">
+        <span class:list={["h-2 w-2 shrink-0 rounded-full", firm.own ? "bg-primary" : "bg-subtle"]} aria-hidden="true" />
+        {firm.url ? (
+          <a href={firm.url} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1 font-semibold text-foreground underline underline-offset-4">
+            {firm.name} ↗<span class="sr-only"> (otvorí sa v novom okne)</span>
+          </a>
+        ) : (
+          <strong class="font-semibold text-foreground">{firm.name}</strong>
+        )}
+        <span class="text-muted">{firm.about}</span>
+      </li>
+    ))
+  }
+</ul>

@@ -13,11 +13,11 @@
 import { withBase } from "@/lib/navigation";
 
 const button =
-  "inline-flex min-h-11 min-w-12 cursor-pointer items-center justify-center rounded-full border border-border-strong bg-surface px-3 text-sm font-semibold text-foreground transition-colors duration-fast ease-standard hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+  "inline-flex min-h-11 min-w-12 cursor-pointer items-center justify-center rounded-full border border-border-strong bg-surface px-3 text-small font-semibold text-foreground transition-colors duration-fast ease-standard hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 ---
 
 <section class="cookie-bar border-border bg-surface-elevated text-foreground shadow-lifted" aria-label="Súhlas s cookies">
-  <p class="min-w-0 flex-1 text-xs leading-snug text-muted">
+  <p class="min-w-0 flex-1 text-micro text-muted">
     Meranie návštevnosti (Google)? Len s vaším súhlasom.{" "}
     <a href={withBase("/ochrana-osobnych-udajov/")} class="text-foreground underline underline-offset-2">Viac</a>
   </p>
@@ -25,7 +25,7 @@ const button =
   <button type="button" data-consent-choice="granted" class={button} aria-label="Áno, merať návštevnosť">Áno</button>
 </section>
 
-<p class="welcome" role="status" data-welcome-text></p>
+<p class="welcome font-heading text-h3" role="status" data-welcome-text></p>
 
 <style>
   .cookie-bar {
@@ -53,9 +53,8 @@ const button =
     align-items: center;
     justify-content: center;
     padding: calc(0.4rem + env(safe-area-inset-top)) 1rem 0.4rem;
-    background: linear-gradient(100deg, #89bef2, #70c6a3);
-    color: #0d1014;
-    font-size: 1.125rem;
+    background: linear-gradient(100deg, var(--color-accent), var(--color-energy-accent));
+    color: var(--color-ink);
     font-weight: 700;
     text-align: center;
     pointer-events: none;

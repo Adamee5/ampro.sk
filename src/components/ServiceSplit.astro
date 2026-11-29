@@ -1,0 +1,76 @@
+---
+/**
+ * Home: "polovica na polovicu" – blue Projekcia and green Energetika side by
+ * side (stacked on phones). The whole half is the link to its calculator, so
+ * it may react to hover: the tinted panel darkens. Texts: CMS → Úvod →
+ * Projekcia a energetika; starting prices come from the price list (Cenník)
+ * with the same defaults as the calculators.
+ */
+import Icon from "@/components/ui/Icon.astro";
+import { site, formatEuro } from "@/data/site";
+import { withBase } from "@/lib/navigation";
+
+const { split } = site.home;
+const { project, ecb } = site.pricing;
+const stages = project.stages.filter((stage) => ["zamer", "projekt"].includes(stage.id));
+const items = project.groups.flatMap((group) => group.items).filter((item) => ["elektro", "zti", "uk", "peh"].includes(item.id));
+const projectFrom = formatEuro(Math.round((stages.reduce((sum, stage) => sum + stage.priceSmall, 0) + items.reduce((sum, item) => sum + item.price, 0)) / 50) * 50);
+const houseFrom = formatEuro(ecb.buildings.find((building) => building.id === "rd")!.price);
+
+const halves = [
+  { ...split.projekcia, tone: "projekcia", icon: "home-modern", price: `Rodinný dom do 150 m² orientačne od ${projectFrom}`, extra: { label: "Prerábate dom?", href: "/konfigurator/?typ=rekonstrukcia#cena", tone: "projekcia" } },
+  { ...split.energetika, tone: "energetika", icon: "bolt", price: `Certifikát pre rodinný dom od ${houseFrom}`, extra: { label: "Koľko spáli váš dom?", href: "/energeticky-certifikat/#burn-title", tone: "burn" } },
+] as const;
+---
+
+<section id="sluzby" data-section="Projekcia a energetika" class="container-page pt-4 lg:pt-6" aria-label="Projekcia a energetika">
+  <div class="grid gap-4 md:grid-cols-2">
+    {
+      halves.map((half) => (
+        <article data-tone={half.tone} class="half relative flex min-h-[21rem] flex-col justify-between gap-7 rounded-3xl border border-(--tone-line) bg-(--tone-deep) p-6 sm:p-8 md:min-h-[30rem] lg:min-h-[32.5rem] lg:p-12">
+          <p class="eyebrow flex items-center gap-3 text-(--tone)">
+            <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-(--tone)/15">
+              <Icon name={half.icon} class="h-6 w-6" />
+            </span>
+            {half.eyebrow}
+          </p>
+          <div class="flex flex-col items-start gap-3.5">
+            <h2>{half.title}</h2>
+            <p class="max-w-[46ch] text-muted">{half.text}</p>
+            <p class="text-small font-semibold text-foreground">{half.price}</p>
+            <a href={withBase(half.href)} class="half__go mt-2 inline-flex min-h-13 items-center gap-2.5 rounded-full bg-(--tone) px-6 font-semibold text-(--on-tone) no-underline">
+              {half.cta}
+              <Icon name="arrow-right" variant="mini" class="h-5 w-5" />
+            </a>
+            <a href={withBase(half.extra.href)} data-tone={half.extra.tone} class="relative z-10 inline-flex min-h-11 items-center font-semibold text-(--tone) underline underline-offset-4">
+              {half.extra.label} →
+            </a>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .half {
+    transition: background-color var(--duration-standard) var(--ease-standard);
+  }
+
+  /* The main button covers the whole half: one big target, hover darkens it. */
+  .half__go::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-3xl);
+  }
+
+  .half:has(.half__go:hover, .half__go:focus-visible) {
+    background: var(--tone-deep-hover);
+  }
+
+  .half__go:focus-visible {
+    outline: 3px solid var(--tone);
+    outline-offset: 3px;
+  }
+</style>

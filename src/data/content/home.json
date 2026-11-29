@@ -9,19 +9,47 @@
     ]
   },
   "hero": {
-    "eyebrow": "BIM · A0 · Žilina a celé Slovensko",
-    "title": "Váš dom v A0. Od prvej skice po certifikát.",
-    "text": "Navrhneme váš dom v BIM, prepočítame jeho energetiku a vybavíme certifikát ku kolaudácii. Projektant a energetik OSO č. 418 v jednej osobe – nemusíte hľadať nikoho ďalšieho.",
+    "eyebrow": "",
+    "title": "Projekcia a energetika na jednom mieste",
+    "text": "Navrhneme váš dom v triede A0 a vystavíme k nemu energetický certifikát – všetko u jedného projektanta",
     "image": "/gallery/web/hero",
     "imageAlt": "Moderný rodinný dom so sedlovou strechou a drevenými posuvnými žalúziami",
     "primaryCta": {
-      "label": "Projekcia",
-      "href": "/konfigurator/"
+      "label": "Zistiť viac",
+      "href": "#sluzby"
     },
     "secondaryCta": {
-      "label": "Energetika",
-      "href": "/energeticky-certifikat/"
+      "label": "Showroom",
+      "href": "#showroom"
     }
+  },
+  "split": {
+    "projekcia": {
+      "eyebrow": "Projekcia",
+      "title": "Dom od prvej skice po stavebné povolenie",
+      "text": "Štúdia, stavebný zámer, projekt stavby a profesie v BIM modeli. Cenu si spočítate sami, bez registrácie.",
+      "cta": "Spočítať cenu projektu",
+      "href": "/konfigurator/#cena"
+    },
+    "energetika": {
+      "eyebrow": "Energetika",
+      "title": "Certifikát, ktorý sedí na váš dom",
+      "text": "Energetický certifikát, PEH, pasport stavby aj termosnímky dronom. Vystavuje OSO č. 418.",
+      "cta": "Spočítať cenu certifikátu",
+      "href": "/energeticky-certifikat/#cena"
+    }
+  },
+  "seat": {
+    "eyebrow": "Sídlo firmy",
+    "title": "Žilinská cesta 582/57D, Lietavská Lúčka",
+    "text": "Stretnutia po dohode – vo štvrtok u nás, alebo u vás, na pozemku či online."
+  },
+  "showroom": {
+    "eyebrow": "Showroom",
+    "title": "Posuvné systémy a pergoly naživo",
+    "text": "Hliníkové posuvné steny na dvoch koľajniciach aj pergoly si vyskúšate priamo u nás.",
+    "image": "/gallery/web/sidlo-budova",
+    "note": "Ilustračná fotka – nahradíme fotkou zo showroomu"
   },
   "doors": {
     "eyebrow": "Kde ste práve teraz?",
@@ -145,7 +173,7 @@
   "faq": [
     {
       "question": "Koľko stojí projekt rodinného domu?",
-      "answer": "Záleží na stupni dokumentácie, ploche a profesiách. Projekt bungalovu do 150 m² na stavebný zámer a projekt stavby vrátane profesií a prípojok vychádza orientačne na 6 000 – 8 000 €. Presnejšiu sumu si vyklikáte v konfigurátore."
+      "answer": "Záleží na stupni dokumentácie, ploche a profesiách. Projekt rodinného domu do 150 m² (stavebný zámer a projekt stavby s elektroinštaláciou, zdravotechnikou, vykurovaním a PEH) vychádza orientačne od 5 650 €, rovnako ako v kalkulačke. Presnú sumu pre váš rozsah si vyklikáte v kalkulačke."
     },
     {
       "question": "Čo je trieda A0 a musí ju môj dom spĺňať?",
@@ -166,7 +194,7 @@
   ],
   "cta": {
     "eyebrow": "Ďalší krok",
-    "title": "Pozrite si orientačnú cenu, kým si dáte kávu.",
+    "title": "Pozrite si orientačnú cenu, kým si dáte kávu",
     "label": "Otvoriť konfigurátor",
     "href": "/konfigurator/"
   },

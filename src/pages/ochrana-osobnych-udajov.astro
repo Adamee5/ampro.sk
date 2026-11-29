@@ -7,7 +7,7 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
-import SectionIntro from "@/components/SectionIntro.astro";
+import PageHero from "@/components/PageHero.astro";
 import { site, telHref } from "@/data/site";
 
 const { company } = site;
@@ -26,12 +26,12 @@ const updated = "29. 11. 2026";
   ]}
 >
   <SiteHeader pathname={Astro.url.pathname} />
-  <main id="main" class="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16 lg:py-24">
-    <SectionIntro level={1} eyebrow="GDPR" title="Ochrana osobných údajov" text="Stručne a zrozumiteľne: aké údaje od vás získame, na čo ich použijeme a aké máte práva." />
+  <main id="main">
+    <PageHero icon="lock-closed" eyebrow="GDPR" title="Ochrana osobných údajov" text="Stručne a zrozumiteľne: aké údaje od vás získame, na čo ich použijeme a aké máte práva." />
 
-    <div class="privacy mt-10">
+    <div class="band"><div class="container-page"><div class="privacy max-w-[52rem]">
       <section data-section="Kto údaje spracúva">
-        <h2>1. Kto údaje spracúva</h2>
+        <h2 class="text-h3">1. Kto údaje spracúva</h2>
         <p>
           Prevádzkovateľom je <strong>{company.legalName}</strong>, {company.address}, IČO {company.ico}, DIČ {company.dic}.
         </p>
@@ -42,8 +42,8 @@ const updated = "29. 11. 2026";
       </section>
 
       <section data-section="Aké údaje a prečo">
-        <h2>2. Aké údaje spracúvame a prečo</h2>
-        <h3>Dopyt cez formulár, e-mail alebo telefón</h3>
+        <h2 class="text-h3">2. Aké údaje spracúvame a prečo</h2>
+        <h3 class="font-sans text-body">Dopyt cez formulár, e-mail alebo telefón</h3>
         <p>
           Meno a priezvisko, e-mail, telefón (nepovinný), téma a text správy, výber z cenovej kalkulačky a súbory,
           ktoré priložíte (napríklad výkresy, fotky, geometrický plán).
@@ -53,19 +53,19 @@ const updated = "29. 11. 2026";
           Právny základ: opatrenia pred uzavretím zmluvy na vašu žiadosť a plnenie zmluvy (čl. 6 ods. 1 písm. b GDPR).
           Údaje označené vo formulári ako povinné potrebujeme, aby sme vám vedeli odpovedať.
         </p>
-        <h3>Rezervácia stretnutia</h3>
+        <h3 class="font-sans text-body">Rezervácia stretnutia</h3>
         <p>
           Krstné meno, e-mail, telefón (nepovinný), popis toho, čo potrebujete riešiť, a zvolený termín. Účel: dohodnúť
           a uskutočniť stretnutie (čl. 6 ods. 1 písm. b GDPR). Údaje nám prídu e-mailom, ostatným návštevníkom sa nezobrazujú.
         </p>
-        <h3>Zákazky a účtovníctvo</h3>
+        <h3 class="font-sans text-body">Zákazky a účtovníctvo</h3>
         <p>
           Ak spolu uzavrieme zmluvu, spracúvame údaje potrebné na jej splnenie, fakturáciu a zákonné povinnosti
           (čl. 6 ods. 1 písm. b a c GDPR).
         </p>
-        <h3>Recenzie</h3>
+        <h3 class="font-sans text-body">Recenzie</h3>
         <p>Meno, obec a text recenzie zverejníme len s vaším súhlasom (čl. 6 ods. 1 písm. a GDPR). Súhlas môžete kedykoľvek odvolať.</p>
-        <h3>Bezpečnosť webu</h3>
+        <h3 class="font-sans text-body">Bezpečnosť webu</h3>
         <p>
           Pri návšteve webu spracúva poskytovateľ hostingu technické údaje, napríklad IP adresu. Formulár chránime pred
           robotmi. Právny základ: náš oprávnený záujem na bezpečnej prevádzke webu (čl. 6 ods. 1 písm. f GDPR).
@@ -73,7 +73,7 @@ const updated = "29. 11. 2026";
       </section>
 
       <section data-section="Komu údaje odovzdávame">
-        <h2>3. Komu údaje odovzdávame</h2>
+        <h2 class="text-h3">3. Komu údaje odovzdávame</h2>
         <p>Údaje nepredávame. Spracúvajú ich len služby, ktoré potrebujeme na prevádzku:</p>
         <ul>
           <li><strong>Cloudflare</strong> – prevádzka (hosting) a ochrana webu,</li>
@@ -89,7 +89,7 @@ const updated = "29. 11. 2026";
       </section>
 
       <section data-section="Ako dlho">
-        <h2>4. Ako dlho údaje uchovávame</h2>
+        <h2 class="text-h3">4. Ako dlho údaje uchovávame</h2>
         <ul>
           <li>Dopyty, z ktorých nevznikne zákazka: najviac 12 mesiacov od poslednej komunikácie.</li>
           <li>Údaje k zákazkám a účtovné doklady: počas trvania zmluvy a potom podľa zákonných lehôt (účtovné doklady spravidla 10 rokov).</li>
@@ -99,7 +99,7 @@ const updated = "29. 11. 2026";
       </section>
 
       <section data-section="Cookies">
-        <h2>5. Cookies a údaje v prehliadači</h2>
+        <h2 class="text-h3">5. Cookies a údaje v prehliadači</h2>
         <p>
           V pamäti vášho prehliadača si web ukladá len vašu voľbu vzhľadu (svetlý alebo tmavý) a voľbu v lište o cookies.
           Meranie návštevnosti (Google Tag Manager a Google Analytics) zapneme iba vtedy, keď kliknete na „Prijať“.
@@ -108,7 +108,7 @@ const updated = "29. 11. 2026";
       </section>
 
       <section data-section="Vaše práva">
-        <h2>6. Vaše práva</h2>
+        <h2 class="text-h3">6. Vaše práva</h2>
         <ul>
           <li>získať prístup k svojim údajom a ich kópiu,</li>
           <li>žiadať opravu alebo vymazanie,</li>
@@ -122,9 +122,9 @@ const updated = "29. 11. 2026";
         </ul>
         <p>Napíšte nám na <a href={`mailto:${contact.email}`}>{contact.email}</a>. Odpovieme najneskôr do jedného mesiaca.</p>
         <p>Osobné údaje nepoužívame na automatizované rozhodovanie ani profilovanie.</p>
-        <p class="privacy__date">Platné od {updated}.</p>
+        <p class="privacy__date text-small">Platné od {updated}.</p>
       </section>
-    </div>
+    </div></div></div>
   </main>
   <SiteFooter />
 </BaseLayout>
@@ -132,20 +132,29 @@ const updated = "29. 11. 2026";
 <style>
   .privacy {
     display: grid;
-    gap: 2.5rem;
+    gap: 0.875rem;
     color: var(--color-muted);
-    line-height: 1.75;
+    
     overflow-wrap: anywhere;
   }
 
   .privacy section {
     display: grid;
     gap: 0.75rem;
+    padding: 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+  }
+
+  @media (width >= 40rem) {
+    .privacy section {
+      padding: 1.75rem;
+    }
   }
 
   .privacy h2 {
     color: var(--color-foreground);
-    font-size: 1.375rem;
     line-height: 1.3;
   }
 
@@ -173,6 +182,5 @@ const updated = "29. 11. 2026";
   }
 
   .privacy__date {
-    font-size: 0.875rem;
   }
 </style>

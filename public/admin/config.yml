@@ -150,8 +150,8 @@ collections:
             label: Úvodná fotka a hlavný text
             widget: object
             fields:
-              - { name: eyebrow, label: Drobný text nad nadpisom, widget: string }
-              - { name: title, label: Hlavný nadpis, widget: text, hint: "Stručne – je to prvé, čo návštevník uvidí." }
+              - { name: eyebrow, label: Drobný text nad nadpisom, widget: string, required: false, hint: "Na úvode sa nezobrazuje (dizajn bez štítkov)." }
+              - { name: title, label: Hlavný nadpis, widget: text, hint: "Bez bodky na konci. Slová „Projekcia“ a „energetika“ dostanú modrý a zelený prechod farieb." }
               - { name: text, label: Podnadpis, widget: text, required: false, hint: "Nepovinné – keď zostane prázdne, pod nadpisom nič nie je." }
               - { name: image, label: Fotka na pozadí, widget: photo, hint: "Na šírku, ideálne 2400 px. Zobrazuje sa stmavená." }
               - { name: imageAlt, label: Popis fotky, widget: string, hint: "Čo je na fotke – pre nevidiacich a vyhľadávače." }
@@ -169,6 +169,42 @@ collections:
                 fields:
                   - { name: label, label: Text, widget: string }
                   - { name: href, label: Odkaz, widget: string }
+          - name: split
+            label: Projekcia a energetika (dve polovice pod fotkou)
+            widget: object
+            collapsed: true
+            fields:
+              - name: projekcia
+                label: Modrá polovica – projekcia
+                widget: object
+                fields: &halfFields
+                  - { name: eyebrow, label: Drobný text, widget: string }
+                  - { name: title, label: Nadpis, widget: string, hint: "Bez bodky na konci." }
+                  - { name: text, label: Text, widget: text }
+                  - { name: cta, label: Text tlačidla, widget: string }
+                  - { name: href, label: Odkaz tlačidla, widget: string }
+              - name: energetika
+                label: Zelená polovica – energetika
+                widget: object
+                fields: *halfFields
+          - name: seat
+            label: Sídlo firmy
+            widget: object
+            collapsed: true
+            fields:
+              - { name: eyebrow, label: Drobný text, widget: string }
+              - { name: title, label: Nadpis, widget: string, hint: "Bez bodky na konci." }
+              - { name: text, label: Text, widget: text }
+          - name: showroom
+            label: Pás so showroomom
+            widget: object
+            collapsed: true
+            fields:
+              - { name: eyebrow, label: Drobný text, widget: string }
+              - { name: title, label: Nadpis, widget: string, hint: "Bez bodky na konci." }
+              - { name: text, label: Text, widget: text }
+              - { name: image, label: Fotka na pozadí, widget: photo, hint: "Na šírku. Zobrazuje sa stmavená a pri posúvaní sa pomaly hýbe." }
+              - { name: note, label: Poznámka pod tlačidlami, widget: string, required: false }
           - name: doors
             label: Dve cesty (pod úvodnou fotkou)
             widget: object

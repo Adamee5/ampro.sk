@@ -42,33 +42,39 @@ const {
 
 const base = import.meta.env.BASE_URL;
 const asset = (path: string) => `${base}${path.replace(/^\//, "")}`;
-// Self-hosted Poppins (OFL, the AMpro brand face from the business card):
-// static weights, each file already subset to Latin + Slovak (~9 kB).
-// Adding a family: see .agents/skills/performance-audit (fonts section).
-const poppins = [
-  ["Light", 300],
-  ["Regular", 400],
-  ["SemiBold", 600],
-  ["Bold", 700],
+// Self-hosted variable fonts (OFL, from Fontsource; `bun run fonts` cuts
+// them to Latin + Latin Extended-A and the weights the design uses):
+// Space Grotesk for headings, Inter for text. Rules: design-system skill.
+const LATIN = "U+0000-00FF,U+2010-2027,U+2030-203A,U+20AC,U+2122,U+2190-2193,U+2212";
+const LATIN_EXT = "U+0100-017F";
+const families = [
+  { name: "Space Grotesk", file: "SpaceGrotesk", weight: "500 700" },
+  { name: "Inter", file: "Inter", weight: "400 700" },
 ] as const;
-// Local fallbacks with Poppins' metrics, so swapping in the real font does
-// not move the text (no layout shift).
+// Local fallbacks with each family's metrics (@capsizecss/metrics against
+// Arial), so swapping in the real font does not move the text.
 const fallbacks = [
-  ["Arial", "400"],
-  ["Arial Bold", "600 700"],
-]
-  .map(
-    ([local, weight]) =>
-      `@font-face{font-family:"Poppins Fallback";src:local("${local}");font-weight:${weight};size-adjust:105%;ascent-override:100%;descent-override:33.3%;line-gap-override:0%}`,
-  )
-  .join("");
+  { name: "Space Grotesk", size: "109.69%", ascent: "89.71%", descent: "26.62%" },
+  { name: "Inter", size: "107.12%", ascent: "90.44%", descent: "22.52%" },
+];
 const fontFaces =
-  poppins
-    .map(
-      ([file, weight]) =>
-        `@font-face{font-family:"Poppins";font-style:normal;font-display:swap;font-weight:${weight};src:url(${asset(`fonts/Poppins-${file}.woff2`)}) format("woff2")}`,
+  families
+    .flatMap((family) =>
+      [
+        ["latin", LATIN],
+        ["latin-ext", LATIN_EXT],
+      ].map(
+        ([subset, range]) =>
+          `@font-face{font-family:"${family.name}";font-style:normal;font-display:swap;font-weight:${family.weight};src:url(${asset(`fonts/${family.file}-${subset}.woff2`)}) format("woff2");unicode-range:${range}}`,
+      ),
     )
-    .join("") + fallbacks;
+    .join("") +
+  fallbacks
+    .map(
+      (fallback) =>
+        `@font-face{font-family:"${fallback.name} Fallback";src:local("Arial");size-adjust:${fallback.size};ascent-override:${fallback.ascent};descent-override:${fallback.descent};line-gap-override:0%}`,
+    )
+    .join("");
 
 // Critical CSS is small (~9 kB brotli): inline it and skip two render-blocking
 // requests. The files stay the source of truth (Tailwind CLI output + global).
@@ -117,8 +123,7 @@ const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": grap
     <meta name="author" content={site.name} />
     <meta name="format-detection" content="telephone=no" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#171717" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0b0d10" />
     <meta name="geo.region" content={site.company.country} />
     <meta name="geo.placename" content={site.company.city} />
     <meta name="geo.position" content={`${site.company.geo.latitude};${site.company.geo.longitude}`} />
@@ -179,17 +184,16 @@ const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": grap
     }
     <style is:inline set:html={inlineCss}></style>
 
+    <!-- Dark ("Noc") is the brand look and the default on the first visit;
+         the toggle stores "light" or "dark". -->
     <script is:inline>
       (() => {
+        const root = document.documentElement;
         try {
-          const root = document.documentElement;
           const stored = localStorage.getItem("theme");
-          const system = window.matchMedia("(prefers-color-scheme: dark)").matches
-            ? "dark"
-            : "light";
-          root.dataset.theme = stored === "dark" || stored === "light" ? stored : system;
+          root.dataset.theme = stored === "light" ? "light" : "dark";
         } catch {
-          document.documentElement.dataset.theme = "light";
+          root.dataset.theme = "dark";
         }
       })();
     </script>

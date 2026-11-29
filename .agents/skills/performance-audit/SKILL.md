@@ -33,7 +33,7 @@ Target: **Lighthouse 100 in all categories on every page, mobile and desktop**; 
 
 ## Fonts (the usual source of CLS and LCP render delay)
 
-- Self-host only (`public/fonts/`), variable woff2, `font-display: swap`.
+- Self-host only (`public/fonts/`), variable woff2, `font-display: swap`. This site: Space Grotesk + Inter from Fontsource, cut by `bun run fonts` (`scripts/fonts.ts`, subset-font: Latin + Latin Extended-A, limited weight axis, two files per family with `unicode-range`); metrics in `BaseLayout.astro` (design-system skill).
 - Subset per family: Latin (`U+0000-00FF,…`) + a tiny Czech/Slovak subset (`U+010C-010F,U+011A-011B,U+0139-013A,U+013D-013E,U+0147-0148,U+0154-0155,U+0158-0159,U+0160-0161,U+0164-0165,U+016E-016F,U+017D-017E`) – ranges are in `BaseLayout.astro`. Other languages: add their ranges.
 - Limit the weight axis to what the design uses (400–600): `fonttools varLib.instancer in.ttf wght=400:600`, then `pyftsubset … --unicodes=<range> --flavor=woff2 --layout-features='*'`. Source: Fontsource / Google Fonts variable TTF (OFL – ship the licence in `public/fonts/`).
 - **Fallback metrics**: for each family add `["<Family> Fallback", "<local font>", size-adjust, ascent-override, descent-override]` to `fallbacks` in `BaseLayout.astro` and put `"<Family> Fallback"` second in the `--font-*` stack. Compute with fontTools: `size-adjust = avgCharWidth(web)/avgCharWidth(local)` (Arial for sans, Times New Roman for serif), `ascent-override = ascender/unitsPerEm/size-adjust`, `descent-override = |descender|/unitsPerEm/size-adjust` – or copy from Fontsource's / `@capsizecss/metrics` values. Verify CLS is 0 with slow-3G throttling.

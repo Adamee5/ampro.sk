@@ -1,3 +1,26 @@
+/** Colour meaning (design-system skill): blue = Projekcia, green = Energetika, orange = Koľko spáli. */
+export type Tone = "projekcia" | "energetika" | "burn" | "neutral";
+
+/** Short page name and colour for the header label and the page hero. */
+export const pages: Record<string, { label: string; tone: Tone }> = {
+  "/": { label: "Úvod", tone: "neutral" },
+  "/konfigurator/": { label: "Projekcia", tone: "projekcia" },
+  "/energeticky-certifikat/": { label: "Energetika", tone: "energetika" },
+  "/pre-firmy/": { label: "Pre firmy", tone: "projekcia" },
+  "/showroom/": { label: "Showroom", tone: "neutral" },
+  "/referencie/": { label: "Referencie", tone: "neutral" },
+  "/vzdelavanie/": { label: "Vzdelávanie", tone: "neutral" },
+  "/zahraj-sa/": { label: "Zahraj sa", tone: "neutral" },
+  "/stretnutie/": { label: "Stretnutie", tone: "neutral" },
+  "/kontakt/": { label: "Kontakt", tone: "neutral" },
+  "/sprievodca/": { label: "Sprievodca", tone: "neutral" },
+  "/ako-funguje-tepelne-cerpadlo/": { label: "Tepelné čerpadlo", tone: "energetika" },
+  "/ochrana-osobnych-udajov/": { label: "Ochrana údajov", tone: "neutral" },
+};
+
+/** "/kontakt" → "/kontakt/" (the site uses trailing slashes). */
+export const slashed = (pathname: string) => (pathname === "/" || pathname.endsWith("/") ? pathname : `${pathname}/`);
+
 export interface ReferenceLink {
   href: string;
   label: string;

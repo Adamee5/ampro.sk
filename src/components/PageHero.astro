@@ -1,0 +1,71 @@
+---
+/**
+ * Top panel of every subpage (design system: "Panel stránky"): one rounded
+ * panel in the service colour (tone) with an icon eyebrow, the page H1, a
+ * lead, optional chips, buttons and photo. Extra content (e.g. the OSO
+ * badge) goes into the default slot under the buttons.
+ */
+import Icon from "@/components/ui/Icon.astro";
+import ResponsiveImage from "@/components/ui/ResponsiveImage.astro";
+import { withBase, type Tone } from "@/lib/navigation";
+
+export interface Props {
+  tone?: Tone;
+  icon: string;
+  eyebrow: string;
+  title: string;
+  text?: string;
+  chips?: string[];
+  ctas?: Array<{ label: string; href: string; primary?: boolean }>;
+  image?: string;
+  imageAlt?: string;
+}
+
+const { tone = "neutral", icon, eyebrow, title, text, chips = [], ctas = [], image, imageAlt = "" } = Astro.props;
+---
+
+<section data-section={eyebrow} class="container-page pt-2 pb-12 lg:pt-4 lg:pb-18" aria-labelledby="page-title">
+  <div
+    data-tone={tone}
+    class:list={[
+      "grid items-center gap-6 rounded-3xl border border-(--tone-line) bg-(--tone-deep) p-6 sm:p-10 lg:gap-12 lg:rounded-4xl lg:p-16",
+      image && "lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]",
+    ]}
+  >
+    <div class="flex flex-col items-start gap-4 lg:gap-5">
+      <p class="eyebrow flex items-center gap-3 text-(--tone-eyebrow)">
+        <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-foreground/8 text-(--tone)">
+          <Icon name={icon} class="h-6 w-6" />
+        </span>
+        {eyebrow}
+      </p>
+      <h1 id="page-title" class="max-w-[22ch]">{title}</h1>
+      {text && <p class="max-w-[58ch] text-lead text-muted">{text}</p>}
+      {chips.length > 0 && (
+        <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
+          {chips.map((chip) => <li class="rounded-full bg-foreground/8 px-3.5 py-1.5 text-small font-medium text-foreground">{chip}</li>)}
+        </ul>
+      )}
+      {ctas.length > 0 && (
+        <div class="mt-1.5 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
+          {ctas.map((cta) => (
+            <a
+              href={withBase(cta.href)}
+              class:list={[
+                "inline-flex min-h-13 items-center justify-center gap-2.5 rounded-full px-6 font-semibold no-underline",
+                cta.primary ? "bg-(--tone) text-(--on-tone) hover:bg-(--tone-hover)" : "border border-border-strong text-foreground hover:border-foreground",
+              ]}
+            >
+              {cta.label}
+              {cta.primary && <Icon name={cta.href.startsWith("#") ? "arrow-down" : "arrow-right"} variant="mini" class="h-5 w-5" />}
+            </a>
+          ))}
+        </div>
+      )}
+      <slot />
+    </div>
+    {image && (
+      <ResponsiveImage src={image} alt={imageAlt} width={800} height={560} max={1200} sizes="(min-width: 1024px) 34rem, 100vw" class="h-56 w-full rounded-xl object-cover sm:h-80 lg:h-96" />
+    )}
+  </div>
+</section>

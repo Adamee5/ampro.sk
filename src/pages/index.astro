@@ -1,31 +1,21 @@
 ---
-import Icon from "@/components/ui/Icon.astro";
+/**
+ * Home (Variant B – Noc): hero → Projekcia / Energetika halves → Sídlo
+ * firmy → showroom band (parallax) → Časté otázky → footer.
+ */
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
 import HeroSection from "@/components/HeroSection.astro";
+import ServiceSplit from "@/components/ServiceSplit.astro";
 import BuildingCard from "@/components/BuildingCard.astro";
+import ShowroomBand from "@/components/ShowroomBand.astro";
 import FaqSection from "@/components/FaqSection.astro";
 import { site } from "@/data/site";
 import { heroPreload } from "@/lib/images";
 import { faqPage } from "@/lib/structured-data";
-import { withBase } from "@/lib/navigation";
 
-const { seo, hero, faq } = site.home;
-
-/** The short home page is a signpost: one tile per thing the visitor can find. */
-const tiles = [
-  { href: "/konfigurator/", title: "Projekcia", text: "Cenová ponuka a ukážky", icon: "home-modern", tone: "primary" },
-  { href: "/energeticky-certifikat/", title: "Energetika", text: "Certifikát a cena online", icon: "bolt", tone: "energy" },
-  { href: "/pre-firmy/", title: "Pre firmy", text: "Výkresy pre výrobu, BIM", icon: "wrench-screwdriver", tone: "primary" },
-  { href: "/showroom/", title: "Showroom", text: "Posuvné systémy a pergoly", icon: "building-storefront", tone: "energy" },
-  { href: "/referencie/", title: "Referencie", text: "Naša práca", icon: "photo", tone: "primary" },
-  { href: "/vzdelavanie/", title: "Vzdelávanie", text: "Certifikáty a prednášky", icon: "academic-cap", tone: "primary" },
-  { href: "/zahraj-sa/", title: "Zahraj sa", text: "Hry o domoch a energii", icon: "puzzle-piece", tone: "energy" },
-  { href: "/sprievodca/", title: "Neviete?", text: "Pár otázok a poradíme", icon: "question-mark-circle", tone: "primary" },
-  { href: "/stretnutie/", title: "Stretnutie", text: "Rezervujte si štvrtok", icon: "calendar-days", tone: "primary" },
-  { href: "/kontakt/", title: "Kontakt", text: "Zavolajte alebo napíšte", icon: "phone", tone: "energy" },
-] as const;
+const { seo, hero, faq, seat } = site.home;
 ---
 
 <BaseLayout
@@ -40,79 +30,15 @@ const tiles = [
   <SiteHeader pathname={Astro.url.pathname} />
   <main id="main">
     <HeroSection />
+    <ServiceSplit />
 
-    <section id="najdete" data-section="Čo u nás nájdete" class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8" aria-labelledby="tiles-title">
-      <h2 id="tiles-title" class="text-center text-2xl text-foreground sm:text-3xl">Čo všetko u nás nájdete</h2>
-      <ul class="mt-8 grid list-none grid-cols-2 gap-3 p-0 sm:gap-4 lg:grid-cols-5">
-        {
-          tiles.map((tile) => (
-            <li>
-              <a href={withBase(tile.href)} class:list={["tile", tile.tone === "energy" && "tile--energy"]}>
-                <Icon name={tile.icon} class="h-7 w-7" />
-                <strong>{tile.title}</strong>
-                <span>{tile.text}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-      <a href={withBase("/ako-funguje-tepelne-cerpadlo/")} class="mt-3 sm:mt-4 block rounded-2xl border-2 border-energy bg-surface p-5 no-underline">
-      <strong class="block text-lg text-foreground">Ako funguje tepelné čerpadlo?</strong>
-      <span class="text-muted">30-sekundová animácia: teplá a vratná voda, ventil, nádoby a teploty →</span>
-    </a>
+    <section data-section={seat.eyebrow} class="container-page py-14 lg:py-26" aria-label={seat.eyebrow}>
+      <BuildingCard eyebrow={seat.eyebrow} title={seat.title} text={seat.text} />
     </section>
 
-    <section data-section="Kde sídlime" class="mx-auto max-w-7xl px-4 pb-12 sm:px-6 sm:pb-16 lg:px-8" aria-label="Kde sídlime">
-      <BuildingCard />
-    </section>
+    <ShowroomBand />
 
-    {faq.length > 0 && <FaqSection items={faq} />}
+    {faq.length > 0 && <FaqSection items={faq} centered />}
   </main>
   <SiteFooter />
 </BaseLayout>
-
-<style>
-  .tile {
-    --tone: var(--color-primary);
-    display: flex;
-    height: 100%;
-    min-height: 8.5rem;
-    flex-direction: column;
-    gap: 0.35rem;
-    padding: 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-2xl);
-    background: var(--color-surface);
-    color: var(--tone);
-    text-decoration: none;
-    box-shadow: inset 0 3px 0 var(--tone);
-    transition: border-color var(--duration-fast) var(--ease-standard);
-  }
-
-  .tile--energy {
-    --tone: var(--color-energy);
-  }
-
-  .tile strong {
-    margin-top: 0.25rem;
-    color: var(--color-foreground);
-    font-size: 1.125rem;
-    line-height: 1.2;
-  }
-
-  .tile span {
-    color: var(--color-muted);
-    font-size: 0.8125rem;
-    line-height: 1.4;
-  }
-
-  .tile:hover,
-  .tile:focus-visible {
-    border-color: var(--tone);
-  }
-
-  .tile:focus-visible {
-    outline: 2px solid var(--tone);
-    outline-offset: 2px;
-  }
-</style>
