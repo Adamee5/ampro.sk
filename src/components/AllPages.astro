@@ -1,0 +1,64 @@
+---
+/**
+ * Every part of the site in one place at the end of each page, above the
+ * building card – for visitors who did not find it in the buttons on top.
+ * Add a new page here when it is created.
+ */
+import { withBase } from "@/lib/navigation";
+
+const groups = [
+  {
+    title: "Služby",
+    links: [
+      { href: "/konfigurator/", label: "Projekcia + cena" },
+      { href: "/energeticky-certifikat/", label: "Energetika + cena" },
+      { href: "/energeticky-certifikat/#extra-title", label: "Pasport a termosnímky" },
+      { href: "/pre-firmy/", label: "Pre firmy" },
+      { href: "/showroom/", label: "Showroom" },
+      { href: "/stretnutie/", label: "Dohodnúť stretnutie" },
+    ],
+  },
+  {
+    title: "Naučné a zábava",
+    links: [
+      { href: "/vzdelavanie/", label: "Vzdelávanie" },
+      { href: "/ako-funguje-tepelne-cerpadlo/", label: "Ako funguje tepelné čerpadlo" },
+      { href: "/energeticky-certifikat/#burn-title", label: "Koľko spáli váš dom" },
+      { href: "/zahraj-sa/", label: "Zahraj sa" },
+      { href: "/sprievodca/", label: "Neviete, čo potrebujete?" },
+    ],
+  },
+  {
+    title: "O nás",
+    links: [
+      { href: "/", label: "Úvod" },
+      { href: "/referencie/", label: "Referencie" },
+      { href: "/kontakt/", label: "Kontakt" },
+      { href: "/ochrana-osobnych-udajov/", label: "Ochrana osobných údajov" },
+    ],
+  },
+];
+---
+
+<nav class="mx-auto w-full max-w-4xl" aria-labelledby="all-title">
+  <h2 id="all-title" class="text-xl font-semibold text-white">Všetko na jednom mieste</h2>
+  <div class="mt-4 grid gap-x-6 gap-y-6 sm:grid-cols-3">
+    {
+      groups.map((group) => (
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-eyebrow text-accent">{group.title}</p>
+          <ul class="mt-2 list-none p-0">
+            {group.links.map((link) => (
+              <li class="border-b border-white/10">
+                <a href={withBase(link.href)} class="flex min-h-11 items-center justify-between gap-3 text-white no-underline hover:underline">
+                  <span>{link.label}</span>
+                  <span aria-hidden="true" class="text-footer-text/70">→</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</nav>

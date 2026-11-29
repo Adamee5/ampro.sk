@@ -1,6 +1,7 @@
 ---
 import { site, telHref } from "@/data/site";
 import { withBase } from "@/lib/navigation";
+import AllPages from "./AllPages.astro";
 import BuildingCard from "./BuildingCard.astro";
 import Partners from "./Partners.astro";
 import SocialLinks from "./SocialLinks.astro";
@@ -15,6 +16,9 @@ const showBuilding = Astro.url.pathname !== "/" && !Astro.url.pathname.includes(
   aria-labelledby="site-footer-heading"
 >
   <h2 id="site-footer-heading" class="sr-only">Päta stránky</h2>
+  <div class="mx-auto mb-10 max-w-7xl px-4 sm:px-6 lg:px-8">
+    <AllPages />
+  </div>
   <div class="mx-auto mb-10 max-w-7xl px-4 sm:px-6 lg:px-8">
     <Partners />
   </div>
