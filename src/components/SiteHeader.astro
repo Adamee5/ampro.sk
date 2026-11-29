@@ -65,10 +65,7 @@ const moreActive = activePath !== "/" && !buttons.some((button) => button.href =
           >
             {button.label}
             {(button.href === "/konfigurator/" || button.href === "/energeticky-certifikat/") && (
-              <>
-                <span class="topnav__price" aria-hidden="true">€</span>
-                <span class="sr-only"> – cenová ponuka</span>
-              </>
+              <span class="topnav__cena">+ cena</span>
             )}
           </a>
         ))
@@ -166,20 +163,16 @@ const moreActive = activePath !== "/" && !buttons.some((button) => button.href =
     cursor: pointer;
   }
 
-  .topnav__price {
-    display: inline-flex;
-    width: 1.35rem;
-    height: 1.35rem;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: #ffcc33;
-    color: #10131a;
-    font-size: 0.875rem;
-    font-weight: 800;
-    line-height: 1;
-    box-shadow: 0 0 10px rgb(255 204 51 / 0.6);
+  .topnav__cena {
+    font-size: 0.6875rem;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .topnav__button:has(.topnav__cena) {
+    flex-direction: column;
+    gap: 0;
+    line-height: 1.15;
   }
 
   .topnav__button--primary {
@@ -216,6 +209,15 @@ const moreActive = activePath !== "/" && !buttons.some((button) => button.href =
   }
 
   @media (min-width: 64rem) {
+    .topnav__button:has(.topnav__cena) {
+      flex-direction: row;
+      gap: 0.4rem;
+    }
+
+    .topnav__cena {
+      font-size: 0.8125rem;
+    }
+
     .topnav {
       gap: 0.75rem;
     }

@@ -40,12 +40,9 @@ const moreActive = activePath !== "/" && !tabs.some((tab) => tab.href === active
             class:list={["tabbar__item", tab.tone === "energy" && "tabbar__item--energy"]}
             aria-current={activePath === tab.href ? "page" : undefined}
           >
-            <span class="relative">
-              <Icon name={tab.icon} class="h-6 w-6" />
-              {tab.href !== "/kontakt/" && <span class="tabbar__price" aria-hidden="true">€</span>}
-            </span>
+            <Icon name={tab.icon} class="h-6 w-6" />
             {tab.label}
-            {tab.href !== "/kontakt/" && <span class="sr-only"> – cenová ponuka</span>}
+            {tab.href !== "/kontakt/" && <span class="tabbar__cena">+ cena</span>}
           </a>
         </li>
       ))
@@ -146,24 +143,11 @@ const moreActive = activePath !== "/" && !tabs.some((tab) => tab.href === active
     cursor: pointer;
   }
 
-  /* Yellow "online price" badge: has to be seen at a glance. */
-  .tabbar__price {
-    position: absolute;
-    top: -0.5rem;
-    right: -1rem;
-    display: inline-flex;
-    width: 1.4rem;
-    height: 1.4rem;
-    align-items: center;
-    justify-content: center;
-    border: 2px solid var(--color-surface-elevated);
-    border-radius: 50%;
-    background: #ffcc33;
-    color: #10131a;
-    font-size: 0.9rem;
-    font-weight: 800;
-    line-height: 1;
-    box-shadow: 0 0 10px rgb(255 204 51 / 0.6);
+  .tabbar__cena {
+    margin-top: -0.2rem;
+    font-size: 0.6875rem;
+    font-weight: 400;
+    line-height: 1.1;
   }
 
   .tabbar__item:focus-visible {
