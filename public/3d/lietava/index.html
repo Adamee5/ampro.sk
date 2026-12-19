@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lietava – 3D model pozemku</title>
+<meta name="claude:search" content="Interaktívny 3D model terénu stavebného pozemku so susednými plotmi, cestami, zeleňou a elektromerovou skriňou. Model sa otáča a približuje prstom alebo myšou, vrstvy sa dajú zapínať a ťuknutím sa odčíta nadmorská výška bodu alebo výškový rozdiel dvoch bodov. Vyzerá ako farebná terénna maketa s legendou ako na mape.">
+<meta name="robots" content="noindex, nofollow">
+<style>
+@font-face{font-family:Inter;src:url(/fonts/Inter-latin.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:Inter;src:url(/fonts/Inter-latin-ext.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0100-02AF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{color-scheme:light dark;--bg:light-dark(#bfe3ee,#0d1c24);--panel:light-dark(#fbfbf2,#13242e);--ink:light-dark(#13242e,#e8efe9);--mute:light-dark(#4d5f68,#9fb2b8);--line:light-dark(#d8d6c4,#2a3f4a);--acc:#d6127e;--brown:#a8551b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#tags{position:fixed;inset:0;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,-100%);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 1px 4px #0003}
+.tag.pt{background:var(--acc);color:#fff;border-color:var(--acc)}
+aside{position:fixed;top:12px;left:12px;width:300px;max-height:calc(100% - 24px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 4px 18px #0002}
+h1{font-size:22px;line-height:1.1;margin:0 0 4px;font-weight:800}
+.sub{color:var(--mute);font-size:13px;margin:0 0 12px}
+h2{font-size:13px;font-weight:800;margin:14px 0 6px;color:var(--brown)}
+label{display:flex;align-items:center;gap:10px;min-height:36px;cursor:pointer;font-size:15px}
+label input{width:20px;height:20px;accent-color:var(--acc)}
+.sw{width:16px;height:16px;border-radius:4px;border:1px solid #0003;flex:none}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,label input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#out{margin-top:8px;font-size:15px;min-height:44px}
+#out b{font-size:20px}
+.note{color:var(--mute);font-size:13px;margin:12px 0 0}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:18px;font-weight:600;pointer-events:none}
+#fold{display:none}
+@media(max-width:700px){
+ aside{top:auto;bottom:0;left:0;right:0;width:auto;max-height:55%;border-radius:14px 14px 0 0;padding:10px 14px 14px}
+ aside.min .body{display:none}
+ #fold{display:block;position:absolute;top:6px;right:8px;min-height:36px}
+ h1{font-size:18px;padding-right:90px}
+}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="tags"></div>
+<div id="load">Načítavam model…</div>
+<aside id="side">
+ <button id="fold" aria-expanded="true">Skryť</button>
+ <h1>Pozemok Lietava</h1>
+ <p class="sub">KN-C 1036/1, 1037, 1038 · terén bez snehu · výšky m n. m. (Bpv)</p>
+ <div class="body">
+  <p class="sub" style="margin:0">Otáčanie: ťahať jedným prstom · posun: dvoma prstami · zoom: roztiahnuť prsty</p>
+  <h2>Pohľad</h2>
+  <div class="row" id="views"></div>
+  <h2>Meranie výšky</h2>
+  <div class="row">
+   <button id="m1" aria-pressed="true">Výška bodu</button>
+   <button id="m2" aria-pressed="false">Rozdiel 2 bodov</button>
+  </div>
+  <div id="out">Ťuknite na terén.</div>
+  <h2>Vrstvy</h2>
+  <div id="layers"></div>
+  <p class="note">Orientačný model zo skenu mobilom (Scaniverse), napojený na kataster. Hranica pozemku z KN ±1 cm, ploty susedov ±10 cm, pletivá a pás pri hornej ceste ±0,5 m. Vypracoval <a href="/" style="color:inherit">AMpro SK</a>, 12/2026.</p>
+ </div>
+</aside>
+<script src="/3d/vendor/three-0.147.0.min.js"></script>
+<script src="/3d/vendor/OrbitControls-0.147.0.js"></script>
+<script>
+{
+const LAYERS=[['teren','Terén','#62963e'],['cesty','Cesty','#3c3c3e'],['hranica','Hranica pozemku','#d20000'],['ploty','Ploty a múry','#8c5c34'],['budovy','Susedné budovy','#de8c3e'],['zelen','Zeleň','#37732d'],['er','ER skriňa','#cdcfd2']];
+const O=[-12.8,23.2,511],S=0.002; // model origin (local E, N, H) and quantisation step
+const $=id=>document.getElementById(id);
+const stage=$('stage'),tagsEl=$('tags'),out=$('out');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(40,1,0.1,1000);
+const ctl=new THREE.OrbitControls(cam,renderer.domElement);
+ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.495;ctl.minDistance=3;ctl.maxDistance=180;
+scene.add(new THREE.HemisphereLight(0xffffff,0x3a4a36,0.5));
+const sun=new THREE.DirectionalLight(0xfff6e8,1.05);sun.position.set(35,45,30);scene.add(sun);
+// local (E,N,H) <-> scene (x,y,z)
+const toS=(E,N,H)=>new THREE.Vector3(E-O[0],H-O[2],-(N-O[1]));
+const groups={};LAYERS.forEach(([k])=>{groups[k]=new THREE.Group();scene.add(groups[k])});
+function bg(){const d=matchMedia('(prefers-color-scheme: dark)').matches,t=document.documentElement.dataset.theme;scene.background=new THREE.Color((t?t==='dark':d)?0x0d1c24:0xbfe3ee)}
+bg();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',bg);
+new MutationObserver(bg).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const dec=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};
+const pickables=[];
+fetch('model.json').then(r=>r.json()).then(recs=>{
+ for(const r of recs){
+  const p=new Int16Array(dec(r.p)),f=new Float32Array(p.length);
+  for(let i=0;i<p.length;i++)f[i]=p[i]*S;
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(f,3));
+  if(r.i)g.setIndex(new THREE.BufferAttribute(r.w?new Uint32Array(dec(r.i)):new Uint16Array(dec(r.i)),1));
+  g.computeVertexNormals();
+  const m=new THREE.MeshLambertMaterial({color:new THREE.Color(`rgb(${r.c.join(',')})`),side:THREE.DoubleSide,transparent:r.a<1,opacity:r.a,depthWrite:r.a>=1});
+  if(r.t==='hranica'){m.emissive=new THREE.Color(0x550000)}
+  const mesh=new THREE.Mesh(g,m);mesh.userData.name=r.n;mesh.renderOrder=r.a<1?1:0;
+  groups[r.t].add(mesh);pickables.push(mesh);
+ }
+ $('load').remove();
+ setView('jv');addLabels();
+}).catch(()=>{$('load').textContent='Model sa nepodarilo načítať.'});
+// layers
+$('layers').innerHTML=LAYERS.map(([k,n,c])=>`<label><input type="checkbox" id="L-${k}" checked><span class="sw" style="background:${c}"></span>${n}</label>`).join('');
+LAYERS.forEach(([k])=>$('L-'+k).addEventListener('change',e=>{groups[k].visible=e.target.checked;clearPts()}));
+// views: [label, camera E,N,H, target E,N,H]
+const VIEWS={jv:['3D od juhovýchodu',[26,-22,524],[-7,22,510]],sz:['3D od severozápadu',[-45,70,530],[-7,20,509]],top:['Zhora',[-7,21.9,590],[-7,22,508]],medza:['Medza zblízka',[12,-16,510],[-2,1,506]],horna:['Horná cesta',[-12,62,520],[-12,40,513]]};
+$('views').innerHTML=Object.entries(VIEWS).map(([k,v])=>`<button data-v="${k}">${v[0]}</button>`).join('');
+$('views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
+// portrait screens: step the camera back so the whole plot fits
+function setView(k){const[,e,t]=VIEWS[k],T=toS(...t),a=stage.clientWidth/stage.clientHeight,f=a<1?Math.min(2.2,1/a**0.8):1;cam.position.copy(toS(...e).sub(T).multiplyScalar(f).add(T));ctl.target.copy(T);ctl.update()}
+if(innerWidth<=700){$('side').classList.add('min');$('fold').textContent='Ovládanie';$('fold').setAttribute('aria-expanded',false)}
+// labels
+const labels=[];
+function ground(E,N){const rc=new THREE.Raycaster(toS(E,N,600),new THREE.Vector3(0,-1,0));const h=rc.intersectObjects([...groups.teren.children,...groups.cesty.children])[0];return h?h.point.y+O[2]:510}
+function addLabel(txt,E,N,H,cls){const el=document.createElement('div');el.className='tag'+(cls?' '+cls:'');el.textContent=txt;tagsEl.appendChild(el);const l={el,v:toS(E,N,H??ground(E,N)+1.2)};labels.push(l);return l}
+function addLabels(){
+ addLabel('Pozemok 1036/1 + 1037 + 1038',-7,22);
+ addLabel('Horná cesta',-12,50.5);
+ addLabel('Dolná cesta',-2,-6);
+ addLabel('ER skriňa',-21.4,42.4,516.4);
+}
+// measuring
+let mode=1,pts=[];
+function setMode(m){mode=m;$('m1').setAttribute('aria-pressed',m===1);$('m2').setAttribute('aria-pressed',m===2);clearPts();out.textContent=m===1?'Ťuknite na terén.':'Ťuknite na prvý bod.'}
+$('m1').onclick=()=>setMode(1);$('m2').onclick=()=>setMode(2);
+const dotG=new THREE.SphereGeometry(0.18,16,12),dotM=new THREE.MeshBasicMaterial({color:0xd6127e});
+let line=null;
+function clearPts(){for(const p of pts){scene.remove(p.dot);p.lab.el.remove();labels.splice(labels.indexOf(p.lab),1)}pts=[];if(line){scene.remove(line);line=null}}
+const fmt=v=>v.toFixed(2).replace('.',',');
+let down=null;
+renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+renderer.domElement.addEventListener('pointerup',e=>{
+ if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
+ const r=renderer.domElement.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+ const rc=new THREE.Raycaster();rc.setFromCamera(v,cam);
+ const hit=rc.intersectObjects(pickables.filter(m=>m.parent.visible)).find(h=>!h.object.userData.name.startsWith('hranica')&&!/^HRANICA|^lomovy/.test(h.object.userData.name));
+ if(!hit)return;
+ if(mode===1||pts.length>=2)clearPts();
+ const H=hit.point.y+O[2],dot=new THREE.Mesh(dotG,dotM);dot.position.copy(hit.point);scene.add(dot);
+ const lab=addLabel(fmt(H)+' m',0,0,0,'pt');lab.v=hit.point.clone().add(new THREE.Vector3(0,0.35,0));
+ pts.push({dot,lab,p:hit.point.clone(),H});
+ const what=hit.object.userData.name.split(/[(,]/)[0].trim().toLowerCase();
+ if(mode===1){out.innerHTML=`<b>${fmt(H)} m n. m.</b><br>${esc(what)}`}
+ else if(pts.length===1){out.innerHTML=`Bod 1: <b>${fmt(H)} m</b><br>Ťuknite na druhý bod.`}
+ else{const[a,b]=pts,dh=b.H-a.H,dx=Math.hypot(b.p.x-a.p.x,b.p.z-a.p.z);
+  line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a.p,b.p]),new THREE.LineBasicMaterial({color:0xd6127e}));scene.add(line);
+  out.innerHTML=`Výškový rozdiel <b>${fmt(Math.abs(dh))} m</b><br>vodorovne ${fmt(dx)} m${dx>0.05?' · sklon '+Math.round(Math.abs(dh)/dx*100)+' %':''}`}
+});
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// panel fold (mobile)
+$('fold').onclick=()=>{const m=$('side').classList.toggle('min');$('fold').textContent=m?'Ovládanie':'Skryť';$('fold').setAttribute('aria-expanded',!m)};
+// render loop
+// on wide screens centre the model in the area right of the panel
+function size(){const w=stage.clientWidth,h=stage.clientHeight,pw=w>700?$('side').offsetWidth+12:0;renderer.setSize(w,h,false);cam.aspect=(w+pw)/h;
+ if(pw)cam.setViewOffset(w+pw,h,0,0,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(stage);
+const tmp=new THREE.Vector3();
+renderer.setAnimationLoop(()=>{
+ ctl.update();renderer.render(scene,cam);
+ const w=stage.clientWidth,h=stage.clientHeight;
+ for(const l of labels){tmp.copy(l.v).project(cam);const vis=tmp.z<1&&Math.abs(tmp.x)<1.1&&Math.abs(tmp.y)<1.1;l.el.style.display=vis?'':'none';if(vis){l.el.style.left=(tmp.x+1)/2*w+'px';l.el.style.top=(1-tmp.y)/2*h+'px'}}
+});
+}
+</script>
+</body>
+</html>
