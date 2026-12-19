@@ -63,14 +63,14 @@ button:focus-visible,label input:focus-visible{outline:3px solid var(--acc);outl
   <div id="out">Ťuknite na terén.</div>
   <h2>Vrstvy</h2>
   <div id="layers"></div>
-  <p class="note">Model pôvodného stavu z LIDAR skenu, osadený na katastrálnu mapu. Vypni Strechu a uvidíš miestnosti. Pred stavebnými prácami vykonať kontrolné merania na mieste. AMpro SK, 12/2026.</p>
+  <p class="note">Model pôvodného stavu z LIDAR skenu, osadený na katastrálnu mapu. Vypni Strechu a stropy a uvidíš dispozíciu miestností. Pred stavebnými prácami vykonať kontrolné merania na mieste. AMpro SK, 12/2026.</p>
  </div>
 </aside>
 <script src="/3d/vendor/three-0.147.0.min.js"></script>
 <script src="/3d/vendor/OrbitControls-0.147.0.js"></script>
 <script>
 {
-const LAYERS=[['teren','Terén a jarok','#62963e'],['cesty','Cesty a chodníky','#3c3c3e'],['hranica','Hranica pozemku','#d20000'],['ploty','Ploty a objekt v dvore','#8c5c34'],['dom','Dom (steny, okná, dvere)','#e2cf9a'],['strecha','Strecha','#b5532c']];
+const LAYERS=[['teren','Terén a jarok','#62963e'],['cesty','Cesty a chodníky','#3c3c3e'],['hranica','Hranica pozemku','#d20000'],['ploty','Ploty a objekt v dvore','#8c5c34'],['dom','Dom (steny, okná, dvere)','#e2cf9a'],['strecha','Strecha a stropy','#b5532c']];
 const O=[18.5,-9,0],S=0.002,Z0=-3.1;
 const ROOMS=[{"n":"Izba","no":"1.01","a":18.68,"p":[2.35,-5.88,-3.1]},{"n":"Komora","no":"1.03","a":2.62,"p":[5.03,-4.42,-3.1]},{"n":"Chodba","no":"1.02","a":2.78,"p":[5.03,-7.24,-3.1]},{"n":"Sklad","no":"1.07","a":28.09,"p":[16,-5.79,-3.1]},{"n":"Chliev","no":"1.08","a":29.07,"p":[20.89,-4.62,-3.1]},{"n":"Kuchyňa","no":"1.04","a":14.19,"p":[7.28,-5.88,-3.1]},{"n":"Humno","no":"1.06","a":32.35,"p":[11.03,-4.74,-3.1]},{"n":"Pavlač","no":"1.05","a":19.53,"p":[4.42,-1.89,-3.1]}]; // model origin (local E, N, H) and quantisation step
 const $=id=>document.getElementById(id);
