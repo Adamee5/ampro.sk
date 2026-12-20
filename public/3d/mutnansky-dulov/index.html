@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="sk">
 <head>
+<meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
 <title>Mútňanský Ďulov – 3D model</title>
 <meta name="claude:search" content="Interaktívny 3D model pôvodného stavu vidieckeho domu s humnom, skladom a chlievom, s pozemkom, plotmi, cestami a jarkom pri hlavnej ceste. Model sa otáča a približuje prstom alebo myšou, vrstvy sa dajú zapínať (napr. strecha pre pohľad dovnútra) a ťuknutím sa odčíta výška bodu alebo výškový rozdiel dvoch bodov.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -71,7 +71,7 @@ button:focus-visible,label input:focus-visible{outline:3px solid var(--acc);outl
 <script src="/3d/vendor/OrbitControls-0.147.0.js"></script>
 <script>
 {
-const LAYERS=[['teren','Terén a jarok s vodou','#62963e'],['cesty','Cesty a chodníky','#3c3c3e'],['hranica','Hranica pozemku','#d20000'],['ploty','Ploty, studňa, el. stĺpy','#8c5c34'],['dom','Dom (steny, okná, dvere)','#e2cf9a'],['krov','Krov (krokvy)','#e8c547'],['strecha','Strecha a stropy','#b5532c']];
+const LAYERS=[['teren','Terén a jarok s vodou','#62963e'],['cesty','Cesty a chodníky','#3c3c3e'],['hranica','Hranica pozemku','#d20000'],['ploty','Ploty, studňa, el. stĺpy','#8c5c34'],['dom','Dom (steny, okná, dvere)','#e2cf9a'],['krov','Krov (drevené prvky)','#e8c547'],['strecha','Strecha a stropy','#b5532c']];
 const O=[18.5,-9,0],S=0.002,Z0=-3.1;
 // ditch water from the scan terrain: [N, E left, E right, water H] every 0.5 m, flows to +N
 // ditch stone lining: [N, centre E, H at E = centre + k*0.2 m, k=-6..6] draped on the scan terrain
@@ -98,6 +98,40 @@ bg();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',bg);
 new MutationObserver(bg).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 const dec=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};
 const pickables=[];
+// procedural material textures (light, multiplied by the material colour) - same look as the elevations
+const TX={};
+function mkTex(key,draw,N=256){if(TX[key])return TX[key];const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');let sd=key.length*977+13;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;draw(x,N,rnd);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return TX[key]=t}
+const boards=(x,N,rnd)=>{const n=8,w=N/n;for(let i=0;i<n;i++){const v=218+rnd()*37|0;x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(i*w,0,w,N);
+  for(let k=0;k<14;k++){const gx=i*w+3+rnd()*(w-6),a=0.05+rnd()*0.08;x.strokeStyle=`rgba(0,0,0,${a})`;x.lineWidth=0.6+rnd();x.beginPath();x.moveTo(gx,0);x.bezierCurveTo(gx+rnd()*4-2,N/3,gx+rnd()*4-2,2*N/3,gx,N);x.stroke()}
+  if(rnd()<0.5){const ky=rnd()*N;x.fillStyle='rgba(0,0,0,0.25)';x.beginPath();x.ellipse(i*w+w/2,ky,2.5,4,0,0,7);x.fill()}
+  x.fillStyle='rgba(0,0,0,0.6)';x.fillRect(i*w,0,2.2,N);x.fillStyle='rgba(255,255,255,0.25)';x.fillRect(i*w+2.2,0,1.2,N)}};
+const plaster=(x,N,rnd)=>{x.fillStyle='#f2f2f2';x.fillRect(0,0,N,N);for(let i=0;i<5000;i++){const v=200+rnd()*55|0;x.fillStyle=`rgba(${v},${v},${v},0.5)`;x.fillRect(rnd()*N,rnd()*N,1+rnd()*2,1+rnd()*2)}
+  for(let i=0;i<10;i++){const g=x.createRadialGradient(rnd()*N,rnd()*N,0,rnd()*N,rnd()*N,60+rnd()*80);g.addColorStop(0,'rgba(0,0,0,0.06)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,N,N)}};
+const tiles=(x,N,rnd)=>{x.fillStyle='#fff';x.fillRect(0,0,N,N);const n=6,s=N/n;x.lineWidth=2;
+  for(let i=-1;i<=n;i++)for(let j=-1;j<=2*n;j++){const cx=i*s+(j%2?s/2:0),cy=j*s/2;x.fillStyle=`rgba(0,0,0,${0.03+rnd()*0.05})`;x.beginPath();x.moveTo(cx,cy-s/2);x.lineTo(cx+s/2,cy);x.lineTo(cx,cy+s/2);x.lineTo(cx-s/2,cy);x.closePath();x.fill();
+   x.strokeStyle='rgba(0,0,0,0.45)';x.beginPath();x.moveTo(cx-s/2,cy);x.lineTo(cx,cy+s/2);x.lineTo(cx+s/2,cy);x.stroke();x.strokeStyle='rgba(255,255,255,0.35)';x.beginPath();x.moveTo(cx-s/2,cy);x.lineTo(cx,cy-s/2);x.lineTo(cx+s/2,cy);x.stroke()}};
+const bricks=(x,N,rnd)=>{x.fillStyle='#c8c0b8';x.fillRect(0,0,N,N);const h=N/8,w=N/4;for(let j=0;j<8;j++)for(let i=-1;i<5;i++){const v=200+rnd()*55|0;x.fillStyle=`rgb(${v},${v*0.95|0},${v*0.92|0})`;x.fillRect(i*w+(j%2?w/2:0)+2,j*h+2,w-4,h-4)}};
+const stone=(x,N,rnd)=>{x.fillStyle='#b0aca4';x.fillRect(0,0,N,N);for(let i=0;i<70;i++){const v=190+rnd()*65|0;x.fillStyle=`rgb(${v},${v},${v-6})`;x.beginPath();x.ellipse(rnd()*N,rnd()*N,10+rnd()*18,7+rnd()*12,rnd()*3,0,7);x.fill();x.strokeStyle='rgba(0,0,0,0.35)';x.stroke()}};
+const grain=(x,N,rnd)=>{x.fillStyle='#f0f0f0';x.fillRect(0,0,N,N);for(let k=0;k<60;k++){const gy=rnd()*N;x.strokeStyle=`rgba(0,0,0,${0.04+rnd()*0.08})`;x.lineWidth=0.6+rnd();x.beginPath();x.moveTo(0,gy);x.bezierCurveTo(N/3,gy+rnd()*6-3,2*N/3,gy+rnd()*6-3,N,gy);x.stroke()}};
+const grass=(x,N,rnd)=>{x.fillStyle='#eee';x.fillRect(0,0,N,N);for(let i=0;i<9000;i++){const v=170+rnd()*85|0;x.fillStyle=`rgba(${v},${v},${v},0.7)`;x.fillRect(rnd()*N,rnd()*N,1,2+rnd()*3)}};
+const gravel=(x,N,rnd)=>{x.fillStyle='#ddd';x.fillRect(0,0,N,N);for(let i=0;i<2500;i++){const v=150+rnd()*105|0;x.fillStyle=`rgb(${v},${v},${v})`;x.beginPath();x.arc(rnd()*N,rnd()*N,1+rnd()*2.5,0,7);x.fill()}};
+// returns {t:texture, s:metres per tile, k:board orientation} by material name
+function texFor(m){
+ if(/doskov|stajňa|brána|štít|podbitie|plot drevo/i.test(m))return {t:mkTex('boards',boards),s:1.1};
+ if(/omietka|murivo interiér|lem/i.test(m))return {t:mkTex('plaster',plaster),s:2};
+ if(/krytina/i.test(m))return {t:mkTex('tiles',tiles),s:2.1};
+ if(/komín/i.test(m))return {t:mkTex('bricks',bricks),s:1};
+ if(/kameň sokel/i.test(m))return {t:mkTex('stone',stone),s:1.2};
+ if(/krov|rebrík|stĺp drevo|Dřevo/i.test(m))return {t:mkTex('grain',grain),s:1};
+ if(/tráva/i.test(m))return {t:mkTex('grass',grass),s:3};
+ if(/štrk|asfalt|betón/i.test(m))return {t:mkTex('gravel',gravel),s:2};
+ return null}
+// box projection UVs in metres (page frame: Y up); vertical faces keep the texture upright
+function boxUV(g,s){const p=g.attributes.position,n=g.attributes.normal,uv=new Float32Array(p.count*2);
+ for(let i=0;i<p.count;i++){const ax=Math.abs(n.getX(i)),ay=Math.abs(n.getY(i)),az=Math.abs(n.getZ(i));let u,v;
+  if(ay>=ax&&ay>=az){u=p.getX(i);v=p.getZ(i)}else if(ax>=az){u=p.getZ(i);v=p.getY(i)}else{u=p.getX(i);v=p.getY(i)}
+  uv[2*i]=u/s;uv[2*i+1]=v/s}
+ g.setAttribute('uv',new THREE.BufferAttribute(uv,2))}
 fetch('model.json').then(r=>r.json()).then(recs=>{
  for(const r of recs){
   const p=new Int16Array(dec(r.p)),f=new Float32Array(p.length);
@@ -106,7 +140,8 @@ fetch('model.json').then(r=>r.json()).then(recs=>{
   g.setAttribute('position',new THREE.BufferAttribute(f,3));
   if(r.i)g.setIndex(new THREE.BufferAttribute(r.w?new Uint32Array(dec(r.i)):new Uint16Array(dec(r.i)),1));
   g.computeVertexNormals();
-  const m=new THREE.MeshLambertMaterial({color:new THREE.Color(`rgb(${r.c.join(',')})`),side:THREE.DoubleSide,transparent:r.a<1,opacity:r.a,depthWrite:r.a>=1});
+  const tx=texFor(r.m||'');if(tx)boxUV(g,tx.s);
+  const m=new THREE.MeshLambertMaterial({color:new THREE.Color(`rgb(${r.c.join(',')})`),map:tx?tx.t:null,side:THREE.DoubleSide,transparent:r.a<1,opacity:r.a,depthWrite:r.a>=1});
   if(r.t==='hranica'){m.emissive=new THREE.Color(0x550000)}
   const mesh=new THREE.Mesh(g,m);mesh.userData.name=r.n;mesh.renderOrder=r.a<1?1:0;
   groups[r.t].add(mesh);pickables.push(mesh);
@@ -170,7 +205,7 @@ function addLabel(txt,E,N,H,cls){const el=document.createElement('div');el.class
 function addLabels(){
  addLabel('Hlavná cesta',-17,-14);
  addLabel('Jarok s vodou',-12.4,-5,-5.38+0.9,'water');
- addLabel('Poľná cesta',30,-16.5);
+ addLabel('Štrková cesta',30,-16.5);
  addLabel('Dvor',12,-13);
  addLabel('Dom',12,-6,3.5);
  for(const m of MARKS)addLabel(m.t,m.p[0],m.p[1],m.p[2]+0.6);
