@@ -107,6 +107,12 @@ const boards=(x,N,rnd)=>{const n=8,w=N/n;for(let i=0;i<n;i++){const v=218+rnd()*
   x.fillStyle='rgba(0,0,0,0.6)';x.fillRect(i*w,0,2.2,N);x.fillStyle='rgba(255,255,255,0.25)';x.fillRect(i*w+2.2,0,1.2,N)}};
 const plaster=(x,N,rnd)=>{x.fillStyle='#f2f2f2';x.fillRect(0,0,N,N);for(let i=0;i<5000;i++){const v=200+rnd()*55|0;x.fillStyle=`rgba(${v},${v},${v},0.5)`;x.fillRect(rnd()*N,rnd()*N,1+rnd()*2,1+rnd()*2)}
   for(let i=0;i<10;i++){const g=x.createRadialGradient(rnd()*N,rnd()*N,0,rnd()*N,rnd()*N,60+rnd()*80);g.addColorStop(0,'rgba(0,0,0,0.06)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,N,N)}};
+// profiled roof sheets: ribs down the slope (canvas v = slope direction), staggered transverse laps
+const ribs=(x,N,rnd)=>{x.fillStyle='#f4f4f4';x.fillRect(0,0,N,N);const n=8,w=N/n; // standing seams ~0.56 m apart (sv_3)
+  for(let i=0;i<n;i++){const g=x.createLinearGradient(i*w,0,i*w+w,0);g.addColorStop(0,'rgba(255,255,255,0.0)');g.addColorStop(0.5,'rgba(0,0,0,0.04)');g.addColorStop(1,'rgba(0,0,0,0.0)');x.fillStyle=g;x.fillRect(i*w,0,w,N);
+   x.fillStyle='rgba(0,0,0,0.42)';x.fillRect(i*w,0,3,N);x.fillStyle='rgba(255,255,255,0.45)';x.fillRect(i*w+3,0,2,N)}
+  // transverse seams every 1.0 m (tile 4 m = 4 plates), shifted by half a plate on every other strip (sv_8)
+  for(let i=0;i<n;i++)for(let k=0;k<4;k++){const jy=(k+(i%2?0.5:0))*N/4;x.fillStyle='rgba(0,0,0,0.35)';x.fillRect(i*w+3,jy,w-3,2);x.fillStyle='rgba(255,255,255,0.35)';x.fillRect(i*w+3,jy+2,w-3,1.5)}};
 const tiles=(x,N,rnd)=>{x.fillStyle='#fff';x.fillRect(0,0,N,N);const n=6,s=N/n;x.lineWidth=2;
   for(let i=-1;i<=n;i++)for(let j=-1;j<=2*n;j++){const cx=i*s+(j%2?s/2:0),cy=j*s/2;x.fillStyle=`rgba(0,0,0,${0.03+rnd()*0.05})`;x.beginPath();x.moveTo(cx,cy-s/2);x.lineTo(cx+s/2,cy);x.lineTo(cx,cy+s/2);x.lineTo(cx-s/2,cy);x.closePath();x.fill();
    x.strokeStyle='rgba(0,0,0,0.45)';x.beginPath();x.moveTo(cx-s/2,cy);x.lineTo(cx,cy+s/2);x.lineTo(cx+s/2,cy);x.stroke();x.strokeStyle='rgba(255,255,255,0.35)';x.beginPath();x.moveTo(cx-s/2,cy);x.lineTo(cx,cy-s/2);x.lineTo(cx+s/2,cy);x.stroke()}};
@@ -119,7 +125,7 @@ const gravel=(x,N,rnd)=>{x.fillStyle='#ddd';x.fillRect(0,0,N,N);for(let i=0;i<25
 function texFor(m){
  if(/doskov|stajňa|brána|štít|podbitie|plot drevo/i.test(m))return {t:mkTex('boards',boards),s:1.1};
  if(/omietka|murivo interiér|lem/i.test(m))return {t:mkTex('plaster',plaster),s:2};
- if(/krytina/i.test(m))return {t:mkTex('tiles',tiles),s:2.1};
+ if(/krytina/i.test(m))return {t:mkTex('ribs',ribs,512),s:4.0};
  if(/komín/i.test(m))return {t:mkTex('bricks',bricks),s:1};
  if(/kameň sokel/i.test(m))return {t:mkTex('stone',stone),s:1.2};
  if(/krov|rebrík|stĺp drevo|Dřevo/i.test(m))return {t:mkTex('grain',grain),s:1};
