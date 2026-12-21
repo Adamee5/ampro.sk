@@ -161,7 +161,7 @@ fetch('model.json').then(r=>r.json()).then(recs=>{
   groups[r.t].add(mesh);pickables.push(mesh);
  }
  $('load').remove();
- addStones();addWater();
+ addStones();addWater();addLogo();
  setView('cel');addLabels();
 }).catch(()=>{$('load').textContent='Model sa nepodarilo načítať.'});
 // stone lining and loose stones in the ditch
@@ -290,13 +290,29 @@ const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // panel fold (mobile)
 $('fold').onclick=()=>{const m=$('side').classList.toggle('min');$('fold').textContent=m?'Ovládanie':'Skryť';$('fold').setAttribute('aria-expanded',!m)};
 // render loop
+// AMpro.SK - golden, slowly spinning and pulsing logo floating over the plot (every model page)
+let logo=null,glow=null;
+function addLogo(){
+ const c=document.createElement('canvas');c.width=1024;c.height=256;const x=c.getContext('2d');
+ x.font='800 150px "Segoe UI",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';
+ const g=x.createLinearGradient(0,40,0,216);g.addColorStop(0,'#fff6c8');g.addColorStop(0.35,'#f4c542');g.addColorStop(0.6,'#b8860b');g.addColorStop(1,'#ffe08a');
+ x.lineWidth=10;x.strokeStyle='#5a3d00';x.strokeText('AMpro.SK',512,132);x.fillStyle=g;x.fillText('AMpro.SK',512,132);
+ x.globalAlpha=0.5;x.fillStyle='#fffbe6';x.fillRect(150,92,724,6);
+ const tex=new THREE.CanvasTexture(c);tex.anisotropy=4;
+ logo=new THREE.Group();const lm=new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.FrontSide,depthWrite:false}),lg=new THREE.PlaneGeometry(8,2);const f1=new THREE.Mesh(lg,lm),f2b=new THREE.Mesh(lg,lm);f2b.rotation.y=Math.PI;f1.renderOrder=f2b.renderOrder=5;logo.add(f1,f2b);
+ const gc=document.createElement('canvas');gc.width=gc.height=256;const gx=gc.getContext('2d'),rg=gx.createRadialGradient(128,128,0,128,128,128);rg.addColorStop(0,'rgba(255,215,90,0.55)');rg.addColorStop(1,'rgba(255,215,90,0)');gx.fillStyle=rg;gx.fillRect(0,0,256,256);
+ glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));glow.scale.set(10,4,1);
+ const p=toS(11.5,-5,Z0+10.2);logo.position.copy(p);glow.position.copy(p);logo.renderOrder=5;glow.renderOrder=4;scene.add(glow,logo);
+}
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animLogo(t){if(!logo)return;logo.visible=glow.visible=!roomOn;const s=calm?1:1+0.06*Math.sin(t*0.003);logo.rotation.y=calm?0:t*0.0006;logo.scale.setScalar(s);glow.material.opacity=calm?0.6:0.45+0.35*(0.5+0.5*Math.sin(t*0.003))}
 // on wide screens centre the model in the area right of the panel
 function size(){const w=stage.clientWidth,h=stage.clientHeight,pw=w>700?$('side').offsetWidth+12:0;renderer.setSize(w,h,false);cam.aspect=(w+pw)/h;
  if(pw)cam.setViewOffset(w+pw,h,0,0,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(size);ro.observe(stage);
 const tmp=new THREE.Vector3();
-renderer.setAnimationLoop(()=>{
- ctl.update();if(waterTex)waterTex.offset.y-=0.004;renderer.render(scene,cam);
+renderer.setAnimationLoop(t=>{
+ ctl.update();animLogo(t);if(waterTex)waterTex.offset.y-=0.004;renderer.render(scene,cam);
  const w=stage.clientWidth,h=stage.clientHeight;
  for(const l of labels){tmp.copy(l.v).project(cam);const vis=!(l.room&&(groups.strecha.visible||roomOn))&&!(roomOn&&!l.el.classList.contains('rmx')&&!l.el.classList.contains('pt'))&&tmp.z<1&&Math.abs(tmp.x)<1.1&&Math.abs(tmp.y)<1.1;l.el.style.display=vis?'':'none';if(vis){l.el.style.left=(tmp.x+1)/2*w+'px';l.el.style.top=(1-tmp.y)/2*h+'px'}}
 });
