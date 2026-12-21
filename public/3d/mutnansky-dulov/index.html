@@ -161,7 +161,7 @@ fetch('model.json').then(r=>r.json()).then(recs=>{
   groups[r.t].add(mesh);pickables.push(mesh);
  }
  $('load').remove();
- addStones();addWater();addLogo();
+ addStones();addWater();/* addLogo(); logo zatial vypnute */
  setView('cel');addLabels();
 }).catch(()=>{$('load').textContent='Model sa nepodarilo načítať.'});
 // stone lining and loose stones in the ditch
