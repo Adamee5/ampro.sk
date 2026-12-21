@@ -58,7 +58,8 @@ button:focus-visible,label input:focus-visible{outline:3px solid var(--acc);outl
  <button id="fold" aria-expanded="true">Skryť</button>
  <h1>Mútňanský Ďulov</h1>
  <p class="sub">pôvodný stav · výšky v m od ±0,000 = podlaha izby</p>
- <div class="row" style="margin:6px 0 2px"><button id="txt" aria-pressed="false" onclick="const o=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',o);this.textContent=o?'Zobraziť popisy':'Skryť popisy';document.getElementById('tags').style.display=o?'none':''">Skryť popisy</button></div>
+ <div class="row" style="margin:6px 0 2px"><button id="txt" aria-pressed="false" onclick="const o=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',o);this.textContent=o?'Zobraziť popisy':'Skryť popisy';document.getElementById('tags').style.display=o?'none':''">Skryť popisy</button><button id="rm" aria-pressed="false">Ukázať miestnosti</button></div>
+ <div id="rtab"></div>
  <div class="body">
   <p class="sub" style="margin:0">Otáčanie: ťahať jedným prstom · posun: dvoma prstami · zoom: roztiahnuť prsty</p>
   <h2>Pohľad</h2>
@@ -69,9 +70,6 @@ button:focus-visible,label input:focus-visible{outline:3px solid var(--acc);outl
    <button id="m2" aria-pressed="false">Rozdiel 2 bodov</button>
   </div>
   <div id="out">Ťuknite na terén.</div>
-  <h2>Miestnosti</h2>
-  <div class="row"><button id="rm" aria-pressed="false">Ukázať miestnosti</button></div>
-  <div id="rtab"></div>
   <h2>Vrstvy</h2>
   <div id="layers"></div>
   <p class="note">Model pôvodného stavu z LIDAR skenu, osadený na katastrálnu mapu. Vypni Strechu a stropy a uvidíš dispozíciu miestností. Pred stavebnými prácami vykonať kontrolné merania na mieste. AMpro SK, 12/2026.</p>
