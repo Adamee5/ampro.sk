@@ -19,6 +19,12 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #tags{position:fixed;inset:0;pointer-events:none}
 .tag{position:absolute;transform:translate(-50%,-100%);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 1px 4px #0003}
 .tag.water{background:#1d6fb8;color:#fff;border-color:#1d6fb8}
+.tag.rmx{white-space:normal;text-align:center;font-weight:500;line-height:1.3;border-width:2px;max-width:150px}
+.tag.rmx b{display:block;font-weight:700}
+#rtab table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+#rtab td,#rtab th{padding:2px 4px;border-bottom:1px solid var(--line);text-align:right}
+#rtab td:first-child,#rtab th:first-child{text-align:left}
+#rtab i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .tag.pt{background:var(--acc);color:#fff;border-color:var(--acc)}
 aside{position:fixed;top:12px;left:12px;width:300px;max-height:calc(100% - 24px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 4px 18px #0002}
 h1{font-size:22px;line-height:1.1;margin:0 0 4px;font-weight:800}
@@ -62,6 +68,9 @@ button:focus-visible,label input:focus-visible{outline:3px solid var(--acc);outl
    <button id="m2" aria-pressed="false">Rozdiel 2 bodov</button>
   </div>
   <div id="out">Ťuknite na terén.</div>
+  <h2>Miestnosti</h2>
+  <div class="row"><button id="rm" aria-pressed="false">Ukázať miestnosti</button></div>
+  <div id="rtab"></div>
   <h2>Vrstvy</h2>
   <div id="layers"></div>
   <label style="margin-top:6px"><input type="checkbox" id="L-txt" checked onchange="document.getElementById('tags').style.display=this.checked?'':'none'"><span class="sw" style="background:#fff;border:1px solid #888"></span>Popisy (texty v modeli)</label>
@@ -200,10 +209,11 @@ $('layers').innerHTML=LAYERS.map(([k,n,c])=>`<label><input type="checkbox" id="L
 LAYERS.forEach(([k])=>$('L-'+k).addEventListener('change',e=>{groups[k].visible=e.target.checked;clearPts()}));
 // views: [label, camera E,N,H, target E,N,H]
 const VIEWS={cel:['Celok',[-48,-38,17],[5,-6,-3]],dom:['Dom zblízka',[-10,-26,4],[10,-6,-2]],zad:['Zo zadu',[40,22,10],[12,-6,-2]],top:['Zhora',[18,-8.9,70],[18,-9,-3]],jarok:['Hlavná cesta a jarok',[-22,-17,-0.5],[-12.5,-5.5,-5.3]]};
+const VROOM=['Miestnosti',[11.5,-17,31],[11.5,-4.8,-3]];
 $('views').innerHTML=Object.entries(VIEWS).map(([k,v])=>`<button data-v="${k}">${v[0]}</button>`).join('');
 $('views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
 // portrait screens: step the camera back so the whole plot fits
-function setView(k){const[,e,t]=VIEWS[k],T=toS(...t),a=stage.clientWidth/stage.clientHeight,f=a<1?Math.min(2.2,1/a**0.8):1;cam.position.copy(toS(...e).sub(T).multiplyScalar(f).add(T));ctl.target.copy(T);ctl.update()}
+function setView(k){const[,e,t]=k==='rooms'?VROOM:VIEWS[k],T=toS(...t),a=stage.clientWidth/stage.clientHeight,f=a<1?Math.min(2.2,1/a**0.8):1;cam.position.copy(toS(...e).sub(T).multiplyScalar(f).add(T));ctl.target.copy(T);ctl.update()}
 if(innerWidth<=700){$('side').classList.add('min');$('fold').textContent='Ovládanie';$('fold').setAttribute('aria-expanded',false)}
 // labels
 const labels=[];
@@ -218,6 +228,39 @@ function addLabels(){
  for(const m of MARKS)addLabel(m.t,m.p[0],m.p[1],m.p[2]+0.6);
  for(const r of ROOMS){const l=addLabel(r.no+' '+r.n,r.p[0],r.p[1],r.p[2]+1.3);l.room=1}
 }
+// rooms mode: roof + ceilings off, coloured floor of each room, label with name, area, perimeter, clear height, volume, table in the panel
+const RCOL=['#e07a5f','#3d85c6','#81b29a','#f2cc8f','#9b72cf','#e5989b','#4fb0c6','#c9a227','#6a994e','#d4a373'];
+let RD=ROOMS,roomOn=false,roomG=null,roomLabs=[],roomPrev=null;
+fetch('meta.json').then(r=>r.json()).then(m=>{if(m.rooms&&m.rooms.length)RD=m.rooms}).catch(()=>{});
+const f2=v=>v==null?'–':(Array.isArray(v)?v.map(x=>x.toFixed(2)).join('–'):v.toFixed(2)).replace(/\./g,',');
+function polyPer(b){let s=0;for(const L of b)for(let i=0;i<L.length;i++){const a=L[i],c=L[(i+1)%L.length];s+=Math.hypot(c[0]-a[0],c[1]-a[1])}return s}
+function showRooms(on){
+ roomOn=on;$('rm').setAttribute('aria-pressed',on);$('rm').textContent=on?'Skryť miestnosti':'Ukázať miestnosti';
+ if(on){
+  roomPrev={strecha:groups.strecha.visible,krov:groups.krov.visible};
+  for(const k of ['strecha','krov']){groups[k].visible=false;$('L-'+k).checked=false}
+  roomG=new THREE.Group();scene.add(roomG);
+  let tot=0,totV=0,rows='';
+  [...RD].sort((a,b)=>a.no.localeCompare(b.no)).forEach((r,i)=>{
+   const col=RCOL[i%RCOL.length],fl=r.fl??r.p[2],per=r.per??(r.b?polyPer(r.b):null);tot+=r.a;
+   if(r.b&&r.b.length){const sh=new THREE.Shape(r.b[0].map(([x,y])=>new THREE.Vector2(x-O[0],y-O[1])));
+    for(const L of r.b.slice(1))sh.holes.push(new THREE.Path(L.map(([x,y])=>new THREE.Vector2(x-O[0],y-O[1]))));
+    const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);
+    const ms=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.6,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4}));
+    ms.position.y=fl-O[2]+0.04;ms.renderOrder=3;roomG.add(ms);
+    const ln=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(r.b[0].map(([x,y])=>toS(x,y,fl+0.05))),new THREE.LineBasicMaterial({color:col}));roomG.add(ln)}
+   const l=addLabel('',r.p[0],r.p[1],fl+0.6,'rmx');l.el.style.borderColor=col;
+   l.el.innerHTML=`<b>${esc(r.no)} ${esc(r.n)}</b>${f2(r.a)} m²`;roomLabs.push(l);
+   rows+=`<tr><td><i style="background:${col}"></i>${esc(r.no+' '+r.n)}</td><td>${f2(r.a)}</td><td>${f2(per)}</td><td>${f2(r.h)}</td><td>${r.v!=null?f2(r.v):'–'}</td></tr>`;totV+=r.v||0});
+  $('rtab').innerHTML=`<table><tr><th>Miestnosť</th><th>plocha m²</th><th>obvod m</th><th>S.V. m</th><th>objem m³</th></tr>${rows}<tr><th>Spolu</th><th>${f2(tot)}</th><th></th><th></th><th>${totV?f2(totV):''}</th></tr></table>`;
+  setView('rooms');
+ }else{
+  if(roomG){scene.remove(roomG);roomG=null}
+  for(const l of roomLabs){l.el.remove();labels.splice(labels.indexOf(l),1)}roomLabs=[];$('rtab').innerHTML='';
+  if(roomPrev)for(const k of ['strecha','krov']){groups[k].visible=roomPrev[k];$('L-'+k).checked=roomPrev[k]}
+ }
+}
+$('rm').onclick=()=>showRooms(!roomOn);
 // measuring
 let mode=1,pts=[];
 function setMode(m){mode=m;$('m1').setAttribute('aria-pressed',m===1);$('m2').setAttribute('aria-pressed',m===2);clearPts();out.textContent=m===1?'Ťuknite na terén.':'Ťuknite na prvý bod.'}
@@ -257,7 +300,7 @@ const tmp=new THREE.Vector3();
 renderer.setAnimationLoop(()=>{
  ctl.update();if(waterTex)waterTex.offset.y-=0.004;renderer.render(scene,cam);
  const w=stage.clientWidth,h=stage.clientHeight;
- for(const l of labels){tmp.copy(l.v).project(cam);const vis=!(l.room&&groups.strecha.visible)&&tmp.z<1&&Math.abs(tmp.x)<1.1&&Math.abs(tmp.y)<1.1;l.el.style.display=vis?'':'none';if(vis){l.el.style.left=(tmp.x+1)/2*w+'px';l.el.style.top=(1-tmp.y)/2*h+'px'}}
+ for(const l of labels){tmp.copy(l.v).project(cam);const vis=!(l.room&&(groups.strecha.visible||roomOn))&&!(roomOn&&!l.el.classList.contains('rmx')&&!l.el.classList.contains('pt'))&&tmp.z<1&&Math.abs(tmp.x)<1.1&&Math.abs(tmp.y)<1.1;l.el.style.display=vis?'':'none';if(vis){l.el.style.left=(tmp.x+1)/2*w+'px';l.el.style.top=(1-tmp.y)/2*h+'px'}}
 });
 }
 </script>
