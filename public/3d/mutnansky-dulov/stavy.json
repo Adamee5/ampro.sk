@@ -1,0 +1,24 @@
+[
+ {
+  "id": "zamerany",
+  "nazov": "Zameraný stav",
+  "popis": "zameraný stav · výšky v m od ±0,000 = podlaha izby",
+  "model": "model.json",
+  "meta": "meta.json"
+ },
+ {
+  "id": "buracie",
+  "nazov": "Búracie práce",
+  "popis": "búracie práce · žlté sa odstráni, sivé ostáva"
+ },
+ {
+  "id": "navrh",
+  "nazov": "Navrhovaný stav",
+  "popis": "navrhovaný stav · výšky v m od ±0,000"
+ },
+ {
+  "id": "realizacia",
+  "nazov": "Zrealizované",
+  "popis": "skutočný stav po dokončení stavby"
+ }
+]

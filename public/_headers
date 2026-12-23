@@ -49,6 +49,12 @@
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-cache
 
+# Client project pages: shared by link or QR code only
+/projekt/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+  Cache-Control: no-cache
+
 # 3D terrain models for clients: shared by link only, never indexed
 /3d/*
   X-Robots-Tag: noindex, nofollow

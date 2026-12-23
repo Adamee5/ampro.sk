@@ -1,0 +1,263 @@
+---
+/**
+ * Project presentation for the client: one switch of the building's state
+ * drives the 3D model and the drawings below it. Shared by link / QR code,
+ * never indexed or listed. Documents come from the private bucket through
+ * /api/projekt after the key check; the page itself holds no client data.
+ */
+import type { GetStaticPaths } from "astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import SiteFooter from "@/components/SiteFooter.astro";
+import PageHero from "@/components/PageHero.astro";
+import SectionIntro from "@/components/SectionIntro.astro";
+import CtaBand from "@/components/CtaBand.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { clientProjects, type ClientProject } from "@/data/projekty";
+import { site } from "@/data/site";
+import { readFileSync } from "node:fs";
+
+export const getStaticPaths = (() =>
+  clientProjects.map((project) => ({ params: { slug: project.slug }, props: { project } }))) satisfies GetStaticPaths;
+
+const { project } = Astro.props as { project: ClientProject };
+const model = `/3d/${project.slug}/`;
+// The viewer's own list says which states already have a model.
+const viewerStates: Array<{ id: string; model?: string }> = JSON.parse(readFileSync(`public/3d/${project.slug}/stavy.json`, "utf8"));
+const states = project.states.map((state) => ({ ...state, ready: viewerStates.some((item) => item.id === state.id && item.model) }));
+const first = states.find((state) => state.ready) ?? states[0];
+const contact = site.company.contacts[0];
+---
+
+<BaseLayout title={project.title} description={project.subtitle} pathname={`/projekt/${project.slug}/`} noindex>
+  <SiteHeader pathname={Astro.url.pathname} />
+  <main id="main" data-projekt={project.slug}>
+    {/* The key must not stay in the address bar, history or any analytics hit. */}
+    <script is:inline>
+      (() => {
+        const take = () => {
+          const match = location.hash.match(/^#k=([\w-]{20,64})$/);
+          if (!match) return;
+          window.projektKluc = match[1];
+          history.replaceState(null, "", location.pathname + location.search);
+          dispatchEvent(new Event("projekt-kluc"));
+        };
+        take();
+        addEventListener("hashchange", take); // the link opened in a tab that already shows the page
+      })();
+    </script>
+
+    <PageHero
+      tone="projekcia"
+      icon="home-modern"
+      eyebrow={project.subtitle}
+      title={project.title}
+      text={project.text}
+      ctas={[
+        { label: "Pozrieť 3D model", href: "#model", primary: true },
+        { label: "Výkresy a správy", href: "#dokumentacia" },
+      ]}
+    />
+
+    <section class="band" id="model" aria-labelledby="model-title">
+      <div class="container-page" data-tone="projekcia">
+        <SectionIntro tone="projekcia" eyebrow="3D model" title="Stav stavby" headingId="model-title" />
+        <div class="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4" role="group" aria-label="Stav stavby">
+          {
+            states.map((state, index) => (
+              <button
+                type="button"
+                data-stav={state.id}
+                data-model={state.ready ? "" : undefined}
+                aria-pressed={state === first ? "true" : "false"}
+                class="flex min-h-14 items-center gap-3 rounded-full border border-border-strong bg-surface px-3 py-2 text-left text-foreground hover:border-foreground aria-pressed:border-(--tone) aria-pressed:bg-(--tone) aria-pressed:text-(--on-tone) sm:px-4"
+              >
+                <span class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full border border-current text-small font-semibold sm:inline-flex" aria-hidden="true">{index + 1}</span>
+                <span class="flex flex-col leading-tight">
+                  <span class="text-small font-semibold">{state.name}</span>
+                  {!state.ready && <span class="text-micro">pripravuje sa</span>}
+                </span>
+              </button>
+            ))
+          }
+        </div>
+        <p class="mb-4 text-muted" data-stav-text aria-live="polite">{first.text}</p>
+        <div class="relative overflow-hidden rounded-2xl border border-border bg-surface">
+          <iframe
+            data-viewer
+            src={`${model}?vlozene=1&stav=${first.id}`}
+            title={`3D model – ${project.title}`}
+            loading="lazy"
+            allow="fullscreen"
+            class="block h-[62vh] min-h-96 w-full border-0"></iframe>
+          <p data-bez-modelu hidden class="absolute inset-0 grid place-items-center bg-surface p-6 text-center text-lead text-muted">3D model tohto stavu sa pripravuje</p>
+        </div>
+        <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p class="text-small text-muted">Otáčanie jedným prstom, posun dvoma. Pohľad sa pri prepnutí stavu nezmení.</p>
+          <a data-cela href={`${model}?stav=${first.id}`} class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-border-strong px-5 font-semibold text-foreground no-underline hover:border-foreground">
+            <Icon name="arrows-pointing-out" variant="mini" class="h-5 w-5" />
+            Celá obrazovka, meranie a vrstvy
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="dokumentacia" aria-labelledby="dok-title">
+      <div class="container-page" data-tone="projekcia">
+        <SectionIntro tone="projekcia" eyebrow="Dokumentácia" title="Výkresy a správy" headingId="dok-title" />
+
+        <div data-zamok class="grid gap-6 rounded-2xl border border-border bg-surface p-6 sm:p-10 lg:grid-cols-2 lg:items-center">
+          <div class="flex flex-col gap-2.5">
+            <h3>Dokumentácia je súkromná</h3>
+            <p class="text-muted" data-zamok-text>Otvorí sa sama, keď naskenujete QR kód od projektanta. Môžete sem vložiť aj prístupový kód.</p>
+          </div>
+          <form data-kluc class="flex flex-col gap-3" novalidate>
+            <label for="kluc" class="text-small font-medium">Prístupový kód</label>
+            <div class="flex flex-col gap-3 sm:flex-row">
+              <input id="kluc" name="kluc" type="text" required autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="kluc-chyba" class="min-h-13 w-full rounded-md border border-border-strong bg-background px-4 text-body text-foreground" />
+              <button type="submit" class="inline-flex min-h-13 shrink-0 items-center justify-center rounded-full bg-(--tone) px-6 font-semibold text-(--on-tone) hover:bg-(--tone-hover)">Otvoriť</button>
+            </div>
+            <p id="kluc-chyba" role="alert" class="text-small text-danger"></p>
+          </form>
+        </div>
+
+        <div data-obsah hidden></div>
+        <noscript><p class="mt-4 text-muted">Dokumentácia potrebuje zapnutý JavaScript.</p></noscript>
+      </div>
+    </section>
+
+    <CtaBand
+      title="Otázka k projektu?"
+      text={`Zavolajte projektantovi na ${contact?.phone ?? ""}`}
+      tone="projekcia"
+      ctas={[
+        { label: "Zavolať", href: `tel:${(contact?.phone ?? "").replace(/\s/g, "")}`, primary: true },
+        { label: "Dohodnúť stretnutie", href: "/stretnutie/" },
+      ]}
+    />
+  </main>
+  <SiteFooter />
+
+  <script is:inline type="application/json" id="stavy-data" set:html={JSON.stringify(states).replace(/</g, "\\u003c")} />
+  <script>
+    interface Subor { subor: string; nazov: string; cislo?: string; mierka?: string; nahlad?: string; velkost?: number }
+    interface Cast { stav: string; nazov: string; subory: Subor[] }
+    interface Obsah { aktualizovane: string; casti: Cast[] }
+
+    const main = document.querySelector<HTMLElement>("[data-projekt]")!;
+    const slug = main.dataset.projekt!;
+    const find = <T extends HTMLElement>(selector: string) => main.querySelector<T>(selector)!;
+    const states: Array<{ id: string; text: string; ready: boolean }> = JSON.parse(document.getElementById("stavy-data")!.textContent!);
+    const buttons = [...main.querySelectorAll<HTMLButtonElement>("button[data-stav]")];
+    const viewer = find<HTMLIFrameElement>("[data-viewer]");
+    const full = find<HTMLAnchorElement>("[data-cela]");
+    const box = find("[data-obsah]");
+    let current = buttons.find((button) => button.getAttribute("aria-pressed") === "true")!.dataset.stav!;
+    let contents: Obsah | null = null;
+
+    // State switch: model + drawings -------------------------------------------
+    const choose = (id: string) => {
+      const state = states.find((item) => item.id === id)!;
+      current = id;
+      for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.stav === id));
+      find("[data-stav-text]").textContent = state.text;
+      find("[data-bez-modelu]").hidden = state.ready;
+      if (state.ready) {
+        viewer.contentWindow?.postMessage({ stav: id }, location.origin);
+        full.href = full.href.replace(/stav=[a-z]+/, `stav=${id}`);
+      }
+      draw();
+    };
+    for (const button of buttons) button.addEventListener("click", () => choose(button.dataset.stav!));
+    // A click made before the viewer finished loading is applied once it is ready.
+    addEventListener("message", (event) => {
+      if (event.origin !== location.origin || event.source !== viewer.contentWindow || event.data?.ampro3d !== "stav") return;
+      if (event.data.stav !== current && states.find((item) => item.id === current)?.ready) viewer.contentWindow?.postMessage({ stav: current }, location.origin);
+    });
+
+    // Documents -------------------------------------------------------------------
+    const url = (file: string, download = false) => `/api/projekt?projekt=${slug}&subor=${encodeURIComponent(file)}${download ? "&stiahnut=1" : ""}`;
+    const node = <K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = "") => {
+      const element = document.createElement(tag);
+      element.className = className;
+      element.textContent = text;
+      return element;
+    };
+    const size = (bytes = 0) => (bytes ? `${(bytes / 1048576).toFixed(1).replace(".", ",")} MB` : "");
+
+    const card = (file: Subor) => {
+      const item = node("li", "relative flex flex-col overflow-hidden rounded-xl border border-border bg-surface hover:border-foreground");
+      if (file.nahlad) {
+        const image = node("img", "aspect-[1.414] w-full bg-white object-contain");
+        image.src = url(file.nahlad);
+        image.alt = "";
+        image.loading = "lazy";
+        image.width = 640;
+        image.height = 453;
+        item.append(image);
+      }
+      const text = node("div", "flex flex-1 flex-col gap-1 p-4");
+      const link = node("a", "font-semibold text-foreground no-underline after:absolute after:inset-0", file.nazov);
+      link.href = url(file.subor);
+      link.target = "_blank";
+      link.rel = "noopener";
+      text.append(link, node("p", "text-small text-muted", [file.cislo, file.mierka, size(file.velkost)].filter(Boolean).join(" · ")));
+      item.append(text);
+      return item;
+    };
+
+    function draw() {
+      if (!contents) return;
+      box.replaceChildren();
+      const parts = contents.casti.filter((part) => part.stav === current);
+      const shared = contents.casti.filter((part) => part.stav === "spolocne");
+      if (!parts.length) box.append(node("p", "mb-10 text-lead text-muted", "Výkresy tohto stavu sa pripravujú"));
+      for (const part of [...parts, ...shared]) {
+        box.append(node("h3", "mb-4", part.nazov));
+        const list = node("ul", "m-0 mb-10 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3");
+        list.append(...part.subory.map(card));
+        box.append(list);
+      }
+      box.append(node("p", "text-small text-muted", `Aktualizované ${contents.aktualizovane}`));
+    }
+
+    const open = async (key?: string) => {
+      const response = await fetch(key ? "/api/projekt" : `/api/projekt?projekt=${slug}`, key
+        ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ projekt: slug, kluc: key }) }
+        : {});
+      if (!response.ok) return response.status;
+      contents = (await response.json()) as Obsah;
+      find("[data-zamok]").hidden = true;
+      find("[data-zamok]").style.display = "none";
+      box.hidden = false;
+      draw();
+      return 200;
+    };
+    const error = find("#kluc-chyba");
+    const explain = (status: number) => {
+      if (status === 503 || status === 404) {
+        find("[data-zamok-text]").textContent = "Dokumentácia sa ešte pripravuje. Projektant vám dá vedieť, keď bude nahratá.";
+        find("[data-kluc]").style.display = "none";
+      } else error.textContent = "Kód nie je platný. Skontrolujte ho alebo zavolajte projektantovi.";
+    };
+    find<HTMLFormElement>("[data-kluc]").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      error.textContent = "";
+      const input = find<HTMLInputElement>("#kluc");
+      // The whole link from the QR code may be pasted as well.
+      const key = input.value.trim().replace(/^.*#k=/, "");
+      const status = key ? await open(key).catch(() => 0) : 401;
+      if (status !== 200) explain(status);
+    });
+    const start = () => {
+      const fromLink = (window as unknown as { projektKluc?: string }).projektKluc;
+      open(fromLink)
+        .then((status) => {
+          if (status === 503 || status === 404 || (fromLink && status !== 200)) explain(status);
+        })
+        .catch(() => {});
+    };
+    addEventListener("projekt-kluc", start);
+    start();
+  </script>
+</BaseLayout>
