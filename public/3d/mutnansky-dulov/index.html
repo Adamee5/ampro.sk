@@ -145,7 +145,7 @@ function texFor(m){
  if(/doskov|stajňa|brána|štít|podbitie|plot drevo/i.test(m))return {t:mkTex('boards',boards),s:1.1};
  if(/omietka|murivo interiér|lem/i.test(m))return {t:mkTex('plaster',plaster),s:2};
  if(/krytina/i.test(m))return {t:mkTex('ribs',ribs,512),s:3.5};
- if(/komín/i.test(m))return {t:mkTex('bricks',bricks),s:1};
+ if(/komín|dlažba/i.test(m))return {t:mkTex('bricks',bricks),s:1};
  if(/kameň sokel/i.test(m))return {t:mkTex('stone',stone),s:1.2};
  if(/krov|rebrík|stĺp drevo|Dřevo/i.test(m))return {t:mkTex('grain',grain),s:1};
  if(/tráva/i.test(m))return {t:mkTex('grass',grass),s:3};
