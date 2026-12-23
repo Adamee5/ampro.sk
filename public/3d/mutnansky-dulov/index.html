@@ -55,6 +55,9 @@ button:focus-visible,label input:focus-visible{outline:3px solid var(--acc);outl
  #stavy button{flex:1 1 0;padding:0 2px;font-size:12.5px;white-space:normal;line-height:1.15}
  aside{top:auto;bottom:0;left:0;right:0;width:auto;max-height:55%;border-radius:14px 14px 0 0;padding:10px 14px 14px}
  aside.min .body{display:none}
+ aside.min:has(#rm[aria-pressed=true]){max-height:38%}
+ .tag.rmx{padding:0 4px;font-size:11px;line-height:1.35;border-width:1.5px;transform:translate(-50%,-50%)}
+ .tag.rmx .nz,.tag.rmx.mala .pl{display:none}
  #fold{display:block;position:absolute;top:6px;right:8px;min-height:36px}
  h1{font-size:18px}h1,#popis{padding-right:100px}
 }
@@ -244,11 +247,34 @@ $('layers').innerHTML=LAYERS.map(([k,n,c])=>`<label><input type="checkbox" id="L
 LAYERS.forEach(([k])=>$('L-'+k).addEventListener('change',e=>{groups[k].visible=e.target.checked;clearPts()}));
 // views: [label, camera E,N,H, target E,N,H]
 const VIEWS={cel:['Celok',[-48,-38,17],[5,-6,-3]],dom:['Dom zblízka',[-10,-26,4],[10,-6,-2]],zad:['Zo zadu',[40,22,10],[12,-6,-2]],top:['Zhora',[18,-8.9,70],[18,-9,-3]],jarok:['Hlavná cesta a jarok',[-22,-17,-0.5],[-12.5,-5.5,-5.3]]};
-const VROOM=['Miestnosti',[11.5,-17,31],[11.5,-4.8,-3]];
 $('views').innerHTML=Object.entries(VIEWS).map(([k,v])=>`<button data-v="${k}">${v[0]}</button>`).join('');
 $('views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
 // portrait screens: step the camera back so the whole plot fits
-function setView(k){const[,e,t]=k==='rooms'?VROOM:VIEWS[k],T=toS(...t),a=stage.clientWidth/stage.clientHeight,f=a<1?Math.min(2.2,1/a**0.8):1;cam.position.copy(toS(...e).sub(T).multiplyScalar(f).add(T));ctl.target.copy(T);ctl.update()}
+function setView(k){const[,e,t]=VIEWS[k],T=toS(...t),v=free(),a=v.w/v.h,f=(a<1?Math.min(2.2,1/a**0.8):1)*Math.min(1.5,stage.clientHeight/v.h);fly(toS(...e).sub(T).multiplyScalar(f).add(T),T)}
+// part of the window not covered by the panel and the state switch
+function free(){const w=stage.clientWidth,h=stage.clientHeight,p=$('side').getBoundingClientRect(),s=$('stavy').getBoundingClientRect();let l=0,t=0,b=h;
+ if(p.width){if(w>700)l=p.right;else b=Math.min(b,p.top)}
+ if(s.height){if(s.top<h/2)t=s.bottom;else b=Math.min(b,s.top)}
+ if(b-t<120){t=0;b=h}
+ return{x:l,y:t,w:w-l,h:b-t}}
+// camera looking along dir (from the target to the camera) so that all points fill the free part of the window, centred
+function fitPts(pts,dir,pad=0.86){size();const v=free(),h=stage.clientHeight,tn=Math.tan(cam.fov*Math.PI/360)*pad,tx=tn*v.w/h,ty=tn*v.h/h;
+ const z=dir.clone().normalize(),x=new THREE.Vector3(0,1,0).cross(z).normalize(),y=z.clone().cross(x);let a=-1e9,b=1e9,c=-1e9,d=1e9;
+ for(const p of pts){const X=p.dot(x),Y=p.dot(y),Z=p.dot(z);a=Math.max(a,X+Z*tx);b=Math.min(b,X-Z*tx);c=Math.max(c,Y+Z*ty);d=Math.min(d,Y-Z*ty)}
+ const D=Math.max((a-b)/2/tx,(c-d)/2/ty),mid=pts.reduce((s,p)=>s+p.dot(z),0)/pts.length;
+ const T=x.multiplyScalar((a+b)/2).add(y.multiplyScalar((c+d)/2)).addScaledVector(z,mid);fly(T.clone().addScaledVector(z,D-mid),T)}
+// on tall narrow areas look along the house, so its length runs up the screen
+const tall=()=>{const v=free();return v.w<v.h};
+function viewRooms(){const pts=[];for(const r of ROOMS)for(const[x,y]of r.b?.[0]||[r.p])pts.push(toS(x,y,r.fl??r.p[2]));
+ if(pts.length)fitPts(pts,tall()?new THREE.Vector3(-10,34,0):new THREE.Vector3(0,34,12))}
+function viewSiete(){const pts=[];for(const o of groups.siete.children){const p=o.geometry.attributes.position,q=Math.max(1,p.count>>6);for(let i=0;i<p.count;i+=q)pts.push(new THREE.Vector3().fromBufferAttribute(p,i))}
+ if(pts.length)fitPts(pts,tall()?new THREE.Vector3(-14,20,3):new THREE.Vector3(-4,20,13),0.8)}
+// short camera flight; a touch or reduced motion ends it at once
+let flight=null;
+function fly(p,t){if(!cam.position.lengthSq()||matchMedia('(prefers-reduced-motion: reduce)').matches){flight=null;cam.position.copy(p);ctl.target.copy(t);ctl.update();return}
+ flight={t0:performance.now(),p0:cam.position.clone(),q0:ctl.target.clone(),p,t}}
+function flyStep(){if(!flight)return;const k=Math.min(1,(performance.now()-flight.t0)/700),e=k*k*(3-2*k);cam.position.lerpVectors(flight.p0,flight.p,e);ctl.target.lerpVectors(flight.q0,flight.t,e);if(k===1)flight=null}
+for(const ev of['pointerdown','wheel'])renderer.domElement.addEventListener(ev,()=>flight=null,{passive:true});
 if(innerWidth<=700){$('side').classList.add('min');$('fold').textContent='Ovládanie';$('fold').setAttribute('aria-expanded',false)}
 // labels
 const labels=[];
@@ -260,7 +286,7 @@ function addLabels(){
  addLabel('Štrková cesta',30,-16.5);
  addLabel('Dvor',12,-13);
  addLabel('Dom',12,-6,3.5);
- for(const m of MARKS)addLabel(m.t,m.p[0],m.p[1],m.p[2]+0.6,m.c);
+ for(const m of MARKS){const l=addLabel(m.t,m.p[0],m.p[1],m.p[2]+0.6,m.c);l.net=/šacht|žump|vsak|studň/i.test(m.t)}
  for(const r of ROOMS){const l=addLabel(r.no+' '+r.n,r.p[0],r.p[1],r.p[2]+1.3);l.room=1}
 }
 // rooms mode: roof + ceilings off, coloured floor of each room, label with name, area, perimeter, clear height, volume, table in the panel
@@ -284,21 +310,22 @@ function showRooms(on){
     ms.position.y=fl-O[2]+0.04;ms.renderOrder=3;roomG.add(ms);
     const ln=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(r.b[0].map(([x,y])=>toS(x,y,fl+0.05))),new THREE.LineBasicMaterial({color:col}));roomG.add(ln)}
    const l=addLabel('',r.p[0],r.p[1],fl+0.6,'rmx');l.el.style.borderColor=col;
-   l.el.innerHTML=`<b>${esc(r.no)} ${esc(r.n)}</b>${f2(r.a)} m²`;roomLabs.push(l);
+   l.el.innerHTML=`<b>${esc(r.no)}<span class="nz"> ${esc(r.n)}</span></b><span class="pl">${f2(r.a)} m²</span>`;if(r.a<7)l.el.classList.add('mala');roomLabs.push(l);
    rows+=`<tr><td><i style="background:${col}"></i>${esc(r.no+' '+r.n)}</td><td>${f2(r.a)}</td><td>${f2(per)}</td>${maH?`<td>${f2(r.h)}</td><td>${r.v!=null?f2(r.v):'–'}</td>`:''}</tr>`;totV+=r.v||0});
   $('rtab').innerHTML=`<table><tr><th>Miestnosť</th><th>plocha m²</th><th>obvod m</th>${maH?'<th>S.V. m</th><th>objem m³</th>':''}</tr>${rows}<tr><th>Spolu</th><th>${f2(tot)}</th><th></th>${maH?`<th></th><th>${totV?f2(totV):''}</th>`:''}</tr></table>`;
-  setView('rooms');
+  viewRooms();
  }else{
   if(roomG){scene.remove(roomG);roomG=null}
   for(const l of roomLabs){l.el.remove();labels.splice(labels.indexOf(l),1)}roomLabs=[];$('rtab').innerHTML='';
   if(roomPrev)for(const k of ['strecha','krov']){groups[k].visible=roomPrev[k];$('L-'+k).checked=roomPrev[k]}
  }
 }
-$('rm').onclick=()=>showRooms(!roomOn);
-// ground and paving see-through, so the pipes, shafts and the septic tank show
-function podZemou(on){$('pod').setAttribute('aria-pressed',on);$('pod').textContent=on?'Zakryť siete':'Ukázať siete pod zemou';
- for(const k of ['teren','cesty'])for(const o of groups[k].children){const m=o.material;m.userData.a??=m.opacity;m.transparent=on||m.userData.a<1;m.opacity=on?0.25:m.userData.a;m.depthWrite=!on&&m.userData.a>=1;o.renderOrder=on?2:0;m.needsUpdate=true}}
-$('pod').onclick=()=>podZemou($('pod').getAttribute('aria-pressed')!=='true');
+$('rm').onclick=()=>{if(!roomOn)podZemou(false);showRooms(!roomOn)};
+// everything but the utilities see-through, so the pipes, shafts and the septic tank show; only their labels stay
+const VIDNO={teren:.2,cesty:.2,ploty:.25,hranica:.5,dom:.06,krov:.02,strecha:.04,burane:.15};let podOn=false;
+function podZemou(on){podOn=on;$('pod').setAttribute('aria-pressed',on);$('pod').textContent=on?'Zakryť siete':'Ukázať siete pod zemou';
+ for(const k in VIDNO)for(const o of groups[k].children){const m=o.material;m.userData.a??=m.opacity;m.transparent=on||m.userData.a<1;m.opacity=on?Math.min(VIDNO[k],m.userData.a):m.userData.a;m.depthWrite=!on&&m.userData.a>=1;o.userData.r??=o.renderOrder;o.renderOrder=on?2:o.userData.r;m.needsUpdate=true}}
+$('pod').onclick=()=>{const on=$('pod').getAttribute('aria-pressed')!=='true';if(on&&roomOn)showRooms(false);podZemou(on);if(on)viewSiete()};
 // measuring
 let mode=1,pts=[];
 function setMode(m){mode=m;$('m1').setAttribute('aria-pressed',m===1);$('m2').setAttribute('aria-pressed',m===2);clearPts();out.textContent=m===1?'Ťuknite na terén.':'Ťuknite na prvý bod.'}
@@ -346,15 +373,15 @@ function addLogo(){
 }
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function animLogo(t){if(!logo)return;logo.visible=glow.visible=!roomOn;const s=calm?1:1+0.06*Math.sin(t*0.003);logo.rotation.y=calm?0:t*0.0006;logo.scale.setScalar(s);glow.material.opacity=calm?0.6:0.45+0.35*(0.5+0.5*Math.sin(t*0.003))}
-// on wide screens centre the model in the area right of the panel
-function size(){const w=stage.clientWidth,h=stage.clientHeight,pw=w>700&&$('side').offsetWidth?$('side').offsetWidth+12:0;renderer.setSize(w,h,false);cam.aspect=(w+pw)/h;
- if(pw)cam.setViewOffset(w+pw,h,0,0,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix()}
-const ro=new ResizeObserver(size);ro.observe(stage);
+// the picture centre lies in the middle of the free part of the window
+function size(){const w=stage.clientWidth,h=stage.clientHeight,v=free();if(renderer.domElement.width!==Math.floor(w*renderer.getPixelRatio())||renderer.domElement.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);
+ cam.aspect=w/h;cam.setViewOffset(w,h,w/2-v.x-v.w/2,h/2-v.y-v.h/2,w,h)}
+const ro=new ResizeObserver(size);for(const e of[stage,$('side'),$('stavy')])ro.observe(e);
 const tmp=new THREE.Vector3();
 renderer.setAnimationLoop(t=>{
- ctl.update();animLogo(t);if(waterTex)waterTex.offset.y-=0.004;renderer.render(scene,cam);
+ flyStep();ctl.update();animLogo(t);if(waterTex)waterTex.offset.y-=0.004;renderer.render(scene,cam);
  const w=stage.clientWidth,h=stage.clientHeight;
- for(const l of labels){tmp.copy(l.v).project(cam);const vis=!(l.room&&(groups.strecha.visible||roomOn))&&!(roomOn&&!l.el.classList.contains('rmx')&&!l.el.classList.contains('pt'))&&tmp.z<1&&Math.abs(tmp.x)<1.1&&Math.abs(tmp.y)<1.1;l.el.style.display=vis?'':'none';if(vis){l.el.style.left=(tmp.x+1)/2*w+'px';l.el.style.top=(1-tmp.y)/2*h+'px'}}
+ for(const l of labels){tmp.copy(l.v).project(cam);const vis=!(podOn&&!l.net&&!l.el.classList.contains('pt'))&&!(l.room&&(groups.strecha.visible||roomOn))&&!(roomOn&&!l.el.classList.contains('rmx')&&!l.el.classList.contains('pt'))&&tmp.z<1&&Math.abs(tmp.x)<1.1&&Math.abs(tmp.y)<1.1;l.el.style.display=vis?'':'none';if(vis){l.el.style.left=(tmp.x+1)/2*w+'px';l.el.style.top=(1-tmp.y)/2*h+'px'}}
 });
 }
 </script>
