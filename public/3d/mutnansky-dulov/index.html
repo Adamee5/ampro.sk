@@ -69,7 +69,7 @@ button:focus-visible,label input:focus-visible{outline:3px solid var(--acc);outl
  <button id="fold" aria-expanded="true">Skryť</button>
  <h1>Mútňanský Ďulov</h1>
  <p class="sub" id="popis"></p>
- <div class="row" style="margin:6px 0 2px"><button id="txt" aria-pressed="false" onclick="const o=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',o);this.textContent=o?'Zobraziť popisy':'Skryť popisy';document.getElementById('tags').style.display=o?'none':''">Skryť popisy</button><button id="rm" aria-pressed="false">Ukázať miestnosti</button></div>
+ <div class="row" style="margin:6px 0 2px"><button id="txt" aria-pressed="false" onclick="const o=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',o);this.textContent=o?'Zobraziť popisy':'Skryť popisy';document.getElementById('tags').style.display=o?'none':''">Skryť popisy</button><button id="rm" aria-pressed="false">Ukázať miestnosti</button><button id="pod" aria-pressed="false" style="display:none">Ukázať siete pod zemou</button></div>
  <div id="rtab"></div>
  <div class="body">
   <p class="sub" style="margin:0">Otáčanie: ťahať jedným prstom · posun: dvoma prstami · zoom: roztiahnuť prsty</p>
@@ -173,7 +173,7 @@ async function nacitaj(id){
   if(moj!==beh)return; // another state was chosen meanwhile
   const prvy=!stav;vycisti();stav=s;ROOMS=meta.rooms||[];MARKS=meta.marks||[];postav(recs);
   if(s.jarok!==false){addStones();addWater()}/* addLogo(); logo zatial vypnute */
-  $('popis').textContent=s.popis;$('rm').style.display=ROOMS.length?'':'none';
+  $('popis').textContent=s.popis;$('rm').style.display=ROOMS.length?'':'none';podZemou(false);$('pod').style.display=groups.siete.children.length?'':'none';
   for(const b of $('stavy').children)b.setAttribute('aria-pressed',b.dataset.s===id);
   for(const[k]of LAYERS)$('L-'+k).closest('label').style.display=groups[k].children.length?'':'none';
   if(prvy)setView('cel');addLabels();$('load').hidden=true;
@@ -274,7 +274,7 @@ function showRooms(on){
   roomPrev={strecha:groups.strecha.visible,krov:groups.krov.visible};
   for(const k of ['strecha','krov']){groups[k].visible=false;$('L-'+k).checked=false}
   roomG=new THREE.Group();scene.add(roomG);
-  let tot=0,totV=0,rows='';
+  let tot=0,totV=0,rows='';const maH=ROOMS.some(r=>r.h!=null);
   [...ROOMS].sort((a,b)=>a.no.localeCompare(b.no)).forEach((r,i)=>{
    const col=RCOL[i%RCOL.length],fl=r.fl??r.p[2],per=r.per??(r.b?polyPer(r.b):null);tot+=r.a;
    if(r.b&&r.b.length){const sh=new THREE.Shape(r.b[0].map(([x,y])=>new THREE.Vector2(x-O[0],y-O[1])));
@@ -285,8 +285,8 @@ function showRooms(on){
     const ln=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(r.b[0].map(([x,y])=>toS(x,y,fl+0.05))),new THREE.LineBasicMaterial({color:col}));roomG.add(ln)}
    const l=addLabel('',r.p[0],r.p[1],fl+0.6,'rmx');l.el.style.borderColor=col;
    l.el.innerHTML=`<b>${esc(r.no)} ${esc(r.n)}</b>${f2(r.a)} m²`;roomLabs.push(l);
-   rows+=`<tr><td><i style="background:${col}"></i>${esc(r.no+' '+r.n)}</td><td>${f2(r.a)}</td><td>${f2(per)}</td><td>${f2(r.h)}</td><td>${r.v!=null?f2(r.v):'–'}</td></tr>`;totV+=r.v||0});
-  $('rtab').innerHTML=`<table><tr><th>Miestnosť</th><th>plocha m²</th><th>obvod m</th><th>S.V. m</th><th>objem m³</th></tr>${rows}<tr><th>Spolu</th><th>${f2(tot)}</th><th></th><th></th><th>${totV?f2(totV):''}</th></tr></table>`;
+   rows+=`<tr><td><i style="background:${col}"></i>${esc(r.no+' '+r.n)}</td><td>${f2(r.a)}</td><td>${f2(per)}</td>${maH?`<td>${f2(r.h)}</td><td>${r.v!=null?f2(r.v):'–'}</td>`:''}</tr>`;totV+=r.v||0});
+  $('rtab').innerHTML=`<table><tr><th>Miestnosť</th><th>plocha m²</th><th>obvod m</th>${maH?'<th>S.V. m</th><th>objem m³</th>':''}</tr>${rows}<tr><th>Spolu</th><th>${f2(tot)}</th><th></th>${maH?`<th></th><th>${totV?f2(totV):''}</th>`:''}</tr></table>`;
   setView('rooms');
  }else{
   if(roomG){scene.remove(roomG);roomG=null}
@@ -295,6 +295,10 @@ function showRooms(on){
  }
 }
 $('rm').onclick=()=>showRooms(!roomOn);
+// ground and paving see-through, so the pipes, shafts and the septic tank show
+function podZemou(on){$('pod').setAttribute('aria-pressed',on);$('pod').textContent=on?'Zakryť siete':'Ukázať siete pod zemou';
+ for(const k of ['teren','cesty'])for(const o of groups[k].children){const m=o.material;m.userData.a??=m.opacity;m.transparent=on||m.userData.a<1;m.opacity=on?0.25:m.userData.a;m.depthWrite=!on&&m.userData.a>=1;o.renderOrder=on?2:0;m.needsUpdate=true}}
+$('pod').onclick=()=>podZemou($('pod').getAttribute('aria-pressed')!=='true');
 // measuring
 let mode=1,pts=[];
 function setMode(m){mode=m;$('m1').setAttribute('aria-pressed',m===1);$('m2').setAttribute('aria-pressed',m===2);clearPts();out.textContent=m===1?'Ťuknite na terén.':'Ťuknite na prvý bod.'}

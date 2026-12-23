@@ -9,12 +9,17 @@
  {
   "id": "buracie",
   "nazov": "Búracie práce",
-  "popis": "búracie práce · žlté sa odstráni, sivé ostáva"
+  "popis": "búracie práce · žlté sa odstráni, sivé ostáva",
+  "model": "model-buracie.json",
+  "meta": "meta-buracie.json"
  },
  {
   "id": "navrh",
   "nazov": "Navrhovaný stav",
-  "popis": "navrhovaný stav · výšky v m od ±0,000"
+  "popis": "navrhovaný stav · výšky v m od ±0,000",
+  "model": "model-navrh.json",
+  "meta": "meta-navrh.json",
+  "jarok": false
  },
  {
   "id": "realizacia",
