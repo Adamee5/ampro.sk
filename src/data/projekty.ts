@@ -29,7 +29,6 @@ export const clientProjects: ClientProject[] = [
       { id: "zamerany", name: "Zameraný stav", text: "Dom a pozemok tak, ako boli zamerané pred začiatkom projektu." },
       { id: "buracie", name: "Búracie práce", text: "Čo sa odstráni a čo ostáva. Žltou sú búrané konštrukcie, sivou ponechané." },
       { id: "navrh", name: "Navrhovaný stav", text: "Dom po rekonštrukcii, s vjazdom, prípojkami a úpravou pozemku." },
-      { id: "realizacia", name: "Zrealizované", text: "Skutočný stav po dokončení stavby." },
     ],
   },
 ];

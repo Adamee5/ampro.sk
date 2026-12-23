@@ -20,10 +20,5 @@
   "model": "model-navrh.json",
   "meta": "meta-navrh.json",
   "jarok": false
- },
- {
-  "id": "realizacia",
-  "nazov": "Zrealizované",
-  "popis": "skutočný stav po dokončení stavby"
  }
 ]
