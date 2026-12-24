@@ -16,8 +16,8 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
 #stage{position:fixed;inset:0}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-#tags{position:fixed;inset:0;pointer-events:none}
-.tag{position:absolute;transform:translate(-50%,-100%);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 1px 4px #0003}
+#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;min-height:0;font:inherit;line-height:1.45;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 1px 4px #0003}
 .tag.water{background:#1d6fb8;color:#fff;border-color:#1d6fb8}
 .tag.rmx{white-space:normal;text-align:center;font-weight:500;line-height:1.3;border-width:2px;max-width:150px}
 .tag.rmx b{display:block;font-weight:700}
@@ -25,7 +25,13 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #rtab td,#rtab th{padding:2px 4px;border-bottom:1px solid var(--line);text-align:right}
 #rtab td:first-child,#rtab th:first-child{text-align:left}
 #rtab i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-.tag.pt{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tag.pt,.tag.sel{background:var(--acc);color:#fff;border-color:var(--acc)}
+#sinfo{font-size:13.5px;line-height:1.4;margin-top:8px}
+#sinfo[hidden]{display:none}
+#skarta{min-height:5.9em}
+#skarta b{display:block;font-size:15px}
+#sinfo i{display:inline-block;width:18px;height:5px;border-radius:3px;margin-right:5px;vertical-align:3px}
+#sleg{display:grid;grid-template-columns:1fr 1fr;gap:1px 8px;margin:6px 0 0;padding:6px 0 0;border-top:1px solid var(--line);list-style:none;font-size:12.5px}
 aside{position:fixed;top:12px;left:12px;width:300px;max-height:calc(100% - 24px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 4px 18px #0002}
 h1{font-size:22px;line-height:1.1;margin:0 0 4px;font-weight:800}
 .sub{color:var(--mute);font-size:13px;margin:0 0 12px}
@@ -58,9 +64,10 @@ button:focus-visible,label input:focus-visible{outline:3px solid var(--acc);outl
  #stavy{top:8px;left:8px;right:8px;transform:none;gap:2px}
  #stavy button{flex:1 1 0;padding:0 2px;font-size:12.5px;white-space:normal;line-height:1.15}
  aside{top:auto;bottom:0;left:0;right:0;width:auto;max-height:55%;border-radius:14px 14px 0 0;padding:10px 14px 14px}
- aside.min .body{display:none}
+ aside.min .body,aside:has(:is(#pod,#rm)[aria-pressed=true]) #popis{display:none}
+ aside:has(:is(#pod,#rm)[aria-pressed=true]) h1{min-height:32px}
  aside.min:has(#rm[aria-pressed=true]){max-height:38%}
- .tag.rmx{padding:0 4px;font-size:11px;line-height:1.35;border-width:1.5px;transform:translate(-50%,-50%)}
+ .tag.rmx{padding:0 4px;font-size:11px;line-height:1.35;border-width:1.5px}
  .tag.rmx .nz,.tag.rmx.mala .pl{display:none}
  #fold{display:block;position:absolute;top:6px;right:8px;min-height:36px}
  h1{font-size:18px}h1,#popis{padding-right:100px}
@@ -78,8 +85,9 @@ button:focus-visible,label input:focus-visible{outline:3px solid var(--acc);outl
  <h1>Náš domov</h1>
  <p class="sub" id="popis"></p>
  <div class="row" id="podl" role="group" aria-label="Podlažie" style="margin:6px 0"><button data-p="0" aria-pressed="true">Celý dom</button><button data-p="2" aria-pressed="false">2.NP</button><button data-p="1" aria-pressed="false">1.NP</button></div>
- <div class="row" style="margin:6px 0 2px"><button id="txt" aria-pressed="false" onclick="const o=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',o);this.textContent=o?'Zobraziť popisy':'Skryť popisy';document.getElementById('tags').style.display=o?'none':''">Skryť popisy</button><button id="rm" aria-pressed="false">Ukázať miestnosti</button><button id="pod" aria-pressed="false" style="display:none">Ukázať siete pod zemou</button></div>
+ <div class="row" style="margin:6px 0 2px"><button id="txt" aria-pressed="false" onclick="const o=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',o);this.textContent=o?'Zobraziť popisy':'Skryť popisy';document.getElementById('tags').style.display=o?'none':''">Skryť popisy</button><button id="rm" aria-pressed="false">Ukázať miestnosti</button><button id="pod" aria-pressed="false" style="display:none">Ukázať siete</button></div>
  <div id="rtab"></div>
+ <div id="sinfo" hidden><div id="skarta" role="status"></div><ul id="sleg" aria-label="Farby sietí"></ul></div>
  <div class="body">
   <p class="sub" style="margin:0">Otáčanie: ťahať jedným prstom · posun: dvoma prstami · zoom: roztiahnuť prsty</p>
   <h2>Pohľad</h2>
@@ -102,7 +110,7 @@ button:focus-visible,label input:focus-visible{outline:3px solid var(--acc);outl
 const LAYERS=[['teren','Terén a potok','#62963e'],['cesty','Cesta, vjazd, chodníky','#8a8a88'],['zelen','Zeleň a živý plot','#4a6c3a'],['ploty','Ploty, solárny plot, múrik','#3a4045'],['bazen','Bazén, terasa, ohnisko','#40aacd'],['garaz','Garáž, prístrešok, autá','#c6c8c6'],['gstrecha','Strecha garáže a FVE','#181e36'],['strecha','Strecha a štíty domu','#747678'],['np2','2.NP a terasa','#c9a070'],['dom','1.NP a zimná záhrada','#f4f2ed'],['zar','Zariadenie','#be9868'],['vn','Vedenie VN','#aaaaa6'],['siete','Podzemné siete a šachty','#1d6fb8']];
 const O=[0,0,0],S=0.002,Z0=0; // origin = middle of the house, 0 = ground floor
 const SEVER=13.48; // true north, degrees from +N towards +E
-let ROOMS=[],MARKS=[];
+let ROOMS=[],MARKS=[],SIETE=[],DRUHY={};
 const $=id=>document.getElementById(id);
 const stage=$('stage'),tagsEl=$('tags'),out=$('out');
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -161,7 +169,8 @@ async function nacitaj(id){
  try{
   const[recs,meta]=await Promise.all([jget(s.model),jget(s.meta)]);
   if(moj!==beh)return; // another state was chosen meanwhile
-  const prvy=!stav;vycisti();stav=s;ROOMS=meta.rooms||[];MARKS=meta.marks||[];postav(recs);
+  const prvy=!stav;vycisti();stav=s;ROOMS=meta.rooms||[];MARKS=meta.marks||[];SIETE=meta.siete||[];DRUHY=meta.druhy||{};postav(recs);
+  $('sleg').innerHTML=Object.values(DRUHY).map(d=>`<li><i style="background:rgb(${d.c})"></i>${esc(d.n)}</li>`).join('');
   $('popis').textContent=s.popis;$('rm').style.display=ROOMS.length?'':'none';podZemou(false);$('pod').style.display=groups.siete.children.length?'':'none';
   for(const b of $('stavy').children)b.setAttribute('aria-pressed',b.dataset.s===id);
   for(const[k]of LAYERS)$('L-'+k).closest('label').style.display=k!=='siete'&&(k==='zar'||groups[k].children.length)?'':'none'; // utilities have their own button
@@ -186,7 +195,7 @@ function postav(recs){
   g.computeVertexNormals();
   const tx=texFor(r.m||'');if(tx)boxUV(g,tx.s);
   const m=new THREE.MeshLambertMaterial({color:new THREE.Color(`rgb(${r.c.join(',')})`),map:tx?tx.t:null,side:THREE.DoubleSide,transparent:r.a<1,opacity:r.a,depthWrite:r.a>=1});
-  const mesh=new THREE.Mesh(g,m);mesh.userData.name=r.n;mesh.renderOrder=r.a<1?1:0;
+  const mesh=new THREE.Mesh(g,m);mesh.userData.name=r.n;mesh.userData.q=r.q;mesh.renderOrder=r.a<1?1:0;
   groups[r.t].add(mesh);pickables.push(mesh);
  }
 }
@@ -236,9 +245,9 @@ for(const ev of['pointerdown','wheel'])renderer.domElement.addEventListener(ev,(
 if(innerWidth<=700){$('side').classList.add('min');$('fold').textContent='Ovládanie';$('fold').setAttribute('aria-expanded',false)}
 // labels
 const labels=[];
-function addLabel(txt,E,N,H,cls){const el=document.createElement('div');el.className='tag'+(cls?' '+cls:'');el.textContent=txt;tagsEl.appendChild(el);const l={el,v:toS(E,N,H)};labels.push(l);return l}
+function addLabel(txt,E,N,H,cls,q){const el=document.createElement(q==null?'div':'button');if(q!=null)el.onclick=()=>vyber(q);el.className='tag'+(cls?' '+cls:'');el.textContent=txt;tagsEl.appendChild(el);const l={el,v:toS(E,N,H),q};labels.push(l);return l}
 function addLabels(){
- for(const m of MARKS){const l=addLabel(m.t,m.p[0],m.p[1],m.p[2]+0.6,m.c);l.k=m.k}
+ for(const m of MARKS){const l=addLabel(m.t,m.p[0],m.p[1],m.p[2]+0.6,m.c,m.q);l.k=m.k}
  for(const r of ROOMS){const l=addLabel(r.no+' '+r.n,r.p[0],r.p[1],r.p[2]+1.3);l.room=+r.no[0]}
 }
 // rooms mode: roof + ceilings off, coloured floor of each room, label with name, area, perimeter, clear height, volume, table in the panel
@@ -274,9 +283,28 @@ function showRooms(on){
 $('rm').onclick=()=>{if(!roomOn)podZemou(false);showRooms(!roomOn)};
 // everything but the utilities see-through, so the pipes, shafts and the septic tank show; only their labels stay
 const VIDNO={teren:.14,cesty:.2,zelen:.12,ploty:.2,bazen:.25,garaz:.12,gstrecha:.05,strecha:.04,np2:.03,dom:.06,zar1:.03,zar2:.02,vn:.3};
-function podZemou(on){podOn=on;groups.siete.visible=on&&zap('siete');$('pod').setAttribute('aria-pressed',on);$('pod').textContent=on?'Zakryť siete':'Ukázať siete pod zemou';
+function podZemou(on){podOn=on;$('sinfo').hidden=!on;vyber(null);groups.siete.visible=on&&zap('siete');$('pod').setAttribute('aria-pressed',on);$('pod').textContent=on?'Zakryť siete':'Ukázať siete';
  for(const k in VIDNO)for(const o of groups[k].children){const m=o.material;m.userData.a??=m.opacity;m.transparent=on||m.userData.a<1;m.opacity=on?Math.min(VIDNO[k],m.userData.a):m.userData.a;m.depthWrite=!on&&m.userData.a>=1;o.userData.r??=o.renderOrder;o.renderOrder=on?2:o.userData.r;m.needsUpdate=true}}
 $('pod').onclick=()=>{const on=$('pod').getAttribute('aria-pressed')!=='true';if(on){if(roomOn)showRooms(false);podlazie(0)}podZemou(on);if(on)viewSiete()};
+// selected utility: highlighted in the model, its data in the panel; at = height of the tapped point
+let sel=null;
+const cis=v=>String(v).replace('.',','),vys=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v).toFixed(2).replace('.',',');
+function vyber(q,at){sel=q;
+ for(const o of groups.siete.children){const m=o.material;m.userData.c??=m.color.clone();const on=q!=null&&o.userData.q===q;m.color.copy(m.userData.c);if(on)m.color.set(0xd6127e);m.emissive.set(on?0x8a0b50:0)}
+ for(const l of labels)if(l.q!=null)l.el.classList.toggle('sel',l.q===q);
+ if(q==null){$('skarta').innerHTML='Ťuknite na potrubie, kábel, šachtu alebo popis.';return}
+ const s=SIETE[q],r=[];
+ const a=[s.d,s.l?'dĺžka '+s.l.toFixed(2).replace('.',',')+' m':'',s.s?'spád '+cis(s.s)+' %':''].filter(Boolean);if(a.length)r.push(a.join(' · '));
+ if(s.v!=null)r.push(s.o?`vrch ${vys(s.v)} · dno ${vys(s.z)} · ${s.g==='baz'?'výška':'hĺbka'} ${(s.v-s.z).toFixed(2).replace('.',',')} m (±0 = podlaha 1.NP)`:s.v<0?`hĺbka ${fmt(-s.v)} až ${fmt(-s.z)} m pod podlahou 1.NP`:`výška ${vys(s.v)} až ${vys(s.z)} m od podlahy 1.NP`);
+ if(at!=null&&!s.o)r.push(`v mieste ťuknutia asi ${vys(at)} m`);if(s.x)r.push(s.x);
+ $('skarta').innerHTML=`<b><i style="background:rgb(${DRUHY[s.g].c})"></i>${esc(s.n)}</b>`+r.map(esc).join('<br>')}
+// utility under the finger: labels first, then pipes with a growing tolerance around the point
+function tukSiet(x,y,r,rc,prst){
+ let best=null,bd=1e9;for(const l of labels)if(l.q!=null&&l.box){const[a,b,c,d]=l.box,k=Math.hypot(Math.max(a-x,0,x-c),Math.max(b-y,0,y-d));if(k<=(prst?6:0)&&k<bd){bd=k;best=l}}
+ if(best)return{q:best.q};
+ const siete=groups.siete.children.filter(o=>o.userData.q!=null),v=new THREE.Vector2();
+ for(const R of prst?[0,6,12,18]:[0,4,8]){let h=null;for(let i=0;i<(R?12:1);i++){v.set((x+R*Math.cos(i*Math.PI/6))/r.width*2-1,1-(y+R*Math.sin(i*Math.PI/6))/r.height*2);rc.setFromCamera(v,cam);const t=rc.intersectObjects(siete)[0];if(t&&(!h||t.distance<h.distance))h=t}if(h)return{q:h.object.userData.q,hit:h}}
+ return null}
 // measuring
 let mode=1,pts=[];
 function setMode(m){mode=m;$('m1').setAttribute('aria-pressed',m===1);$('m2').setAttribute('aria-pressed',m===2);clearPts();out.textContent=m===1?'Ťuknite na model.':'Ťuknite na prvý bod.'}
@@ -291,7 +319,9 @@ renderer.domElement.addEventListener('pointerup',e=>{
  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
  const r=renderer.domElement.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
  const rc=new THREE.Raycaster();rc.setFromCamera(v,cam);
- const hit=rc.intersectObjects(pickables.filter(m=>m.parent.visible))[0];
+ const siet=podOn?tukSiet(e.clientX-r.left,e.clientY-r.top,r,rc,e.pointerType!=='mouse'):null;
+ if(podOn){vyber(siet?siet.q:null,siet?.hit?siet.hit.point.y:null);if(mode===1)clearPts();if(siet&&!siet.hit)return;rc.setFromCamera(v,cam)}
+ const hit=siet?siet.hit:rc.intersectObjects(pickables.filter(m=>m.parent.visible))[0];
  if(!hit)return;
  if(mode===1||pts.length>=2)clearPts();
  const H=hit.point.y+O[2]-Z0,dot=new THREE.Mesh(dotG,dotM);dot.position.copy(hit.point);scene.add(dot);
@@ -307,17 +337,31 @@ renderer.domElement.addEventListener('pointerup',e=>{
 const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // panel fold (mobile)
 $('fold').onclick=()=>{const m=$('side').classList.toggle('min');$('fold').textContent=m?'Ovládanie':'Skryť';$('fold').setAttribute('aria-expanded',!m)};
+// labels never cover each other: the measured point and the selected one first, then by distance from the camera;
+// a covered label moves beside or below its point, and hides when there is no room
+let kryt=[];document.fonts?.ready.then(()=>{for(const l of labels)l.w=0});
+const POLOHY=[[-.5,-1],[-.5,.25],[0,-.5],[-1,-.5],[0,-1.1],[-1,-1.1],[0,.1],[-1,.1]];
+function rozmiestni(L,w,h){
+ const plne=kryt.slice(),uz=w<=700;
+ for(const l of L)if(!l.w){l.w=l.el.offsetWidth;l.h=l.el.offsetHeight;l.d=l.el.classList.contains('pt')?-2:0;l.rm=l.el.classList.contains('rmx')}
+ L.sort((a,b)=>(a.d||(a.q!=null&&a.q===sel?-1:0))-(b.d||(b.q!=null&&b.q===sel?-1:0))||a.dist-b.dist);
+ for(const l of L){let ok=null;const skus=(i,sila)=>{const[a,b]=l.rm?[-.5,(uz?-.5:-1)+[0,.35,-.35,.7,-.7][i]]:POLOHY[i];let x=l.x+a*l.w,y=l.y+b*l.h;if(!l.rm){x+=a===0?8:a===-1?-8:0;if(l.x>0&&l.x<w)x=Math.max(3,Math.min(w-3-l.w,x))}
+   const g=l.rm?-3:2;if(sila||!plne.some(o=>x<o[2]+g&&x+l.w>o[0]-g&&y<o[3]+g&&y+l.h>o[1]-g)){ok=[x,y,x+l.w,y+l.h];l.pol=i}return ok};
+  if(l.rm||!skus(l.pol||0))for(let i=0;i<(l.rm?5:POLOHY.length)&&!skus(i);i++);if(!ok&&l.d)skus(0,1);
+  l.box=ok;l.el.style.visibility=ok?'':'hidden';if(ok){plne.push(ok);l.el.style.left=ok[0]+'px';l.el.style.top=ok[1]+'px'}}}
 // render loop
 // the picture centre lies in the middle of the free part of the window
 function size(){const w=stage.clientWidth,h=stage.clientHeight,v=free();if(renderer.domElement.width!==Math.floor(w*renderer.getPixelRatio())||renderer.domElement.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);
- cam.aspect=w/h;cam.setViewOffset(w,h,w/2-v.x-v.w/2,h/2-v.y-v.h/2,w,h)}
+ cam.aspect=w/h;cam.setViewOffset(w,h,w/2-v.x-v.w/2,h/2-v.y-v.h/2,w,h);
+ kryt=[$('side'),$('stavy'),$('sever')].map(e=>e.getBoundingClientRect()).filter(b=>b.width).map(b=>[b.left,b.top,b.right,b.bottom]);for(const l of labels)l.w=0}
 const ro=new ResizeObserver(size);for(const e of[stage,$('side'),$('stavy')])ro.observe(e);
 const tmp=new THREE.Vector3();
 renderer.setAnimationLoop(()=>{
  flyStep();ctl.update();renderer.render(scene,cam);
  $('ihla').setAttribute('transform',`rotate(${SEVER-Math.atan2(ctl.target.x-cam.position.x,cam.position.z-ctl.target.z)*180/Math.PI} 26 26)`);
  const w=stage.clientWidth,h=stage.clientHeight,far=2.2*cam.position.distanceTo(ctl.target)+12;
- for(const l of labels){tmp.copy(l.v).project(cam);const vis=l.v.distanceTo(cam.position)<far&&(podOn?/[nx]/.test(l.k)||l.el.classList.contains('pt'):l.k!=='n')&&!(l.k==='d'&&podl)&&!(l.room&&(l.room!==podl||roomOn))&&!(roomOn&&!l.el.classList.contains('rmx')&&!l.el.classList.contains('pt'))&&tmp.z<1&&Math.abs(tmp.x)<1.1&&Math.abs(tmp.y)<1.1;l.el.style.display=vis?'':'none';if(vis){l.el.style.left=(tmp.x+1)/2*w+'px';l.el.style.top=(1-tmp.y)/2*h+'px'}}
+ const L=[];for(const l of labels){tmp.copy(l.v).project(cam);l.dist=l.v.distanceTo(cam.position);const vis=l.dist<far&&(podOn?/[nx]/.test(l.k)||l.el.classList.contains('pt'):l.k!=='n')&&!(l.k==='d'&&podl)&&!(l.room&&(l.room!==podl||roomOn))&&!(roomOn&&!l.el.classList.contains('rmx')&&!l.el.classList.contains('pt'))&&tmp.z<1&&Math.abs(tmp.x)<1.1&&Math.abs(tmp.y)<1.1;if(vis){l.x=(tmp.x+1)/2*w;l.y=(1-tmp.y)/2*h;L.push(l)}else{l.box=null;l.el.style.visibility='hidden'}}
+ if($('tags').style.display!=='none')rozmiestni(L,w,h);else for(const l of labels)l.box=null;
 });
 }
 </script>
