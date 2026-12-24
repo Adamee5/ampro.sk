@@ -26,6 +26,7 @@ const model = `/3d/${project.slug}/`;
 const viewerStates: Array<{ id: string; model?: string }> = JSON.parse(readFileSync(`public/3d/${project.slug}/stavy.json`, "utf8"));
 const states = project.states.map((state) => ({ ...state, ready: viewerStates.some((item) => item.id === state.id && item.model) }));
 const first = states.find((state) => state.ready) ?? states[0];
+const single = states.length === 1; // nothing to switch
 const contact = site.company.contacts[0];
 ---
 
@@ -61,10 +62,10 @@ const contact = site.company.contacts[0];
 
     <section class="band" id="model" aria-labelledby="model-title">
       <div class="container-page" data-tone="projekcia">
-        <SectionIntro tone="projekcia" eyebrow="3D model" title="Stav stavby" headingId="model-title" />
-        <div class="mb-4 grid gap-2 sm:grid-cols-3" role="group" aria-label="Stav stavby">
-          {
-            states.map((state, index) => (
+        <SectionIntro tone="projekcia" eyebrow="3D model" title={single ? first.name : "Stav stavby"} headingId="model-title" />
+        {!single && (
+          <div class="mb-4 grid gap-2 sm:grid-cols-3" role="group" aria-label="Stav stavby">
+            {states.map((state, index) => (
               <button
                 type="button"
                 data-stav={state.id}
@@ -78,9 +79,9 @@ const contact = site.company.contacts[0];
                   {!state.ready && <span class="text-micro">pripravuje sa</span>}
                 </span>
               </button>
-            ))
-          }
-        </div>
+            ))}
+          </div>
+        )}
         <p class="mb-4 text-muted" data-stav-text aria-live="polite">{first.text}</p>
         <div class="relative overflow-hidden rounded-2xl border border-border bg-surface">
           <iframe
@@ -93,7 +94,7 @@ const contact = site.company.contacts[0];
           <p data-bez-modelu hidden class="absolute inset-0 grid place-items-center bg-surface p-6 text-center text-lead text-muted">3D model tohto stavu sa pripravuje</p>
         </div>
         <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p class="text-small text-muted">Otáčanie jedným prstom, posun dvoma. Pohľad sa pri prepnutí stavu nezmení.</p>
+          <p class="text-small text-muted">Otáčanie jedným prstom, posun dvoma.{!single && " Pohľad sa pri prepnutí stavu nezmení."}</p>
           <a data-cela href={`${model}?stav=${first.id}`} class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-border-strong px-5 font-semibold text-foreground no-underline hover:border-foreground">
             <Icon name="arrows-pointing-out" variant="mini" class="h-5 w-5" />
             Celá obrazovka, meranie a vrstvy
@@ -152,7 +153,8 @@ const contact = site.company.contacts[0];
     const viewer = find<HTMLIFrameElement>("[data-viewer]");
     const full = find<HTMLAnchorElement>("[data-cela]");
     const box = find("[data-obsah]");
-    let current = buttons.find((button) => button.getAttribute("aria-pressed") === "true")!.dataset.stav!;
+    // A project with a single state has no switch.
+    let current = buttons.find((button) => button.getAttribute("aria-pressed") === "true")?.dataset.stav ?? states[0].id;
     let contents: Obsah | null = null;
 
     // State switch: model + drawings -------------------------------------------

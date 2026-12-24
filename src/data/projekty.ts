@@ -31,4 +31,11 @@ export const clientProjects: ClientProject[] = [
       { id: "navrh", name: "Navrhovaný stav", text: "Dom po rekonštrukcii, s vjazdom, prípojkami a úpravou pozemku." },
     ],
   },
+  {
+    slug: "nas-domov",
+    title: "Náš domov",
+    subtitle: "Novostavba rodinného domu",
+    text: "Dom, zimná záhrada, garáž a bazén v jednom 3D modeli. Otočte si ho, otvorte po podlažiach a pozrite sa aj pod zem.",
+    states: [{ id: "navrh", name: "Navrhovaný stav", text: "Dom s pozemkom, garážou, bazénom a prípojkami podľa projektu." }],
+  },
 ];

@@ -1,0 +1,9 @@
+[
+ {
+  "id": "navrh",
+  "nazov": "Navrhovaný stav",
+  "popis": "navrhovaný stav · výšky v m od ±0,000 = podlaha 1.NP",
+  "model": "model-navrh.json",
+  "meta": "meta-navrh.json"
+ }
+]
