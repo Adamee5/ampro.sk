@@ -340,14 +340,16 @@ $('fold').onclick=()=>{const m=$('side').classList.toggle('min');$('fold').textC
 // labels never cover each other: the measured point and the selected one first, then by distance from the camera;
 // a covered label moves beside or below its point, and hides when there is no room
 let kryt=[];document.fonts?.ready.then(()=>{for(const l of labels)l.w=0});
-const POLOHY=[[-.5,-1],[-.5,.25],[0,-.5],[-1,-.5],[0,-1.1],[-1,-1.1],[0,.1],[-1,.1]];
+const POLOHY=[[-.5,-1],[-.5,.25],[0,-.5],[-1,-.5],[0,-1.1],[-1,-1.1],[0,.1],[-1,.1]],
+ // a measured point has more places to go, so two close points never share one
+ POLOHY_PT=[...POLOHY,[-.5,-2.2],[-.5,1.45],[0,-2.2],[-1,-2.2],[0,1.2],[-1,1.2],[-.5,-3.4],[-.5,2.65]];
 function rozmiestni(L,w,h){
  const plne=kryt.slice(),uz=w<=700;
  for(const l of L)if(!l.w){l.w=l.el.offsetWidth;l.h=l.el.offsetHeight;l.d=l.el.classList.contains('pt')?-2:0;l.rm=l.el.classList.contains('rmx')}
  L.sort((a,b)=>(a.d||(a.q!=null&&a.q===sel?-1:0))-(b.d||(b.q!=null&&b.q===sel?-1:0))||a.dist-b.dist);
- for(const l of L){let ok=null;const skus=(i,sila)=>{const[a,b]=l.rm?[-.5,(uz?-.5:-1)+[0,.35,-.35,.7,-.7][i]]:POLOHY[i];let x=l.x+a*l.w,y=l.y+b*l.h;if(!l.rm){x+=a===0?8:a===-1?-8:0;if(l.x>0&&l.x<w)x=Math.max(3,Math.min(w-3-l.w,x))}
-   const g=l.rm?-3:2;if(sila||!plne.some(o=>x<o[2]+g&&x+l.w>o[0]-g&&y<o[3]+g&&y+l.h>o[1]-g)){ok=[x,y,x+l.w,y+l.h];l.pol=i}return ok};
-  if(l.rm||!skus(l.pol||0))for(let i=0;i<(l.rm?5:POLOHY.length)&&!skus(i);i++);if(!ok&&l.d)skus(0,1);
+ for(const l of L){let ok=null;const P=l.d?POLOHY_PT:POLOHY,skus=i=>{const[a,b]=l.rm?[-.5,(uz?-.5:-1)+[0,.35,-.35,.7,-.7][i]]:P[i];let x=l.x+a*l.w,y=l.y+b*l.h;if(!l.rm){x+=a===0?8:a===-1?-8:0;if(l.x>0&&l.x<w)x=Math.max(3,Math.min(w-3-l.w,x))}
+   const g=l.rm?-3:2;if(!plne.some(o=>x<o[2]+g&&x+l.w>o[0]-g&&y<o[3]+g&&y+l.h>o[1]-g)){ok=[x,y,x+l.w,y+l.h];l.pol=i}return ok};
+  if(l.rm||!skus(l.pol||0))for(let i=0;i<(l.rm?5:P.length)&&!skus(i);i++);
   l.box=ok;l.el.style.visibility=ok?'':'hidden';if(ok){plne.push(ok);l.el.style.left=ok[0]+'px';l.el.style.top=ok[1]+'px'}}}
 // render loop
 // the picture centre lies in the middle of the free part of the window
